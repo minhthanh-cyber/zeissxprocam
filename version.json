@@ -1,11 +1,28 @@
 {
-  "version": "1.0.0",
-  "versionCode": 1,
+  "version": "1.0.1",
+  "versionCode": 2,
   "forceUpdate": false,
   "apkUrl": "https://github.com/minhthanh-cyber/zeissxprocam/releases/latest/download/ZeissxProCam.apk",
   "changelog": [
-    "Giao di\u1ec7n Chuy\u00ean nghi\u1ec7p chu\u1ea9n Sony Pro (menu Fn 12 \u00f4)",
-    "T\u1ed1i \u01b0u camera v\u00e0 hi\u1ec7u n\u0103ng tr\u00ean Android",
-    "T\u00edch h\u1ee3p th\u00f4ng b\u00e1o c\u1eadp nh\u1eadt t\u1ef1 \u0111\u1ed9ng"
-  ]
+    "T\u1ef1 \u0111\u1ed9ng chuy\u1ec3n giao di\u1ec7n S\u00e1ng/T\u1ed1i theo \u0111i\u1ec7n tho\u1ea1i",
+    "T\u1ef1 \u0111\u1ed9ng nh\u1eadn di\u1ec7n ng\u00f4n ng\u1eef (Ti\u1ebfng Vi\u1ec7t / English / \u4e2d\u6587)",
+    "N\u00e2ng c\u1ea5p popup c\u1eadp nh\u1eadt v\u00e0 h\u1ed7 tr\u1ee3 iOS + Android \u0111\u1ed3ng b\u1ed9"
+  ],
+  "changelogI18n": {
+    "vi": [
+      "T\u1ef1 \u0111\u1ed9ng chuy\u1ec3n giao di\u1ec7n S\u00e1ng/T\u1ed1i theo \u0111i\u1ec7n tho\u1ea1i",
+      "T\u1ef1 \u0111\u1ed9ng nh\u1eadn di\u1ec7n ng\u00f4n ng\u1eef (Ti\u1ebfng Vi\u1ec7t / English / \u4e2d\u6587)",
+      "N\u00e2ng c\u1ea5p popup c\u1eadp nh\u1eadt v\u00e0 h\u1ed7 tr\u1ee3 iOS + Android \u0111\u1ed3ng b\u1ed9"
+    ],
+    "en": [
+      "Automatic Light/Dark theme synced with device settings",
+      "Automatic system language detection (Vietnamese / English / Chinese)",
+      "Localized update popup and synced Android + iOS release"
+    ],
+    "zh": [
+      "\u81ea\u52a8\u8ddf\u968f\u624b\u673a\u5207\u6362\u6d45\u8272/\u6df1\u8272\u754c\u9762",
+      "\u81ea\u52a8\u8bc6\u522b\u7cfb\u7edf\u8bed\u8a00 (\u8d8a\u5357\u8bed / English / \u4e2d\u6587)",
+      "\u5347\u7ea7\u591a\u8bed\u8a00\u66f4\u65b0\u5f39\u7a97\u5e76\u540c\u6b65\u652f\u6301 Android \u4e0e iOS"
+    ]
+  }
 }
