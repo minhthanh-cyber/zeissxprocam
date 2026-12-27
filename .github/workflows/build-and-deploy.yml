@@ -1,0 +1,97 @@
+name: Build & Deploy Zeiss Pro
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+concurrency:
+  group: "zeiss-pro-deploy"
+  cancel-in-progress: false
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+      - name: Install dependencies
+        run: npm install
+      - name: Add Android platform
+        run: npx cap add android
+      - name: Sync version and permissions
+        run: node scripts/prepare-build.mjs
+      - name: Restore fixed signing keystore
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_B64" ]; then
+            mkdir -p ~/.android
+            echo "$DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+          fi
+      - name: Generate Zeiss Pro App Icons
+        run: npx capacitor-assets generate --android --iconBackgroundColor "#050608" --splashBackgroundColor "#050608" || true
+      - name: Sync Web to Android
+        run: npx cap sync android
+      - name: Build Zeiss Pro APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Zeiss-Pro.apk
+      - name: Publish Backup Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${APP_VERSION}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" Zeiss-Pro.apk --clobber
+            gh release edit "$TAG" --latest
+          else
+            gh release create "$TAG" Zeiss-Pro.apk --title "Zeiss Pro ${TAG}" --notes "$APP_NOTES" --latest
+          fi
+      - name: Upload APK for Direct Hosting
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zeiss-Pro-APK
+          path: Zeiss-Pro.apk
+  deploy-direct-links:
+    needs: build-android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Sync version into web updater
+        run: node scripts/prepare-build.mjs
+      - name: Place Zeiss-Pro.apk into direct web root
+        uses: actions/download-artifact@v4
+        with:
+          name: Zeiss-Pro-APK
+          path: web
+      - name: Create .nojekyll
+        run: touch web/.nojekyll
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload direct hosting bundle
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "web"
+      - name: Deploy Direct Links
+        id: deployment
+        uses: actions/deploy-pages@v4

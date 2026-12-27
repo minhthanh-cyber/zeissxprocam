@@ -1,5 +1,5 @@
 (function () {
-  const CURRENT_VERSION = "1.0.1";
+  const CURRENT_VERSION = "1.0.2";
   const VERSION_URL = "https://raw.githubusercontent.com/minhthanh-cyber/zeissxprocam/main/version.json";
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
@@ -11,7 +11,7 @@
       whatsNew: "\u0110i\u1ec3m m\u1edbi trong b\u1ea3n n\u00e0y:",
       later: "\u0110\u1ec3 sau",
       updateNow: "C\u1eadp nh\u1eadt ngay",
-      iosTitle: "C\u00e0i ZeissxProCam l\u00ean iPhone",
+      iosTitle: "C\u00e0i Zeiss Pro l\u00ean iPhone",
       iosBody: "B\u1ea5m <strong>Chia s\u1ebb</strong> &rarr; <strong>Th\u00eam v\u00e0o M\u00e0n h\u00ecnh ch\u00ednh</strong> \u0111\u1ec3 ch\u1ee5p to\u00e0n m\u00e0n h\u00ecnh."
     },
     en: {
@@ -20,7 +20,7 @@
       whatsNew: "What is new:",
       later: "Later",
       updateNow: "Update Now",
-      iosTitle: "Install ZeissxProCam on iPhone",
+      iosTitle: "Install Zeiss Pro on iPhone",
       iosBody: "Tap <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong> for full-screen camera."
     },
     zh: {
@@ -29,7 +29,7 @@
       whatsNew: "\u66f4\u65b0\u5185\u5bb9:",
       later: "\u7a0d\u540e",
       updateNow: "\u7acb\u5373\u66f4\u65b0",
-      iosTitle: "\u5b89\u88c5 ZeissxProCam \u5230 iPhone",
+      iosTitle: "\u5b89\u88c5 Zeiss Pro \u5230 iPhone",
       iosBody: "\u70b9\u51fb <strong>\u5206\u4eab</strong> &rarr; <strong>\u6dfb\u52a0\u5230\u4e3b\u5c4f\u5e55</strong> \u5373\u53ef\u5168\u5c4f\u62cd\u6444\u3002"
     }
   };
@@ -106,7 +106,7 @@
       : "<a href=\"" + data.apkUrl + "\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"flex:1.4;text-align:center;text-decoration:none;padding:11px 14px;border-radius:10px;background:" + priBg + ";color:" + priFg + ";font-size:13px;font-weight:700;\">" + t.updateNow + "</a>";
 
     overlay.innerHTML = "<div style=\"width:min(92vw,360px);background:" + bgCard + ";border:1px solid " + border + ";border-radius:18px;padding:20px;color:" + fgMain + ";box-shadow:0 24px 60px rgba(0,0,0,0.45);\">" +
-      "<div style=\"display:inline-block;padding:3px 9px;border-radius:6px;background:#0050b3;color:#fff;font-size:11px;font-weight:700;letter-spacing:0.6px;margin-bottom:10px;\">ZEISSxPROCAM</div>" +
+      "<div style=\"display:inline-block;padding:3px 9px;border-radius:6px;background:#0050b3;color:#fff;font-size:11px;font-weight:700;letter-spacing:0.6px;margin-bottom:10px;\">ZEISS PRO</div>" +
       "<div style=\"font-size:18px;font-weight:700;margin-bottom:4px;\">" + t.title + "</div>" +
       "<div style=\"font-size:12px;color:" + fgSub + ";margin-bottom:14px;\">" + t.current + " v" + CURRENT_VERSION + " &rarr; <strong style=\"color:" + fgMain + ";\">v" + data.version + "</strong></div>" +
       (items ? "<div style=\"background:" + boxBg + ";border:1px solid " + border + ";border-radius:12px;padding:10px 14px;margin-bottom:16px;\"><div style=\"font-size:12px;font-weight:600;color:" + fgMain + ";margin-bottom:6px;\">" + t.whatsNew + "</div><ul style=\"margin:0;padding-left:16px;\">" + items + "</ul></div>" : "") +
@@ -160,7 +160,7 @@
     check: checkUpdate,
     showIOSHint: showIOSInstallHint,
     preview: function () {
-      showPopup({ version: "9.9.9", apkUrl: "https://github.com/minhthanh-cyber/zeissxprocam/releases/latest/download/ZeissxProCam.apk", changelogI18n: { vi: ["Th\u1eed nghi\u1ec7m giao di\u1ec7n S\u00e1ng/T\u1ed1i v\u00e0 \u0111a ng\u00f4n ng\u1eef"], en: ["Preview adaptive Light/Dark & multi-language popup"], zh: ["\u9884\u89c8\u81ea\u9002\u5e94\u6d45\u8272/\u6df1\u8272\u4e0e\u591a\u8bed\u8a00\u66f4\u65b0\u5f39\u7a97"] } });
+      showPopup({ version: "9.9.9", apkUrl: "https://github.com/minhthanh-cyber/zeissxprocam/releases/latest/download/Zeiss Pro.apk", changelogI18n: { vi: ["Th\u1eed nghi\u1ec7m giao di\u1ec7n S\u00e1ng/T\u1ed1i v\u00e0 \u0111a ng\u00f4n ng\u1eef"], en: ["Preview adaptive Light/Dark & multi-language popup"], zh: ["\u9884\u89c8\u81ea\u9002\u5e94\u6d45\u8272/\u6df1\u8272\u4e0e\u591a\u8bed\u8a00\u66f4\u65b0\u5f39\u7a97"] } });
     }
   };
 

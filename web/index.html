@@ -12,13 +12,13 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <meta name="apple-mobile-web-app-title" content="ZeissxProCam" />
+    <meta name="apple-mobile-web-app-title" content="Zeiss Pro" />
     <meta name="theme-color" content="#000000" />
     <meta name="format-detection" content="telephone=no" />
-    <link rel="icon" type="image/jpeg" href="./Zeiss.jpg" />
-    <link rel="apple-touch-icon" href="./Zeiss.jpg" />
+    <link rel="icon" type="image/png" href="./icon-192.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.json" />
-    <title>ZeissxProCam</title>
+    <title>Zeiss Pro</title>
     <style>
       :root {
         --bg: #000000;
@@ -4468,7 +4468,7 @@
             ctx.textAlign = "left";
             ctx.textBaseline = "middle";
             ctx.fillText(
-              AppState.watermark.signature || "ZeissxProCam",
+              AppState.watermark.signature || "Zeiss Pro",
               avCx + avR + Math.round(pw * 0.028),
               ph + barH * 0.52,
             );
@@ -4756,7 +4756,7 @@
           if (!item) return;
           const a = document.createElement("a");
           a.href = item.finalUrl;
-          a.download = `ZeissxProCam_${item.id}.${item.ext || "png"}`;
+          a.download = `Zeiss Pro_${item.id}.${item.ext || "png"}`;
           a.click();
           UI.toast(`Đã tải ảnh ${item.ext.toUpperCase()} xuống máy`);
         }
@@ -4767,7 +4767,7 @@
           const mime = item.ext === "jpg" ? "image/jpeg" : "image/png";
           const file = new File(
             [item.finalBlob],
-            `ZeissxProCam_${item.id}.${item.ext || "png"}`,
+            `Zeiss Pro_${item.id}.${item.ext || "png"}`,
             { type: mime },
           );
           if (
@@ -4776,7 +4776,7 @@
             navigator.canShare({ files: [file] })
           ) {
             try {
-              await navigator.share({ files: [file], title: "ZeissxProCam" });
+              await navigator.share({ files: [file], title: "Zeiss Pro" });
               return;
             } catch (_) {}
           }
