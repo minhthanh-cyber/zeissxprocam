@@ -86,8 +86,6 @@ jobs:
         run: touch web/.nojekyll
       - name: Setup Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Upload direct hosting bundle
         uses: actions/upload-pages-artifact@v3
         with:
