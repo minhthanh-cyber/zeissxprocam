@@ -3,6 +3,8 @@ on:
   push:
     branches: [ "main" ]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -19,20 +21,39 @@ jobs:
         run: npm install
       - name: Add Android platform
         run: npx cap add android
-      - name: Add Camera permissions
+      - name: Sync version and Android permissions
+        run: node scripts/prepare-build.mjs
+      - name: Restore fixed signing keystore
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
         run: |
-          python3 -c 'p="android/app/src/main/AndroidManifest.xml"; s=open(p).read(); ins="<uses-permission android:name=\"android.permission.CAMERA\" />\n    <uses-permission android:name=\"android.permission.RECORD_AUDIO\" />\n    <uses-feature android:name=\"android.hardware.camera\" android:required=\"false\" />\n    <application"; open(p,"w").write(s.replace("<application",ins,1) if "permission.CAMERA" not in s else s)'
+          if [ -n "$DEBUG_KEYSTORE_B64" ]; then
+            mkdir -p ~/.android
+            echo "$DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+          fi
       - name: Generate App Icon
         run: npx capacitor-assets generate --android --iconBackgroundColor "#000000" --splashBackgroundColor "#000000" || true
       - name: Sync Web to Android
         run: npx cap sync android
-      - name: Build Debug APK
+      - name: Build APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-      - name: Upload APK
+          cp app/build/outputs/apk/debug/app-debug.apk ../ZeissxProCam.apk
+      - name: Publish Public APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${APP_VERSION}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" ZeissxProCam.apk --clobber
+            gh release edit "$TAG" --latest
+          else
+            gh release create "$TAG" ZeissxProCam.apk --title "ZeissxProCam ${TAG}" --notes "$APP_NOTES" --latest
+          fi
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: ZeissxProCam-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: ZeissxProCam.apk

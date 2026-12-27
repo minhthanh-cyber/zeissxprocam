@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "versionCode": 1,
+  "forceUpdate": false,
+  "apkUrl": "https://github.com/minhthanh-cyber/zeissxprocam/releases/latest/download/ZeissxProCam.apk",
+  "changelog": [
+    "Giao di\u1ec7n Chuy\u00ean nghi\u1ec7p chu\u1ea9n Sony Pro (menu Fn 12 \u00f4)",
+    "T\u1ed1i \u01b0u camera v\u00e0 hi\u1ec7u n\u0103ng tr\u00ean Android",
+    "T\u00edch h\u1ee3p th\u00f4ng b\u00e1o c\u1eadp nh\u1eadt t\u1ef1 \u0111\u1ed9ng"
+  ]
+}
