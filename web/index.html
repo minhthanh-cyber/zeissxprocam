@@ -1,0 +1,5567 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="theme-color" content="#000000" />
+    <title>ZeissxProCam</title>
+    <style>
+      :root {
+        --bg: #000000;
+        --surface: rgba(20, 22, 26, 0.72);
+        --glass: rgba(28, 30, 36, 0.56);
+        --glass-strong: rgba(18, 20, 26, 0.84);
+        --glass-border: rgba(255, 255, 255, 0.16);
+        --glass-highlight: rgba(255, 255, 255, 0.28);
+        --text: #f8fafc;
+        --muted: rgba(248, 250, 252, 0.62);
+        --gold: #f5d073;
+        --ios-yellow: #ffd60a;
+        --zeiss-blue: #0055a5;
+        --sony-orange: #ff6b00;
+        --sony-green: #22c55e;
+        --danger: #ef4444;
+        --safe-top: env(safe-area-inset-top, 0px);
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        background: #07080a;
+        color: var(--text);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
+          sans-serif;
+        overflow: hidden;
+        overscroll-behavior: none;
+        touch-action: manipulation;
+      }
+
+      /* Centered mobile frame on desktop, full-bleed on phones */
+      #appShell {
+        position: relative;
+        width: 100%;
+        max-width: 460px;
+        height: 100%;
+        height: 100dvh;
+        margin: 0 auto;
+        background: #000;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      @media (min-width: 520px) {
+        #appShell {
+          height: min(96dvh, 880px);
+          margin-top: max(2dvh, calc((100dvh - 880px) / 2));
+          border-radius: 34px;
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78);
+        }
+      }
+
+      /* OriginOS 7 Liquid Glass Utility */
+      .liquid-glass {
+        background: linear-gradient(
+          155deg,
+          rgba(44, 48, 58, 0.56),
+          rgba(18, 20, 26, 0.66)
+        );
+        backdrop-filter: blur(18px) saturate(165%);
+        -webkit-backdrop-filter: blur(18px) saturate(165%);
+        border: 1px solid var(--glass-border);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.18),
+          0 8px 24px rgba(0, 0, 0, 0.32);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+      .touch-none {
+        touch-action: none;
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: none;
+        cursor: pointer;
+        outline: none;
+      }
+
+      svg.ico {
+        width: 22px;
+        height: 22px;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        display: block;
+      }
+
+      /* ==================== TOP BAR ==================== */
+      #topBar {
+        position: relative;
+        z-index: 25;
+        padding: calc(10px + var(--safe-top)) 16px 10px;
+        background: #000;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 54px;
+        flex-shrink: 0;
+      }
+
+      .top-icon-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255, 255, 255, 0.88);
+        transition:
+          transform 0.14s ease,
+          color 0.15s ease,
+          background 0.15s ease;
+      }
+      .top-icon-btn:active {
+        transform: scale(0.9);
+      }
+      .top-icon-btn.active {
+        color: var(--gold);
+      }
+      .top-icon-btn.live-on {
+        color: var(--ios-yellow);
+      }
+
+      /* Sony Pro Top Bar */
+      #sonyTopBar {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .sony-mode-badge {
+        position: relative;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+      }
+      .sony-mode-badge::after {
+        content: "";
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--sony-green);
+      }
+      .sony-top-text {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.7px;
+        padding: 6px 8px;
+        color: rgba(255, 255, 255, 0.88);
+        border-radius: 6px;
+      }
+      .sony-top-text:active {
+        background: rgba(255, 255, 255, 0.12);
+      }
+      .sony-lens-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        line-height: 1.15;
+        padding: 3px 8px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .sony-lens-btn span:first-child {
+        font-size: 10px;
+        color: var(--muted);
+      }
+      .sony-lens-btn span:last-child {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--sony-orange);
+      }
+
+      /* ==================== VIEWFINDER ==================== */
+      #viewfinderWrap {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+        background: #090a0d;
+        overflow: hidden;
+        border-radius: 14px;
+      }
+
+      #cameraVideo {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      #glCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+      }
+
+      /* Rule of thirds grid */
+      #gridOverlay {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 6;
+      }
+      #gridOverlay::before,
+      #gridOverlay::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+      #gridOverlay::before {
+        background: linear-gradient(
+          to right,
+          transparent 33.2%,
+          rgba(255, 255, 255, 0.22) 33.3%,
+          transparent 33.5%,
+          transparent 66.5%,
+          rgba(255, 255, 255, 0.22) 66.6%,
+          transparent 66.8%
+        );
+      }
+      #gridOverlay::after {
+        background: linear-gradient(
+          to bottom,
+          transparent 33.2%,
+          rgba(255, 255, 255, 0.22) 33.3%,
+          transparent 33.5%,
+          transparent 66.5%,
+          rgba(255, 255, 255, 0.22) 66.6%,
+          transparent 66.8%
+        );
+      }
+
+      /* Flash shutter blink */
+      #shutterFlash {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 40;
+        transition: opacity 0.14s ease-out;
+      }
+      #shutterFlash.flash {
+        opacity: 0.72;
+        transition: none;
+      }
+
+      /* Center HUD pill */
+      #hudBadge {
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 26;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.4px;
+        color: #fff;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.18s ease;
+        white-space: nowrap;
+      }
+      #hudBadge.show {
+        opacity: 1;
+      }
+      #hudBadge b {
+        color: var(--gold);
+        margin-right: 5px;
+        font-weight: 700;
+      }
+
+      /* Season Active Tag */
+      #seasonChip {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        z-index: 16;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #fff;
+      }
+      #seasonChip .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+      }
+
+      /* Focus Reticle + EV drag slider */
+      #focusReticle {
+        position: absolute;
+        width: 68px;
+        height: 68px;
+        border: 1.5px solid var(--ios-yellow);
+        border-radius: 6px;
+        transform: translate(-50%, -50%) scale(1.15);
+        pointer-events: none;
+        z-index: 18;
+        opacity: 0;
+        transition:
+          opacity 0.2s ease,
+          transform 0.18s ease,
+          border-color 0.15s ease;
+      }
+      #focusReticle.show {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+      #focusReticle.locked {
+        border-color: var(--sony-green);
+        box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45);
+      }
+      #focusReticle::after {
+        content: attr(data-label);
+        position: absolute;
+        top: -18px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        color: var(--ios-yellow);
+        white-space: nowrap;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      }
+      #focusReticle.locked::after {
+        color: var(--sony-green);
+      }
+      #focusEvBar {
+        position: absolute;
+        right: -18px;
+        top: -14px;
+        width: 2px;
+        height: 96px;
+        background: rgba(255, 214, 10, 0.35);
+        border-radius: 2px;
+      }
+      #focusEvKnob {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--ios-yellow);
+        transform: translate(-50%, -50%);
+        box-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+      }
+
+      /* Telephoto Active EIS PiP Box (10x - 100x in Photo Mode) */
+      #telePipBox {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        z-index: 22;
+        width: 108px;
+        border-radius: 12px;
+        overflow: hidden;
+        padding: 5px;
+      }
+      #telePipCanvas {
+        width: 100%;
+        height: 70px;
+        border-radius: 7px;
+        display: block;
+        background: #000;
+      }
+      .pip-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 5px;
+        font-size: 10px;
+        font-weight: 700;
+      }
+      .pip-status {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .pip-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--sony-green);
+      }
+      .pip-dot.moving {
+        background: var(--sony-orange);
+      }
+      #btnTeleLock {
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        background: rgba(255, 255, 255, 0.14);
+        color: #fff;
+      }
+      #btnTeleLock.locked {
+        background: var(--ios-yellow);
+        color: #000;
+      }
+
+      /* ==================== PHOTO OVERLAY ==================== */
+      #overlayPhoto {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 15;
+      }
+      #overlayPhoto > button,
+      #overlayPhoto > #photoZoomBar {
+        pointer-events: auto;
+        transition:
+          opacity 0.18s ease,
+          transform 0.18s ease;
+      }
+      #overlayPhoto.ios-dial-open > button,
+      #overlayPhoto.ios-dial-open > #photoZoomBar {
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(12px);
+      }
+
+      .corner-pill-btn {
+        position: absolute;
+        bottom: 14px;
+        height: 40px;
+        min-width: 40px;
+        padding: 0 11px;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #fff;
+      }
+      #btnPhotoEv {
+        left: 12px;
+        touch-action: none;
+      }
+      #btnPhotoLut {
+        right: 12px;
+      }
+      .corner-pill-btn.active {
+        border-color: rgba(245, 208, 115, 0.6);
+        color: var(--gold);
+      }
+
+      #photoZoomBar {
+        position: absolute;
+        bottom: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 4px 6px;
+        border-radius: 999px;
+        touch-action: none;
+      }
+      .zoom-pill {
+        min-width: 34px;
+        height: 30px;
+        padding: 0 7px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          background 0.15s ease,
+          color 0.15s ease;
+      }
+      .zoom-pill.active {
+        background: rgba(255, 255, 255, 0.18);
+        color: var(--ios-yellow);
+        font-weight: 700;
+      }
+
+      /* iOS Semi-Circular Curved Zoom Dial */
+      #iosZoomDial {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 136px;
+        z-index: 28;
+        overflow: hidden;
+        transition:
+          opacity 0.2s ease,
+          transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        transform: translateY(0);
+        opacity: 1;
+        touch-action: none;
+      }
+      #iosZoomDial.dial-hidden {
+        opacity: 0;
+        transform: translateY(28px);
+        pointer-events: none !important;
+      }
+      #iosZoomCanvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        cursor: ew-resize;
+        touch-action: none;
+      }
+
+      /* ==================== PORTRAIT OVERLAY (VIVO STYLE) ==================== */
+      #overlayPortrait {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 15;
+      }
+      #btnPortraitInfo {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: Georgia, serif;
+        font-style: italic;
+        font-size: 15px;
+        font-weight: 700;
+        color: #fff;
+      }
+
+      .vivo-side-stack {
+        position: absolute;
+        right: 12px;
+        bottom: 66px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 11px;
+        pointer-events: auto;
+      }
+
+      /* Iconic Vivo f/2.8 ZEISS dual-tone pill */
+      #btnVivoAperture {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid rgba(255, 255, 255, 0.26);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        touch-action: none;
+      }
+      .vivo-ap-top {
+        flex: 1.15;
+        width: 100%;
+        background: rgba(30, 34, 42, 0.72);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--gold);
+      }
+      .vivo-ap-bot {
+        flex: 0.85;
+        width: 100%;
+        background: var(--zeiss-blue);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 8.5px;
+        font-weight: 800;
+        letter-spacing: 0.6px;
+        color: #fff;
+      }
+
+      .vivo-circle-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        position: relative;
+        transition:
+          transform 0.14s ease,
+          border-color 0.15s ease;
+      }
+      .vivo-circle-btn:active {
+        transform: scale(0.92);
+      }
+      .vivo-circle-btn.active {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      .vivo-circle-btn .active-dot {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--gold);
+        display: none;
+      }
+      .vivo-circle-btn.has-effect .active-dot {
+        display: block;
+      }
+
+      /* Minimal Focal Bar (1x · 2.9x · 3.7x) */
+      .focal-cluster-bar {
+        position: absolute;
+        bottom: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 6px;
+        border-radius: 999px;
+        pointer-events: auto;
+      }
+      .focal-pill {
+        min-width: 44px;
+        height: 30px;
+        padding: 0 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.16s ease;
+      }
+      .focal-pill.active {
+        background: rgba(245, 208, 115, 0.22);
+        border: 1px solid rgba(245, 208, 115, 0.55);
+        color: var(--gold);
+        font-weight: 700;
+      }
+
+      /* ==================== SONY PRO VIEWFINDER HUD ==================== */
+      #overlayPro {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 15;
+      }
+      .sony-vf-top {
+        position: absolute;
+        top: 8px;
+        left: 10px;
+        right: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.9);
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+      }
+      .sony-vf-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      #sonyHorizonWrap {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 146px;
+        height: 24px;
+        transform: translate(-50%, -50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #sonyHorizonBar {
+        width: 100%;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.88);
+        position: relative;
+        border-radius: 2px;
+        transition: background 0.12s ease;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+      }
+      #sonyHorizonBar::before,
+      #sonyHorizonBar::after {
+        content: "";
+        position: absolute;
+        top: -2px;
+        width: 6px;
+        height: 6px;
+        border-radius: 1px;
+        background: var(--sony-orange);
+      }
+      #sonyHorizonBar::before {
+        left: 0;
+      }
+      #sonyHorizonBar::after {
+        right: 0;
+      }
+      #sonyHorizonBar.level {
+        background: var(--sony-green);
+      }
+      #sonyHorizonBar.level::before,
+      #sonyHorizonBar.level::after {
+        background: var(--sony-green);
+      }
+
+      #sonyHistogram {
+        position: absolute;
+        left: 10px;
+        bottom: 12px;
+        width: 96px;
+        height: 46px;
+        background: rgba(0, 0, 0, 0.64);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 3px;
+      }
+
+      #proFocalBar {
+        left: auto;
+        right: 10px;
+        bottom: 12px;
+        transform: none;
+      }
+
+      /* ==================== SONY PRO BOTTOM PANEL ==================== */
+      #sonyProDeck {
+        background: #000;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+        padding: 6px 10px 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      .sony-meter-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        padding: 4px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .sony-meter-btn {
+        padding: 2px 6px;
+        border-radius: 4px;
+        color: rgba(255, 255, 255, 0.85);
+      }
+      .sony-meter-btn.active {
+        color: var(--sony-orange);
+        background: rgba(255, 107, 0, 0.14);
+      }
+
+      .sony-dial-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .sony-dial-step {
+        width: 28px;
+        height: 32px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.08);
+        font-size: 12px;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #sonyDialTrack {
+        flex: 1;
+        height: 34px;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 107, 0, 0.08),
+          rgba(255, 107, 0, 0.18)
+        );
+        border: 1px solid rgba(255, 107, 0, 0.35);
+        border-radius: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 10px;
+        touch-action: none;
+        cursor: ew-resize;
+      }
+      .sony-dial-side {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.45);
+      }
+      .sony-dial-cur {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        line-height: 1.05;
+      }
+      .sony-dial-cur small {
+        font-size: 9px;
+        color: var(--sony-orange);
+        font-weight: 700;
+        letter-spacing: 0.5px;
+      }
+      .sony-dial-cur strong {
+        font-size: 13px;
+        color: #fff;
+      }
+      #btnSonyAuto {
+        height: 32px;
+        padding: 0 9px;
+        border-radius: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        font-size: 10px;
+        font-weight: 700;
+      }
+      #btnSonyAuto.active {
+        border-color: var(--sony-orange);
+        color: var(--sony-orange);
+      }
+
+      .sony-action-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 5px;
+      }
+      .sony-hard-btn {
+        flex: 1;
+        height: 28px;
+        border-radius: 5px;
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        color: #fff;
+      }
+      .sony-hard-btn.active {
+        background: var(--sony-orange);
+        border-color: var(--sony-orange);
+        color: #000;
+      }
+      .sony-hard-btn.green {
+        background: var(--sony-green);
+        border-color: var(--sony-green);
+        color: #000;
+      }
+
+      .sony-fn-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 4px;
+      }
+      .sony-fn-cell {
+        height: 34px;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        line-height: 1.1;
+        font-size: 9px;
+        color: var(--muted);
+      }
+      .sony-fn-cell strong {
+        font-size: 10px;
+        color: #fff;
+      }
+      .sony-fn-cell.active {
+        border-color: var(--sony-orange);
+      }
+      .sony-fn-cell.active strong {
+        color: var(--sony-orange);
+      }
+      .sony-locked-dim {
+        opacity: 0.4;
+        pointer-events: none;
+      }
+
+      /* ==================== FLOATING TRAYS ==================== */
+      .floating-tray {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 62px;
+        z-index: 27;
+        border-radius: 18px;
+        padding: 12px;
+      }
+      .tray-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--gold);
+      }
+      .tray-close {
+        font-size: 11px;
+        color: var(--muted);
+        padding: 2px 6px;
+      }
+
+      .chip-strip {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+      }
+      .chip-strip::-webkit-scrollbar {
+        display: none;
+      }
+
+      .opt-chip {
+        flex: 0 0 auto;
+        padding: 8px 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        min-width: 72px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .opt-chip small {
+        font-size: 9.5px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .opt-chip.active {
+        background: rgba(245, 208, 115, 0.18);
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+
+      .slider-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 8px;
+        font-size: 11.5px;
+      }
+      .slider-row input[type="range"] {
+        flex: 1;
+        accent-color: var(--gold);
+        height: 4px;
+      }
+
+      /* Top Dropdown Popover (AI 4 Seasons & ISP) */
+      #aiPopover {
+        position: absolute;
+        top: 10px;
+        left: 12px;
+        right: 12px;
+        z-index: 30;
+        border-radius: 18px;
+        padding: 13px;
+      }
+      .season-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .season-btn {
+        padding: 8px 4px;
+        border-radius: 11px;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .season-btn .s-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+      }
+      .season-btn.active {
+        border-color: var(--gold);
+        background: rgba(245, 208, 115, 0.18);
+        color: var(--gold);
+      }
+
+      /* ==================== BOTTOM CONTROL DECK ==================== */
+      #bottomDeck {
+        background: #000;
+        padding: 10px 20px calc(14px + var(--safe-bottom));
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        flex-shrink: 0;
+        z-index: 24;
+      }
+
+      #modeBar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+      }
+      .mode-tab {
+        position: relative;
+        font-size: 14px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.52);
+        padding: 4px 4px 8px;
+        transition: color 0.18s ease;
+      }
+      .mode-tab.active {
+        color: var(--gold);
+      }
+      .mode-tab.active::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--gold);
+      }
+
+      .shutter-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 8px;
+      }
+      #btnGallery {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1.5px solid rgba(255, 255, 255, 0.25);
+        background: #14161a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+      #galleryThumbImg {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: none;
+      }
+      #galleryCountBadge {
+        position: absolute;
+        bottom: 2px;
+        right: 2px;
+        padding: 1px 4px;
+        border-radius: 4px;
+        background: rgba(0, 0, 0, 0.75);
+        font-size: 9px;
+        font-weight: 700;
+        display: none;
+      }
+
+      /* Shutter Button (Gold inner ring in Portrait, crisp white in Photo, Sony red/orange in Pro) */
+      #btnShutter {
+        width: 74px;
+        height: 74px;
+        border-radius: 50%;
+        border: 3.5px solid #fff;
+        padding: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.1s ease;
+      }
+      #btnShutter:active {
+        transform: scale(0.92);
+      }
+      #shutterInner {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: #fff;
+        transition: all 0.2s ease;
+      }
+      #btnShutter.portrait-ring #shutterInner {
+        background: #0a0a0c;
+        border: 2.5px solid var(--gold);
+      }
+      #btnShutter.pro-ring #shutterInner {
+        background: #141416;
+        border: 2.5px solid var(--sony-orange);
+      }
+      #btnShutter.busy #shutterInner {
+        transform: scale(0.82);
+        opacity: 0.7;
+      }
+
+      #btnFlip {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+      }
+      #btnFlip:active {
+        transform: scale(0.9);
+      }
+
+      /* ==================== LAUNCH & ERROR OVERLAY ==================== */
+      #launchOverlay {
+        position: absolute;
+        inset: 0;
+        z-index: 45;
+        background: radial-gradient(circle at 50% 30%, #161b26 0%, #050608 75%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+        text-align: center;
+        gap: 16px;
+      }
+      .launch-logo {
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+      }
+      .launch-logo span {
+        color: var(--gold);
+      }
+      .launch-desc {
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--muted);
+        max-width: 310px;
+      }
+      #launchErrorBox {
+        width: 100%;
+        max-width: 330px;
+        padding: 12px;
+        border-radius: 12px;
+        background: rgba(239, 68, 68, 0.14);
+        border: 1px solid rgba(239, 68, 68, 0.45);
+        color: #fecaca;
+        font-size: 12px;
+        line-height: 1.5;
+        text-align: left;
+      }
+      #btnStartCam {
+        padding: 13px 26px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #f5d073, #d9a73b);
+        color: #0b0c0f;
+        font-size: 14px;
+        font-weight: 700;
+        box-shadow: 0 10px 28px rgba(245, 208, 115, 0.28);
+      }
+      #btnStartCam:active {
+        transform: scale(0.96);
+      }
+      .launch-specs {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.45);
+        line-height: 1.5;
+      }
+
+      /* ==================== MODALS (SETTINGS / WATERMARK / GALLERY) ==================== */
+      .modal-backdrop {
+        position: absolute;
+        inset: 0;
+        z-index: 60;
+        background: rgba(0, 0, 0, 0.86);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .modal-header {
+        padding: calc(12px + var(--safe-top)) 16px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        flex-shrink: 0;
+      }
+      .modal-header h2 {
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .modal-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 14px 16px calc(24px + var(--safe-bottom));
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .card {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .card-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--gold);
+        letter-spacing: 0.3px;
+      }
+      .row-between {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12.5px;
+      }
+      .text-input {
+        width: 100%;
+        padding: 9px 11px;
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #fff;
+        font-size: 13px;
+        outline: none;
+      }
+      .text-input:focus {
+        border-color: var(--gold);
+      }
+      .pill-toggle {
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 700;
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+      }
+      .pill-toggle.on {
+        background: var(--gold);
+        color: #000;
+      }
+      .primary-btn {
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: var(--gold);
+        color: #000;
+        font-size: 12.5px;
+        font-weight: 700;
+        text-align: center;
+      }
+      .secondary-btn {
+        padding: 9px 12px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        text-align: center;
+      }
+
+      /* Gallery Viewer */
+      #galleryStage {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        max-height: 52dvh;
+        background: #090a0d;
+        border-radius: 14px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #galleryMainImg,
+      #galleryLiveVideo {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      #galleryCompareTag {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.72);
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--gold);
+      }
+      #galleryStrip {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 4px 0;
+      }
+      .g-thumb {
+        width: 54px;
+        height: 54px;
+        flex: 0 0 auto;
+        border-radius: 9px;
+        overflow: hidden;
+        border: 2px solid transparent;
+      }
+      .g-thumb.active {
+        border-color: var(--gold);
+      }
+      .g-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      /* Toast */
+      #toast {
+        position: absolute;
+        bottom: 145px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 80;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(16, 18, 24, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+      }
+      #toast.show {
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="appShell">
+      <!-- ==================== TOP BAR ==================== -->
+      <header id="topBar">
+        <!-- Standard Top Bar (Photo & Portrait) -->
+        <div
+          id="stdTopBar"
+          style="
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+          "
+        >
+          <button
+            id="btnFlash"
+            class="top-icon-btn"
+            aria-label="Đèn Flash"
+            title="Đèn Flash"
+          >
+            <svg class="ico" viewBox="0 0 24 24">
+              <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+            </svg>
+          </button>
+          <button
+            id="btnLivePhoto"
+            class="top-icon-btn"
+            aria-label="Live Photo"
+            title="Live Photo"
+          >
+            <svg class="ico" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3" />
+              <circle cx="12" cy="12" r="6.5" stroke-dasharray="2.4 2.4" />
+              <circle cx="12" cy="12" r="10" stroke-dasharray="1.6 3.2" />
+            </svg>
+          </button>
+          <button
+            id="btnAiMenu"
+            class="top-icon-btn active"
+            aria-label="AI 4 Mùa & Xử lý ảnh"
+            title="AI 4 Mùa & ISP"
+          >
+            <svg class="ico" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M8.5 15.5l2.7-7 2.7 7M9.4 13.3h3.6M16.5 8.5v3M15 10h3" />
+            </svg>
+          </button>
+          <button
+            id="btnWatermarkMenu"
+            class="top-icon-btn active"
+            aria-label="Watermark Vivo"
+            title="Khung Watermark"
+          >
+            <svg class="ico" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="16" rx="2.5" />
+              <path d="M3 15.5h18" />
+              <circle cx="8" cy="17.8" r="0.8" fill="currentColor" />
+            </svg>
+          </button>
+          <button
+            id="btnSettings"
+            class="top-icon-btn"
+            aria-label="Cài đặt"
+            title="Cài đặt & Hệ thống"
+          >
+            <svg class="ico" viewBox="0 0 24 24">
+              <path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9L12 3z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Sony Photography Pro Top Bar -->
+        <div id="sonyTopBar" class="hidden">
+          <button id="btnSonyMode" class="sony-mode-badge">M</button>
+          <button id="btnSonyMenu" class="sony-top-text">MENU</button>
+          <button id="btnSonyDisp" class="sony-top-text">DISP</button>
+          <button id="btnSonyTopLens" class="sony-lens-btn">
+            <span>Ố. kính</span>
+            <span id="sonyTopLensVal" class="tabular">24 mm</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ==================== VIEWFINDER ==================== -->
+      <main id="viewfinderWrap" class="touch-none">
+        <video id="cameraVideo" autoplay playsinline muted></video>
+        <canvas id="glCanvas"></canvas>
+        <div id="gridOverlay"></div>
+        <div id="shutterFlash"></div>
+
+        <!-- Center HUD Feedback -->
+        <div id="hudBadge" class="liquid-glass tabular"></div>
+
+        <!-- Active AI Season Pill -->
+        <button id="seasonChip" class="liquid-glass hidden">
+          <span class="dot" id="seasonChipDot"></span>
+          <span id="seasonChipText">AI Xuân</span>
+        </button>
+
+        <!-- Focus & EV Reticle -->
+        <div id="focusReticle" data-label="AF">
+          <div id="focusEvBar"><div id="focusEvKnob"></div></div>
+        </div>
+
+        <!-- Telephoto Active EIS PiP Box (10x - 100x in Photo Mode) -->
+        <div id="telePipBox" class="liquid-glass hidden">
+          <canvas id="telePipCanvas" width="144" height="96"></canvas>
+          <div class="pip-footer tabular">
+            <div class="pip-status">
+              <span id="telePipDot" class="pip-dot"></span>
+              <span id="telePipLabel">10.0x</span>
+            </div>
+            <button id="btnTeleLock">LOCK</button>
+          </div>
+        </div>
+
+        <!-- ========== PHOTO MODE OVERLAY ========== -->
+        <div id="overlayPhoto">
+          <button
+            id="btnPhotoEv"
+            class="corner-pill-btn liquid-glass tabular"
+            title="Kéo dọc để chỉnh ±EV"
+          >
+            <span>±</span><span id="photoEvVal">0.0</span>
+          </button>
+
+          <div id="photoZoomBar" class="liquid-glass tabular"></div>
+
+          <button
+            id="btnPhotoLut"
+            class="corner-pill-btn liquid-glass"
+            title="Bảng màu LUT"
+          >
+            <svg
+              class="ico"
+              style="width: 18px; height: 18px"
+              viewBox="0 0 24 24"
+            >
+              <rect x="3" y="5" width="18" height="14" rx="2.5" />
+              <path d="M7 5v14M17 5v14M3 9.5h4M17 9.5h4M3 14.5h4M17 14.5h4" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- iOS Semi-Circular Curved Zoom Dial (Photo Mode 1x - 100x) -->
+        <div id="iosZoomDial" class="dial-hidden">
+          <canvas id="iosZoomCanvas"></canvas>
+        </div>
+
+        <!-- ========== PORTRAIT MODE OVERLAY (VIVO ORIGINOS 7) ========== -->
+        <div id="overlayPortrait" class="hidden">
+          <button
+            id="btnPortraitInfo"
+            class="liquid-glass"
+            title="Thông số chân dung"
+          >
+            i
+          </button>
+
+          <div class="vivo-side-stack">
+            <button
+              id="btnVivoAperture"
+              title="Chạm hoặc kéo dọc chỉnh khẩu độ"
+            >
+              <span id="vivoApText" class="vivo-ap-top tabular">ƒ2.8</span>
+              <span class="vivo-ap-bot">ZEISS</span>
+            </button>
+
+            <button
+              id="btnPortraitBeauty"
+              class="vivo-circle-btn liquid-glass"
+              title="Làm mịn da & Ánh sáng"
+            >
+              <span class="active-dot"></span>
+              <svg class="ico" viewBox="0 0 24 24">
+                <circle cx="12" cy="9" r="3.5" />
+                <path d="M5.5 19.5a6.5 6.5 0 0 1 13 0" />
+                <path d="M18.5 5v3M17 6.5h3" />
+              </svg>
+            </button>
+
+            <button
+              id="btnPortraitLut"
+              class="vivo-circle-btn liquid-glass"
+              title="Bộ lọc phim LUT"
+            >
+              <span class="active-dot"></span>
+              <svg class="ico" viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                <path d="M7 5v14M17 5v14" />
+              </svg>
+            </button>
+
+            <button
+              id="btnPortraitBokeh"
+              class="vivo-circle-btn liquid-glass"
+              title="Phong cách Bokeh ZEISS"
+            >
+              <span class="active-dot"></span>
+              <svg class="ico" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="8" />
+                <path
+                  d="M12 4l2.5 5.5L20 12l-5.5 2.5L12 20l-2.5-5.5L4 12l5.5-2.5z"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <div
+            id="portraitFocalBar"
+            class="focal-cluster-bar liquid-glass tabular"
+          ></div>
+        </div>
+
+        <!-- ========== SONY PRO VIEWFINDER OVERLAY ========== -->
+        <div id="overlayPro" class="hidden">
+          <div id="sonyVfMetaRow" class="sony-vf-top tabular">
+            <div class="sony-vf-meta">
+              <span id="sonyMetaQuota">OK</span>
+              <span id="sonyMetaRes">12MP</span>
+              <span>JPEG</span>
+              <span id="sonyMetaLook">NAT</span>
+            </div>
+            <span id="sonyMetaFps">60fps</span>
+          </div>
+
+          <div id="sonyHorizonWrap">
+            <div id="sonyHorizonBar"></div>
+          </div>
+
+          <canvas id="sonyHistogram" width="128" height="60"></canvas>
+
+          <div
+            id="proFocalBar"
+            class="focal-cluster-bar liquid-glass tabular"
+          ></div>
+        </div>
+
+        <!-- ========== FLOATING POPOVERS & TRAYS ========== -->
+        <!-- AI 4 Seasons + Post-Capture ISP Popover -->
+        <div id="aiPopover" class="liquid-glass hidden">
+          <div class="tray-head">
+            <span>AI 4 MÙA & XỬ LÝ ẢNH ISP</span>
+            <button class="tray-close" data-close-trays>Đóng</button>
+          </div>
+          <div style="font-size: 11px; color: var(--muted)">
+            Bộ lọc không gian & màu sắc AI 4 Mùa (xem trực tiếp + xử lý hậu kỳ)
+          </div>
+          <div class="season-grid" id="seasonGrid"></div>
+          <div class="slider-row">
+            <span>Cường độ mùa</span>
+            <input
+              id="seasonStrengthSlider"
+              type="range"
+              min="0"
+              max="100"
+              value="80"
+            />
+            <span
+              id="seasonStrengthVal"
+              class="tabular"
+              style="width: 34px; text-align: right"
+              >80%</span
+            >
+          </div>
+          <div
+            style="
+              height: 1px;
+              background: rgba(255, 255, 255, 0.1);
+              margin: 10px 0;
+            "
+          ></div>
+          <div class="row-between">
+            <span style="font-size: 12px">Hồ sơ AI tăng chi tiết hậu kỳ</span>
+            <div style="display: flex; gap: 5px" id="aiProfileBtns"></div>
+          </div>
+        </div>
+
+        <!-- LUT Color Drawer -->
+        <div id="lutDrawer" class="floating-tray liquid-glass hidden">
+          <div class="tray-head">
+            <span>BẢNG MÀU ZEISS & FILM LUT</span>
+            <button class="tray-close" data-close-trays>Đóng</button>
+          </div>
+          <div class="chip-strip" id="lutStrip"></div>
+          <div class="slider-row">
+            <span>Cường độ</span>
+            <input
+              id="lutStrengthSlider"
+              type="range"
+              min="0"
+              max="100"
+              value="85"
+            />
+            <span
+              id="lutStrengthVal"
+              class="tabular"
+              style="width: 34px; text-align: right"
+              >85%</span
+            >
+          </div>
+        </div>
+
+        <!-- Portrait Aperture Drawer -->
+        <div id="apertureDrawer" class="floating-tray liquid-glass hidden">
+          <div class="tray-head">
+            <span>KHẨU ĐỘ QUANG HỌC ZEISS</span>
+            <span id="apDrawerVal" class="tabular">ƒ/2.8</span>
+          </div>
+          <div class="chip-strip" id="apertureStrip"></div>
+        </div>
+
+        <!-- Portrait Bokeh Style Drawer -->
+        <div id="bokehDrawer" class="floating-tray liquid-glass hidden">
+          <div class="tray-head">
+            <span>PHONG CÁCH BOKEH QUANG HỌC</span>
+            <button class="tray-close" data-close-trays>Đóng</button>
+          </div>
+          <div class="chip-strip" id="bokehStrip"></div>
+        </div>
+
+        <!-- Portrait Beauty Drawer -->
+        <div id="beautyDrawer" class="floating-tray liquid-glass hidden">
+          <div class="tray-head">
+            <span>LÀM MỊN DA TỰ NHIÊN & ÁNH SÁNG</span>
+            <button class="tray-close" data-close-trays>Đóng</button>
+          </div>
+          <div class="slider-row">
+            <span>Làm mịn da</span>
+            <input
+              id="beautySlider"
+              type="range"
+              min="0"
+              max="100"
+              value="30"
+            />
+            <span
+              id="beautyVal"
+              class="tabular"
+              style="width: 34px; text-align: right"
+              >30%</span
+            >
+          </div>
+          <div class="slider-row">
+            <span>Bù sáng EV</span>
+            <input id="evSlider" type="range" min="-30" max="30" value="0" />
+            <span
+              id="evSliderVal"
+              class="tabular"
+              style="width: 34px; text-align: right"
+              >0.0</span
+            >
+          </div>
+        </div>
+
+        <!-- Launch & Camera Permission Overlay -->
+        <div id="launchOverlay">
+          <div class="launch-logo">ZEISS<span>×</span>PRO CAM</div>
+          <p class="launch-desc">
+            Ứng dụng camera chuyên nghiệp tích hợp AI 4 Mùa, chống rung chủ động
+            10x–100x, Chân dung Vivo ZEISS và Sony Photography Pro.
+          </p>
+          <div id="launchErrorBox" class="hidden"></div>
+          <button id="btnStartCam">Bật Camera Trực Tiếp</button>
+          <div class="launch-specs" id="launchSysHint">
+            Đang kiểm tra phần cứng (Android 8–12GB / iOS 4–12GB RAM · Trống ≥
+            500MB)...
+          </div>
+        </div>
+      </main>
+
+      <!-- ==================== SONY PRO CONTROL DECK ==================== -->
+      <section id="sonyProDeck" class="hidden">
+        <div class="sony-meter-strip tabular">
+          <button
+            class="sony-meter-btn active"
+            data-sony-dial="ss"
+            id="sonyMeterSs"
+          >
+            1/125
+          </button>
+          <button class="sony-meter-btn" data-sony-dial="f" id="sonyMeterF">
+            F1.8
+          </button>
+          <button class="sony-meter-btn" data-sony-dial="ev" id="sonyMeterEv">
+            ±0.0
+          </button>
+          <button class="sony-meter-btn" data-sony-dial="iso" id="sonyMeterIso">
+            ISO AUTO
+          </button>
+          <button class="sony-meter-btn" data-sony-dial="wb" id="sonyMeterWb">
+            5500K
+          </button>
+        </div>
+
+        <div
+          id="sonyLockTarget"
+          style="display: flex; flex-direction: column; gap: 6px"
+        >
+          <div class="sony-dial-row">
+            <button id="btnSonyStepPrev" class="sony-dial-step">◄</button>
+            <div id="sonyDialTrack" class="tabular">
+              <span id="sonyDialPrev" class="sony-dial-side">1/160</span>
+              <div class="sony-dial-cur">
+                <small id="sonyDialLabel">SS</small>
+                <strong id="sonyDialVal">1/125</strong>
+              </div>
+              <span id="sonyDialNext" class="sony-dial-side">1/100</span>
+            </div>
+            <button id="btnSonyStepNext" class="sony-dial-step">►</button>
+            <button id="btnSonyAuto">AUTO</button>
+          </div>
+
+          <div class="sony-action-row">
+            <button id="btnSonyAfOn" class="sony-hard-btn">AF-ON</button>
+            <button id="btnSonyAel" class="sony-hard-btn">AEL</button>
+            <button id="btnSonyPeak" class="sony-hard-btn">PEAK</button>
+            <button id="btnSonyZebra" class="sony-hard-btn">ZEBRA</button>
+            <button
+              id="btnSonyLock"
+              class="sony-hard-btn"
+              style="pointer-events: auto"
+            >
+              KHÓA
+            </button>
+          </div>
+
+          <div class="sony-fn-grid">
+            <button class="sony-fn-cell" id="fnWb">
+              <span>WB</span><strong id="fnWbVal">AWB</strong>
+            </button>
+            <button class="sony-fn-cell" id="fnFocus">
+              <span>LẤY NÉT</span><strong id="fnFocusVal">AF-C</strong>
+            </button>
+            <button class="sony-fn-cell" id="fnLook">
+              <span>LOOK</span><strong id="fnLookVal">NAT</strong>
+            </button>
+            <button class="sony-fn-cell" id="fnSeason">
+              <span>4 MÙA</span><strong id="fnSeasonVal">TẮT</strong>
+            </button>
+            <button class="sony-fn-cell" id="fnGrid">
+              <span>LƯỚI</span><strong id="fnGridVal">BẬT</strong>
+            </button>
+            <button class="sony-fn-cell" id="fnDro">
+              <span>AI ISP</span><strong id="fnDroVal">NÉT</strong>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== BOTTOM DECK ==================== -->
+      <footer id="bottomDeck">
+        <nav id="modeBar">
+          <button class="mode-tab" data-mode="portrait">Chân dung</button>
+          <button class="mode-tab active" data-mode="photo">Ảnh</button>
+          <button class="mode-tab" data-mode="pro">Chuyên nghiệp</button>
+        </nav>
+
+        <div class="shutter-row">
+          <button id="btnGallery" aria-label="Thư viện ảnh">
+            <svg id="galleryEmptyIcon" class="ico" viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="14" rx="2.5" />
+              <circle cx="8.5" cy="10" r="1.5" />
+              <path d="M21 16l-5-5-4 4-2.5-2.5L3 19" />
+            </svg>
+            <img id="galleryThumbImg" alt="Ảnh gần nhất" />
+            <span id="galleryCountBadge" class="tabular">0</span>
+          </button>
+
+          <button id="btnShutter" aria-label="Chụp ảnh">
+            <div id="shutterInner"></div>
+          </button>
+
+          <button id="btnFlip" aria-label="Đổi camera trước sau">
+            <svg class="ico" viewBox="0 0 24 24">
+              <path d="M20 11a8 8 0 0 0-14.5-4.5L3 9" />
+              <path d="M3 4v5h5" />
+              <path d="M4 13a8 8 0 0 0 14.5 4.5L21 15" />
+              <path d="M21 20v-5h-5" />
+            </svg>
+          </button>
+        </div>
+      </footer>
+
+      <!-- ==================== WATERMARK STUDIO MODAL ==================== -->
+      <div id="watermarkModal" class="modal-backdrop hidden">
+        <div class="modal-header">
+          <h2>Watermark Studio (Vivo Style)</h2>
+          <button class="secondary-btn" data-close-modal="watermarkModal">
+            Xong
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="card">
+            <div class="row-between">
+              <span>Bật khung Watermark khi chụp</span>
+              <button id="wmToggleBtn" class="pill-toggle on">ĐANG BẬT</button>
+            </div>
+            <div
+              style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"
+            >
+              <button
+                id="wmStyleZeiss"
+                class="secondary-btn"
+                style="border-color: var(--gold); color: var(--gold)"
+              >
+                1. Khung trắng ZEISS
+              </button>
+              <button id="wmStyleGlass" class="secondary-btn">
+                2. Kính mờ Chữ ký
+              </button>
+            </div>
+            <canvas
+              id="wmPreviewCanvas"
+              width="720"
+              height="180"
+              style="width: 100%; border-radius: 10px; background: #111"
+            ></canvas>
+          </div>
+
+          <div class="card" id="wmFieldsZeiss">
+            <div class="card-title">TÙY CHỈNH KHUNG TRẮNG ZEISS</div>
+            <label style="font-size: 11.5px; color: var(--muted)"
+              >Tên thiết bị hiển thị</label
+            >
+            <input
+              id="wmDeviceInput"
+              class="text-input"
+              value="vivo X100 Pro"
+              maxlength="32"
+            />
+            <div class="row-between">
+              <span style="font-size: 12px">Logo góc phải (PNG tùy chọn)</span>
+              <label class="secondary-btn" style="cursor: pointer">
+                Tải Logo
+                <input
+                  id="wmLogoUpload"
+                  type="file"
+                  accept="image/*"
+                  class="hidden"
+                />
+              </label>
+            </div>
+          </div>
+
+          <div class="card" id="wmFieldsGlass">
+            <div class="card-title">TÙY CHỈNH KÍNH MỜ CHỮ KÝ</div>
+            <label style="font-size: 11.5px; color: var(--muted)"
+              >Tên chữ ký cá nhân</label
+            >
+            <input
+              id="wmSigInput"
+              class="text-input"
+              value="Nguyễn Bùi Linh"
+              maxlength="32"
+            />
+            <label style="font-size: 11.5px; color: var(--muted)"
+              >Địa điểm chụp</label
+            >
+            <div style="display: flex; gap: 8px">
+              <input
+                id="wmLocInput"
+                class="text-input"
+                value="TP. Hồ Chí Minh"
+                maxlength="40"
+              />
+              <button
+                id="btnWmGps"
+                class="secondary-btn"
+                style="white-space: nowrap"
+              >
+                Lấy GPS
+              </button>
+            </div>
+            <div class="row-between">
+              <span style="font-size: 12px">Ảnh đại diện tròn (Avatar)</span>
+              <label class="secondary-btn" style="cursor: pointer">
+                Chọn ảnh
+                <input
+                  id="wmAvatarUpload"
+                  type="file"
+                  accept="image/*"
+                  class="hidden"
+                />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SETTINGS & SYSTEM MODAL ==================== -->
+      <div id="settingsModal" class="modal-backdrop hidden">
+        <div class="modal-header">
+          <h2>Cài đặt & Hiệu năng Hệ thống</h2>
+          <button class="secondary-btn" data-close-modal="settingsModal">
+            Xong
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="card">
+            <div class="card-title">CHẨN ĐOÁN THIẾT BỊ & BỘ NHỚ</div>
+            <div class="row-between">
+              <span>Nền tảng & Hồ sơ RAM</span
+              ><strong id="sysProfileText" class="tabular">--</strong>
+            </div>
+            <div class="row-between">
+              <span>Bộ nhớ lưu trữ trống</span
+              ><strong id="sysStorageText" class="tabular">Đang đo...</strong>
+            </div>
+            <div class="row-between">
+              <span>Cảm biến & Zoom phần cứng</span
+              ><strong id="sysSensorText" class="tabular">--</strong>
+            </div>
+            <div class="row-between">
+              <span>Tốc độ khung hình thực</span
+              ><strong id="sysFpsText" class="tabular">-- fps</strong>
+            </div>
+            <div
+              id="sysStorageWarn"
+              class="hidden"
+              style="
+                font-size: 11.5px;
+                color: #fca5a5;
+                background: rgba(239, 68, 68, 0.14);
+                padding: 8px;
+                border-radius: 8px;
+              "
+            >
+              Khuyến nghị còn trống tối thiểu 500MB – 1GB để xử lý ảnh AI 4 Mùa
+              và Live Photo mượt mà nhất.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">CHỌN HỒ SƠ TỐI ƯU THIẾT BỊ</div>
+            <div
+              style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"
+              id="perfProfileBtns"
+            >
+              <button class="secondary-btn" data-perf="android_high">
+                Android 8–12GB RAM
+              </button>
+              <button class="secondary-btn" data-perf="ios_4_12">
+                iOS 4–12GB RAM
+              </button>
+            </div>
+            <div class="row-between">
+              <span>Chống rung chủ động 10x–100x (EIS)</span>
+              <button id="toggleEisBtn" class="pill-toggle on">BẬT</button>
+            </div>
+            <div class="row-between">
+              <span>Lưới bố cục 3×3</span>
+              <button id="toggleGridBtn" class="pill-toggle on">BẬT</button>
+            </div>
+            <div class="row-between">
+              <span>Âm thanh màn trập & bánh xe</span>
+              <button id="toggleSoundBtn" class="pill-toggle on">BẬT</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">CHỌN ỐNG KÍNH VẬT LÝ (NẾU HỖ TRỢ)</div>
+            <div
+              id="lensDeviceList"
+              style="
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                font-size: 12px;
+                color: var(--muted);
+              "
+            >
+              Đang quét ống kính...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== GALLERY & AI EDITOR MODAL ==================== -->
+      <div id="galleryModal" class="modal-backdrop hidden">
+        <div class="modal-header">
+          <h2>Thư viện & Hậu kỳ AI</h2>
+          <button class="secondary-btn" data-close-modal="galleryModal">
+            Đóng
+          </button>
+        </div>
+        <div class="modal-body">
+          <div id="galleryStage">
+            <img id="galleryMainImg" alt="Ảnh đã chụp" />
+            <video
+              id="galleryLiveVideo"
+              class="hidden"
+              playsinline
+              loop
+              muted
+            ></video>
+            <div id="galleryCompareTag">Nhấn giữ ảnh để so sánh Gốc</div>
+          </div>
+
+          <div
+            id="galleryMetaLine"
+            class="tabular"
+            style="font-size: 11.5px; color: var(--muted); text-align: center"
+          >
+            Chưa có ảnh nào
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              CHỈNH LẠI AI 4 MÙA & HẬU KỲ KHÔNG PHÁ HỦY
+            </div>
+            <div class="season-grid" id="gallerySeasonGrid"></div>
+            <div class="row-between" style="margin-top: 4px">
+              <span style="font-size: 12px">Khung Watermark ảnh này</span>
+              <div style="display: flex; gap: 6px">
+                <button
+                  class="secondary-btn"
+                  id="galWmOff"
+                  style="padding: 5px 9px; font-size: 11px"
+                >
+                  Tắt
+                </button>
+                <button
+                  class="secondary-btn"
+                  id="galWmZeiss"
+                  style="padding: 5px 9px; font-size: 11px"
+                >
+                  ZEISS
+                </button>
+                <button
+                  class="secondary-btn"
+                  id="galWmGlass"
+                  style="padding: 5px 9px; font-size: 11px"
+                >
+                  Kính mờ
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div
+            style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px"
+          >
+            <button id="btnGalSave" class="primary-btn">Lưu ảnh PNG</button>
+            <button id="btnGalShare" class="secondary-btn">Chia sẻ</button>
+            <button
+              id="btnGalDelete"
+              class="secondary-btn"
+              style="color: #fca5a5"
+            >
+              Xóa
+            </button>
+          </div>
+
+          <div id="galleryStrip"></div>
+        </div>
+      </div>
+
+      <div id="toast"></div>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* =========================================================================
+       1. CONSTANTS & CONFIGURATION
+    ========================================================================= */
+      const MAX_PHOTO_ZOOM = 100.0;
+      const PHOTO_ZOOM_BAR_STOPS = [1, 2, 5, 10, 30];
+      const IOS_DIAL_STOPS = [1, 2, 5, 10, 20, 30, 60, 100];
+
+      const PORTRAIT_CLUSTERS = [
+        { id: "1x", label: "1x", baseZoom: 1.0, focals: [24, 28, 35] },
+        { id: "2.9x", label: "2.9x", baseZoom: 2.9, focals: [70] },
+        { id: "3.7x", label: "3.7x", baseZoom: 3.7, focals: [85, 100, 135] },
+      ];
+
+      const PRO_CLUSTERS = [
+        { id: "1x", label: "1x", baseZoom: 1.0, focals: [24, 28, 35] },
+        { id: "2.9x", label: "2.9x", baseZoom: 2.9, focals: [70] },
+        { id: "3.7x", label: "3.7x", baseZoom: 3.7, focals: [85, 100, 120] },
+      ];
+
+      const LUTS = [
+        { id: 0, code: "NAT", name: "ZEISS Natural", sub: "Trung thực" },
+        { id: 1, code: "CC", name: "Classic Chrome", sub: "Fuji Film" },
+        { id: 2, code: "CN", name: "Classic Neg", sub: "Hoài cổ" },
+        { id: 3, code: "VIV", name: "Vivo Vivid", sub: "Rực rỡ" },
+        { id: 4, code: "FL", name: "Sony FL", sub: "Điện ảnh" },
+        { id: 5, code: "PRT", name: "Soft Portrait", sub: "Tông da" },
+        { id: 6, code: "GLD", name: "Kodak Gold", sub: "Nắng ấm" },
+        { id: 7, code: "BW", name: "Monochrome", sub: "Đen trắng" },
+      ];
+
+      const SEASONS = [
+        { id: 0, key: "off", name: "Tắt", short: "TẮT", color: "#64748b" },
+        { id: 1, key: "spring", name: "Xuân", short: "XUÂN", color: "#f472b6" },
+        { id: 2, key: "summer", name: "Hạ", short: "HẠ", color: "#38bdf8" },
+        { id: 3, key: "autumn", name: "Thu", short: "THU", color: "#f59e0b" },
+        { id: 4, key: "winter", name: "Đông", short: "ĐÔNG", color: "#93c5fd" },
+      ];
+
+      const BOKEHS = [
+        { id: 0, name: "Planar", sub: "Tròn chuẩn" },
+        { id: 1, name: "Biotar", sub: "Xoáy cổ điển" },
+        { id: 2, name: "Sonnar", sub: "Mịn kem" },
+        { id: 3, name: "Distagon", sub: "Mắt mèo" },
+        { id: 4, name: "B-Speed", sub: "Tam giác" },
+      ];
+
+      const APERTURES = [1.4, 2.0, 2.8, 4.0, 5.6, 8.0, 11, 16];
+      const SHUTTER_SPEEDS = [
+        "1/4000",
+        "1/2000",
+        "1/1000",
+        "1/500",
+        "1/250",
+        "1/125",
+        "1/60",
+        "1/30",
+        "1/15",
+        "1/8",
+        "1/4",
+        '1"',
+      ];
+      const ISO_LIST = [
+        "AUTO",
+        "50",
+        "100",
+        "200",
+        "400",
+        "800",
+        "1600",
+        "3200",
+        "6400",
+      ];
+      const WB_LIST = [2800, 3200, 3800, 4400, 5000, 5500, 6200, 7000, 8000];
+
+      const PERF_PROFILES = {
+        android_high: {
+          label: "Android 8–12GB RAM",
+          idealW: 1920,
+          idealH: 1080,
+          dprMax: 2.0,
+          exportMaxDim: 2400,
+          maxGallery: 30,
+        },
+        ios_4_12: {
+          label: "iOS 4–12GB RAM",
+          idealW: 1920,
+          idealH: 1080,
+          dprMax: 1.75,
+          exportMaxDim: 2048,
+          maxGallery: 20,
+        },
+      };
+
+      /* =========================================================================
+       2. CENTRAL APPLICATION STATE
+    ========================================================================= */
+      const AppState = {
+        mode: "photo", // 'portrait' | 'photo' | 'pro'
+        facingMode: "environment",
+        selectedDeviceId: null,
+        perfProfile: /iPad|iPhone|iPod/.test(navigator.userAgent)
+          ? "ios_4_12"
+          : "android_high",
+        flashOn: false,
+        livePhotoOn: false,
+        eisEnabled: true,
+        teleLocked: false,
+        gridOn: true,
+        soundOn: true,
+        ev: 0.0,
+        wb: 5500,
+        isoIdx: 0,
+        ssIdx: 5,
+        aperture: 2.8,
+        bokehId: 0,
+        beauty: 30,
+        lutId: 0,
+        lutStrength: 85,
+        seasonId: 0,
+        seasonStrength: 80,
+        aiProfile: "sharp", // 'off' | 'natural' | 'sharp'
+        focusX: 0.5,
+        focusY: 0.5,
+        aeAfLocked: false,
+        sony: {
+          expMode: "M", // M | S | P
+          dispLevel: 0, // 0 Full, 1 Hist, 2 Clean
+          activeDial: "ss",
+          focusMode: "AF-C",
+          peaking: false,
+          zebra: false,
+          locked: false,
+        },
+        zoomState: {
+          photo: { zoom: 1.0 },
+          portrait: { clusterIdx: 0, focalIdx: 0 },
+          pro: { clusterIdx: 0, focalIdx: 0 },
+        },
+        watermark: {
+          enabled: true,
+          style: "zeiss", // 'zeiss' | 'glass'
+          deviceName: "vivo X100 Pro",
+          signature: "Nguyễn Bùi Linh",
+          location: "TP. Hồ Chí Minh",
+          logoDataUrl: null,
+          avatarDataUrl: null,
+        },
+      };
+
+      // Load saved watermark prefs safely
+      try {
+        const savedWm = JSON.parse(
+          localStorage.getItem("zeissx_wm_v2") || "null",
+        );
+        if (savedWm && typeof savedWm === "object") {
+          Object.assign(AppState.watermark, savedWm);
+        }
+      } catch (_) {}
+
+      function saveWatermarkPrefs() {
+        try {
+          localStorage.setItem(
+            "zeissx_wm_v2",
+            JSON.stringify(AppState.watermark),
+          );
+        } catch (_) {}
+      }
+
+      /* =========================================================================
+       3. MECHANICAL AUDIO FEEDBACK
+    ========================================================================= */
+      const SoundFX = (() => {
+        let ctx = null;
+        function ensure() {
+          if (!AppState.soundOn) return null;
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            ctx = new AC();
+          }
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          return ctx;
+        }
+        function tick(freq = 920, dur = 0.014, gainVal = 0.035) {
+          const ac = ensure();
+          if (!ac) return;
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, ac.currentTime);
+          g.gain.setValueAtTime(gainVal, ac.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start();
+          osc.stop(ac.currentTime + dur);
+        }
+        function shutter() {
+          tick(520, 0.03, 0.09);
+          setTimeout(() => tick(1180, 0.025, 0.06), 36);
+        }
+        return { tick, shutter };
+      })();
+
+      /* =========================================================================
+       4. SYSTEM PROFILER (RAM & 500MB-1GB STORAGE CHECK)
+    ========================================================================= */
+      const SystemProfiler = (() => {
+        let frames = 0;
+        let lastFpsTime = performance.now();
+        let currentFps = 60;
+        let freeMB = null;
+
+        function getProfile() {
+          return (
+            PERF_PROFILES[AppState.perfProfile] || PERF_PROFILES.android_high
+          );
+        }
+
+        async function checkSystem() {
+          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+          const mem = navigator.deviceMemory
+            ? `${navigator.deviceMemory}GB`
+            : isIOS
+              ? "4–12GB (iOS)"
+              : "8–12GB";
+          let storageStr = "Không rõ";
+          let lowStorage = false;
+
+          if (navigator.storage && navigator.storage.estimate) {
+            try {
+              const est = await navigator.storage.estimate();
+              const availBytes = Math.max(
+                0,
+                (est.quota || 0) - (est.usage || 0),
+              );
+              freeMB = Math.round(availBytes / (1024 * 1024));
+              storageStr =
+                freeMB >= 1024
+                  ? `${(freeMB / 1024).toFixed(1)} GB trống`
+                  : `${freeMB} MB trống`;
+              if (freeMB < 500) lowStorage = true;
+            } catch (_) {}
+          }
+
+          const p = getProfile();
+          const hint = document.getElementById("launchSysHint");
+          if (hint) {
+            hint.textContent = `Hồ sơ: ${p.label} · RAM báo cáo: ${mem} · Lưu trữ: ${storageStr}`;
+          }
+          const sysProfEl = document.getElementById("sysProfileText");
+          if (sysProfEl) sysProfEl.textContent = `${p.label} (${mem})`;
+          const sysStorEl = document.getElementById("sysStorageText");
+          if (sysStorEl) sysStorEl.textContent = storageStr;
+          const warnEl = document.getElementById("sysStorageWarn");
+          if (warnEl) warnEl.classList.toggle("hidden", !lowStorage);
+          const sonyQuota = document.getElementById("sonyMetaQuota");
+          if (sonyQuota)
+            sonyQuota.textContent =
+              freeMB !== null
+                ? freeMB >= 1024
+                  ? `${(freeMB / 1024).toFixed(0)}GB`
+                  : `${freeMB}MB`
+                : "OK";
+        }
+
+        function onFrame(now) {
+          frames++;
+          if (now - lastFpsTime >= 1000) {
+            currentFps = Math.round((frames * 1000) / (now - lastFpsTime));
+            frames = 0;
+            lastFpsTime = now;
+            const el1 = document.getElementById("sysFpsText");
+            const el2 = document.getElementById("sonyMetaFps");
+            if (el1) el1.textContent = `${currentFps} fps`;
+            if (el2) el2.textContent = `${currentFps}fps`;
+          }
+        }
+
+        return { getProfile, checkSystem, onFrame, getFps: () => currentFps };
+      })();
+
+      /* =========================================================================
+       5. SENSOR ADAPTIVE ZOOM ENGINE
+    ========================================================================= */
+      const ZoomEngine = (() => {
+        function getClusters(mode) {
+          return mode === "pro" ? PRO_CLUSTERS : PORTRAIT_CLUSTERS;
+        }
+
+        function getOpticalState(mode = AppState.mode) {
+          if (mode === "photo") {
+            const z = Math.max(
+              1.0,
+              Math.min(MAX_PHOTO_ZOOM, AppState.zoomState.photo.zoom),
+            );
+            const hwMax = CameraHAL.getMaxHwZoom();
+            const hwZoom = Math.min(z, hwMax);
+            const digitalZoom = Math.max(1.0, z / hwZoom);
+            return {
+              totalZoom: z,
+              hwZoom,
+              digitalZoom,
+              eqFocalMm: Math.round(z * 24),
+              cluster: null,
+            };
+          }
+          const clusters = getClusters(mode);
+          const st = AppState.zoomState[mode];
+          const cluster = clusters[st.clusterIdx] || clusters[0];
+          const focal = cluster.focals[st.focalIdx] || cluster.focals[0];
+          const totalZoom = Math.max(1.0, focal / 24);
+          const hwMax = CameraHAL.getMaxHwZoom();
+          const hwZoom = Math.min(totalZoom, hwMax);
+          const digitalZoom = Math.max(1.0, totalZoom / hwZoom);
+          return {
+            totalZoom,
+            hwZoom,
+            digitalZoom,
+            eqFocalMm: focal,
+            cluster,
+          };
+        }
+
+        function setPhotoZoom(z) {
+          AppState.zoomState.photo.zoom = Math.max(
+            1.0,
+            Math.min(MAX_PHOTO_ZOOM, z),
+          );
+          return getOpticalState("photo");
+        }
+
+        function tapCluster(mode, idx) {
+          const clusters = getClusters(mode);
+          const st = AppState.zoomState[mode];
+          if (st.clusterIdx === idx) {
+            const focals = clusters[idx].focals;
+            st.focalIdx = (st.focalIdx + 1) % focals.length;
+          } else {
+            st.clusterIdx = idx;
+            st.focalIdx = 0;
+          }
+          return getOpticalState(mode);
+        }
+
+        function applyPinch(mode, targetZ) {
+          if (mode === "photo") return setPhotoZoom(targetZ);
+          const clusters = getClusters(mode);
+          const targetMm = targetZ * 24;
+          let bestC = 0,
+            bestF = 0,
+            bestDist = Infinity;
+          clusters.forEach((c, ci) => {
+            c.focals.forEach((mm, fi) => {
+              const d = Math.abs(mm - targetMm);
+              if (d < bestDist) {
+                bestDist = d;
+                bestC = ci;
+                bestF = fi;
+              }
+            });
+          });
+          AppState.zoomState[mode].clusterIdx = bestC;
+          AppState.zoomState[mode].focalIdx = bestF;
+          return getOpticalState(mode);
+        }
+
+        return {
+          getClusters,
+          getOpticalState,
+          setPhotoZoom,
+          tapCluster,
+          applyPinch,
+        };
+      })();
+
+      /* =========================================================================
+       6. ACTIVE TELEPHOTO STABILIZER (10x - 100x EIS + GYRO + FRAME TRACK)
+    ========================================================================= */
+      const TeleStabilizer = (() => {
+        const TIERS = [
+          {
+            min: 10,
+            max: 19.99,
+            label: "EIS 10x",
+            smooth: 0.22,
+            gyroGain: 0.00055,
+            lockGain: 0.08,
+          },
+          {
+            min: 20,
+            max: 29.99,
+            label: "EIS 20x",
+            smooth: 0.17,
+            gyroGain: 0.00045,
+            lockGain: 0.06,
+          },
+          {
+            min: 30,
+            max: 59.99,
+            label: "EIS 30x",
+            smooth: 0.13,
+            gyroGain: 0.00038,
+            lockGain: 0.05,
+          },
+          {
+            min: 60,
+            max: 89.99,
+            label: "EIS 60x",
+            smooth: 0.1,
+            gyroGain: 0.0003,
+            lockGain: 0.04,
+          },
+          {
+            min: 90,
+            max: 120.0,
+            label: "EIS 100x",
+            smooth: 0.08,
+            gyroGain: 0.00024,
+            lockGain: 0.03,
+          },
+        ];
+
+        let rawOffX = 0,
+          rawOffY = 0;
+        let smoothOffX = 0,
+          smoothOffY = 0;
+        let gyroVelX = 0,
+          gyroVelY = 0;
+        let lastMotionMag = 0;
+        let gyroBound = false;
+
+        // Tiny offscreen canvas for optical frame-to-frame micro-shift estimation
+        const trackCanvas = document.createElement("canvas");
+        trackCanvas.width = 24;
+        trackCanvas.height = 18;
+        const trackCtx = trackCanvas.getContext("2d", {
+          willReadFrequently: true,
+        });
+        let prevLuma = null;
+        let frameTick = 0;
+
+        function getTier(zoom, mode = AppState.mode) {
+          if (mode !== "photo" || zoom < 10.0) return null;
+          for (let i = 0; i < TIERS.length; i++) {
+            if (zoom >= TIERS[i].min && zoom <= TIERS[i].max) return TIERS[i];
+          }
+          return TIERS[TIERS.length - 1];
+        }
+
+        function bindSensors() {
+          if (gyroBound) return;
+          gyroBound = true;
+          window.addEventListener(
+            "devicemotion",
+            (e) => {
+              const rr = e.rotationRate;
+              if (!rr) return;
+              const b = rr.beta || 0;
+              const g = rr.gamma || 0;
+              gyroVelX = g;
+              gyroVelY = b;
+              lastMotionMag = Math.hypot(b, g);
+            },
+            { passive: true },
+          );
+        }
+
+        function reset() {
+          rawOffX = 0;
+          rawOffY = 0;
+          smoothOffX = 0;
+          smoothOffY = 0;
+          prevLuma = null;
+        }
+
+        function update(video, optical) {
+          const tier = getTier(optical.totalZoom, AppState.mode);
+          if (!tier || !AppState.eisEnabled || optical.digitalZoom <= 1.05) {
+            smoothOffX *= 0.8;
+            smoothOffY *= 0.8;
+            return { x: smoothOffX, y: smoothOffY, tier: null, stable: true };
+          }
+
+          // 1. Gyro high-frequency handshake counter-shift
+          const gain = AppState.teleLocked
+            ? tier.gyroGain * 1.45
+            : tier.gyroGain;
+          rawOffX = rawOffX * 0.88 - gyroVelX * gain;
+          rawOffY = rawOffY * 0.88 - gyroVelY * gain;
+
+          // 2. Lightweight optical frame-shift check every 3rd frame (zero lag)
+          frameTick++;
+          if (video.readyState >= 2 && frameTick % 3 === 0) {
+            try {
+              trackCtx.drawImage(video, 0, 0, 24, 18);
+              const data = trackCtx.getImageData(0, 0, 24, 18).data;
+              const cur = new Uint8Array(24 * 18);
+              for (let i = 0, j = 0; i < data.length; i += 4, j++) {
+                cur[j] =
+                  (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8;
+              }
+              if (prevLuma) {
+                // Fast 3x3 center block SAD search (±1 px shift)
+                let bestDx = 0,
+                  bestDy = 0,
+                  bestSad = Infinity;
+                for (let dy = -1; dy <= 1; dy++) {
+                  for (let dx = -1; dx <= 1; dx++) {
+                    let sad = 0;
+                    for (let y = 4; y < 14; y++) {
+                      for (let x = 6; x < 18; x++) {
+                        sad += Math.abs(
+                          cur[y * 24 + x] - prevLuma[(y + dy) * 24 + (x + dx)],
+                        );
+                      }
+                    }
+                    if (sad < bestSad) {
+                      bestSad = sad;
+                      bestDx = dx;
+                      bestDy = dy;
+                    }
+                  }
+                }
+                const optGain = AppState.teleLocked ? 0.0045 : 0.0022;
+                rawOffX = rawOffX * 0.92 - bestDx * optGain;
+                rawOffY = rawOffY * 0.92 - bestDy * optGain;
+              }
+              prevLuma = cur;
+            } catch (_) {}
+          }
+
+          // Safe margin guarantee: never expose black edges
+          const maxMargin = Math.min(
+            0.085,
+            0.42 * (1.0 - 1.0 / optical.digitalZoom),
+          );
+          rawOffX = Math.max(-maxMargin, Math.min(maxMargin, rawOffX));
+          rawOffY = Math.max(-maxMargin, Math.min(maxMargin, rawOffY));
+
+          const alpha = AppState.teleLocked ? tier.lockGain : tier.smooth;
+          smoothOffX += (rawOffX - smoothOffX) * alpha;
+          smoothOffY += (rawOffY - smoothOffY) * alpha;
+
+          return {
+            x: smoothOffX,
+            y: smoothOffY,
+            tier,
+            stable: lastMotionMag < 18,
+          };
+        }
+
+        return { getTier, bindSensors, reset, update };
+      })();
+
+      /* =========================================================================
+       7. BULLETPROOF CAMERA HAL (WebRTC + FALLBACK LADDER)
+    ========================================================================= */
+      const CameraHAL = (() => {
+        const video = document.getElementById("cameraVideo");
+        let stream = null;
+        let track = null;
+        let caps = {};
+        let sensorW = 1920,
+          sensorH = 1080;
+        let hwApplyTimer = null;
+
+        function stop() {
+          if (stream) {
+            stream.getTracks().forEach((t) => {
+              try {
+                t.stop();
+              } catch (_) {}
+            });
+          }
+          stream = null;
+          track = null;
+          caps = {};
+        }
+
+        function getMaxHwZoom() {
+          if (caps.zoom && typeof caps.zoom.max === "number") {
+            return Math.max(1.0, caps.zoom.max);
+          }
+          return 1.0;
+        }
+
+        function showError(msg) {
+          const box = document.getElementById("launchErrorBox");
+          const ov = document.getElementById("launchOverlay");
+          if (ov) ov.classList.remove("hidden");
+          if (box) {
+            box.innerHTML = msg;
+            box.classList.remove("hidden");
+          }
+        }
+
+        async function start() {
+          const errBox = document.getElementById("launchErrorBox");
+          if (errBox) errBox.classList.add("hidden");
+
+          // 1. Diagnose HTTPS / secure context right away
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            showError(
+              "<b>Không thể truy cập Camera trên địa chỉ hiện tại.</b><br>" +
+                "Trình duyệt điện thoại bắt buộc chạy qua <b>HTTPS</b> hoặc <b>localhost</b>.<br>" +
+                "Hãy chạy <code>npx vite</code> trên VS Code và mở đường dẫn <code>https://...</code>.",
+            );
+            return false;
+          }
+
+          stop();
+          const prof = SystemProfiler.getProfile();
+
+          // 2. Progressive constraint fallback ladder (guarantees launch on any phone)
+          const baseFacing = AppState.selectedDeviceId
+            ? { deviceId: { exact: AppState.selectedDeviceId } }
+            : { facingMode: { ideal: AppState.facingMode } };
+
+          const attempts = [
+            {
+              video: {
+                ...baseFacing,
+                width: { ideal: prof.idealW },
+                height: { ideal: prof.idealH },
+                frameRate: { ideal: 60, max: 60 },
+              },
+              audio: false,
+            },
+            {
+              video: {
+                ...baseFacing,
+                width: { ideal: 1280 },
+                height: { ideal: 720 },
+                frameRate: { ideal: 30 },
+              },
+              audio: false,
+            },
+            { video: { facingMode: AppState.facingMode }, audio: false },
+            { video: true, audio: false },
+          ];
+
+          let lastErr = null;
+          for (let i = 0; i < attempts.length; i++) {
+            try {
+              stream = await navigator.mediaDevices.getUserMedia(attempts[i]);
+              break;
+            } catch (err) {
+              lastErr = err;
+              if (
+                err &&
+                (err.name === "NotAllowedError" ||
+                  err.name === "PermissionDeniedError")
+              ) {
+                break; // User explicitly denied permission; no need to retry
+              }
+            }
+          }
+
+          if (!stream) {
+            const reason = lastErr
+              ? `${lastErr.name}: ${lastErr.message}`
+              : "Không tìm thấy thiết bị camera.";
+            let hint =
+              "Hãy kiểm tra lại quyền truy cập Camera trong cài đặt Safari/Chrome và bấm thử lại.";
+            if (lastErr && lastErr.name === "NotAllowedError") {
+              hint =
+                "Bạn đã từ chối quyền Camera. Vào Cài đặt trình duyệt → Cho phép Camera cho trang này rồi tải lại.";
+            } else if (lastErr && lastErr.name === "NotReadableError") {
+              hint =
+                "Camera đang được sử dụng bởi ứng dụng khác. Hãy đóng ứng dụng kia rồi thử lại.";
+            }
+            showError(`<b>Lỗi mở Camera:</b> ${reason}<br>${hint}`);
+            return false;
+          }
+
+          track = stream.getVideoTracks()[0];
+          video.srcObject = stream;
+          video.setAttribute("playsinline", "");
+          video.setAttribute("muted", "");
+          video.muted = true;
+
+          try {
+            await video.play();
+          } catch (_) {}
+
+          // Wait briefly for video dimensions
+          await new Promise((resolve) => {
+            if (video.videoWidth > 0) return resolve();
+            const onMeta = () => {
+              video.removeEventListener("loadedmetadata", onMeta);
+              resolve();
+            };
+            video.addEventListener("loadedmetadata", onMeta);
+            setTimeout(resolve, 1200);
+          });
+
+          const st = track.getSettings ? track.getSettings() : {};
+          sensorW = video.videoWidth || st.width || 1280;
+          sensorH = video.videoHeight || st.height || 720;
+          caps = track.getCapabilities ? track.getCapabilities() || {} : {};
+
+          const sensorEl = document.getElementById("sysSensorText");
+          if (sensorEl) {
+            sensorEl.textContent = `${sensorW}×${sensorH} · HW Zoom ${getMaxHwZoom().toFixed(1)}x`;
+          }
+          const mp = Math.max(1, Math.round((sensorW * sensorH) / 1000000));
+          const resEl = document.getElementById("sonyMetaRes");
+          if (resEl) resEl.textContent = `${mp}MP`;
+
+          document.getElementById("launchOverlay").classList.add("hidden");
+          TeleStabilizer.bindSensors();
+          WebGLRenderer.start();
+          applyHardwareConstraints();
+          enumerateLenses();
+          return true;
+        }
+
+        function applyHardwareConstraints() {
+          if (!track || !track.applyConstraints) return;
+          clearTimeout(hwApplyTimer);
+          hwApplyTimer = setTimeout(() => {
+            if (!track) return;
+            const adv = {};
+            const opt = ZoomEngine.getOpticalState(AppState.mode);
+            if (caps.zoom) {
+              const clamped = Math.max(
+                caps.zoom.min || 1,
+                Math.min(caps.zoom.max || 1, opt.hwZoom),
+              );
+              adv.zoom = clamped;
+            }
+            if (caps.torch) {
+              adv.torch = !!AppState.flashOn;
+            }
+            if (caps.exposureCompensation) {
+              const evClamped = Math.max(
+                caps.exposureCompensation.min,
+                Math.min(caps.exposureCompensation.max, AppState.ev),
+              );
+              adv.exposureCompensation = evClamped;
+            }
+            if (Object.keys(adv).length > 0) {
+              track.applyConstraints({ advanced: [adv] }).catch(() => {});
+            }
+          }, 55);
+        }
+
+        async function enumerateLenses() {
+          const listEl = document.getElementById("lensDeviceList");
+          if (
+            !listEl ||
+            !navigator.mediaDevices ||
+            !navigator.mediaDevices.enumerateDevices
+          )
+            return;
+          try {
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            const cams = devices.filter((d) => d.kind === "videoinput");
+            listEl.innerHTML = "";
+            if (cams.length === 0) {
+              listEl.textContent = "Không tìm thấy ống kính bổ sung.";
+              return;
+            }
+            cams.forEach((cam, idx) => {
+              const btn = document.createElement("button");
+              btn.className = "secondary-btn";
+              btn.style.textAlign = "left";
+              const isCur =
+                track &&
+                track.getSettings &&
+                track.getSettings().deviceId === cam.deviceId;
+              if (isCur) {
+                btn.style.borderColor = "var(--gold)";
+                btn.style.color = "var(--gold)";
+              }
+              btn.textContent = cam.label || `Ống kính #${idx + 1}`;
+              btn.onclick = async () => {
+                AppState.selectedDeviceId = cam.deviceId;
+                await start();
+                UI.toast(`Đã chuyển: ${btn.textContent}`);
+              };
+              listEl.appendChild(btn);
+            });
+          } catch (_) {}
+        }
+
+        return {
+          video,
+          start,
+          stop,
+          applyHardwareConstraints,
+          getMaxHwZoom,
+          getCaps: () => caps,
+          getSensor: () => ({ w: sensorW, h: sensorH }),
+          isRunning: () => !!track && track.readyState === "live",
+        };
+      })();
+
+      /* =========================================================================
+       8. WEBGL GPU REAL-TIME IMAGING ENGINE (LUT + AI 4 SEASONS + ZEISS BOKEH)
+    ========================================================================= */
+      const WebGLRenderer = (() => {
+        const canvas = document.getElementById("glCanvas");
+        const gl = canvas.getContext("webgl", {
+          preserveDrawingBuffer: true,
+          antialias: false,
+          alpha: false,
+        });
+        const pipCanvas = document.getElementById("telePipCanvas");
+        const pipCtx = pipCanvas.getContext("2d");
+        const histCanvas = document.getElementById("sonyHistogram");
+        const histCtx = histCanvas.getContext("2d");
+        const histProbe = document.createElement("canvas");
+        histProbe.width = 48;
+        histProbe.height = 36;
+        const histProbeCtx = histProbe.getContext("2d", {
+          willReadFrequently: true,
+        });
+
+        let program = null;
+        let tex = null;
+        let rafId = null;
+        let uniforms = {};
+        let frameCount = 0;
+
+        const VS = `
+        attribute vec2 aPos;
+        varying vec2 vUv;
+        void main() {
+          vUv = aPos * 0.5 + 0.5;
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+
+        const FS = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+        precision highp float;
+        #else
+        precision mediump float;
+        #endif
+
+        varying vec2 vUv;
+        uniform sampler2D uTex;
+        uniform float uCanvasAspect;
+        uniform float uVideoAspect;
+        uniform float uDigitalZoom;
+        uniform vec2 uStabOffset;
+        uniform float uMirror;
+        uniform float uEv;
+        uniform float uWb;
+        uniform int uLutId;
+        uniform float uLutStrength;
+        uniform int uSeasonId;
+        uniform float uSeasonStrength;
+        uniform float uBokehActive;
+        uniform float uAperture;
+        uniform int uBokehStyle;
+        uniform vec2 uFocus;
+        uniform float uBeauty;
+        uniform float uPeaking;
+        uniform float uZebra;
+
+        vec2 mapUv(vec2 baseUv) {
+          vec2 uv = baseUv - 0.5;
+          float ratio = uCanvasAspect / max(0.01, uVideoAspect);
+          if (ratio > 1.0) {
+            uv.y /= ratio;
+          } else {
+            uv.x *= ratio;
+          }
+          uv /= max(1.0, uDigitalZoom);
+          uv += uStabOffset;
+          if (uMirror > 0.5) uv.x = -uv.x;
+          return clamp(uv + 0.5, 0.001, 0.999);
+        }
+
+        float luma(vec3 c) {
+          return dot(c, vec3(0.299, 0.587, 0.114));
+        }
+
+        vec3 applyWb(vec3 c, float wb) {
+          float t = clamp((wb - 5500.0) / 3000.0, -1.0, 1.0);
+          c.r *= 1.0 + t * 0.14;
+          c.b *= 1.0 - t * 0.16;
+          return clamp(c, 0.0, 1.0);
+        }
+
+        vec3 applyLut(vec3 c, int id, float str) {
+          vec3 o = c;
+          float l = luma(c);
+          if (id == 0) {
+            // ZEISS Natural: crisp micro-contrast, true colors
+            o = mix(vec3(l), c, 1.04);
+            o = (o - 0.5) * 1.06 + 0.5;
+          } else if (id == 1) {
+            // Fuji Classic Chrome
+            o = mix(vec3(l), c, 0.84);
+            o = (o - 0.5) * 1.12 + 0.5;
+            o.r *= 1.03; o.b *= 0.96;
+            o += vec3(0.01, 0.015, 0.025) * (1.0 - l);
+          } else if (id == 2) {
+            // Fuji Classic Neg
+            o = (o - 0.5) * 1.18 + 0.5;
+            o.r = pow(clamp(o.r, 0.0, 1.0), 0.95);
+            o.g *= 0.97;
+            o.b = mix(o.b, o.b * 0.92 + 0.05, 0.5);
+          } else if (id == 3) {
+            // Vivo Vivid
+            o = mix(vec3(l), c, 1.25);
+            o = (o - 0.5) * 1.1 + 0.5;
+          } else if (id == 4) {
+            // Sony FL Cinematic
+            o = mix(vec3(l), c, 0.9);
+            o = (o - 0.5) * 1.16 + 0.49;
+            o.r *= 1.04; o.b *= 1.06;
+          } else if (id == 5) {
+            // Soft Portrait
+            o = mix(vec3(l), c, 0.95);
+            o = pow(clamp(o, 0.0, 1.0), vec3(0.94));
+            o.r *= 1.04; o.g *= 1.01;
+          } else if (id == 6) {
+            // Kodak Gold 200
+            o = mix(vec3(l), c, 1.12);
+            o.r *= 1.09; o.g *= 1.02; o.b *= 0.86;
+            o += vec3(0.02, 0.01, 0.0) * (1.0 - l);
+          } else if (id == 7) {
+            // Leica Monochrome
+            float bw = smoothstep(0.04, 0.96, l);
+            o = vec3(bw);
+          }
+          return clamp(mix(c, o, str), 0.0, 1.0);
+        }
+
+        vec3 applySeason(vec3 c, int sid, float str) {
+          if (sid == 0 || str <= 0.01) return c;
+          vec3 o = c;
+          float l = luma(c);
+          float greenMask = smoothstep(0.02, 0.20, c.g - max(c.r * 0.88, c.b * 0.95));
+          float skyMask = smoothstep(0.04, 0.25, c.b - c.r * 0.9) * smoothstep(0.25, 0.75, l);
+
+          if (sid == 1) {
+            // XUÂN: tươi sáng hồng đào, lá non sáng dịu
+            o = pow(clamp(o, 0.0, 1.0), vec3(0.95));
+            o += vec3(0.055, 0.018, 0.032) * (0.45 + 0.55 * l);
+            o.g += greenMask * 0.08;
+            o = mix(vec3(l), o, 1.10);
+          } else if (sid == 2) {
+            // HẠ: nắng trong, trời xanh rực, tương phản cao
+            o = (o - 0.5) * 1.14 + 0.51;
+            o = mix(vec3(l), o, 1.20);
+            o += vec3(-0.02, 0.03, 0.11) * skyMask;
+            o += vec3(0.04, 0.02, -0.02) * smoothstep(0.6, 1.0, l);
+          } else if (sid == 3) {
+            // THU: chuyển lá xanh sang vàng hổ phách & ấm dịu
+            vec3 amber = vec3(min(1.0, c.g * 1.18 + 0.08), c.g * 0.78 + 0.02, c.b * 0.52);
+            o = mix(o, amber, greenMask * 0.88);
+            o.r *= 1.08;
+            o.g *= 1.01;
+            o.b *= 0.84;
+            o = (o - 0.5) * 1.08 + 0.5;
+          } else if (sid == 4) {
+            // ĐÔNG: lạnh trong trẻo, giảm vàng, ánh xanh băng
+            o = mix(vec3(l), o, 0.72);
+            o.r *= 0.93;
+            o.g *= 0.99;
+            o.b *= 1.14;
+            o += vec3(0.01, 0.025, 0.05) * (1.0 - l);
+            o = (o - 0.5) * 1.10 + 0.52;
+          }
+          return clamp(mix(c, o, str), 0.0, 1.0);
+        }
+
+        vec3 sampleBokeh(vec2 screenUv, vec2 texUv) {
+          vec2 delta = screenUv - uFocus;
+          delta.x *= uCanvasAspect;
+          float dist = length(delta);
+          float blurAmt = smoothstep(0.16, 0.44, dist) * clamp((1.4 / max(1.4, uAperture)), 0.0, 1.0);
+          if (blurAmt < 0.02) return texture2D(uTex, texUv).rgb;
+
+          float rad = blurAmt * 0.018;
+          vec3 acc = vec3(0.0);
+          float wSum = 0.0;
+          vec2 dir = dist > 0.001 ? normalize(delta) : vec2(1.0, 0.0);
+          vec2 tang = vec2(-dir.y, dir.x);
+
+          for (int i = 0; i < 12; i++) {
+            float fi = float(i);
+            float ang = fi * 0.5235987 + 0.25;
+            float ring = mod(fi, 2.0) < 0.5 ? 0.55 : 1.0;
+            vec2 off = vec2(cos(ang), sin(ang)) * rad * ring;
+
+            if (uBokehStyle == 1) {
+              // Biotar swirl
+              off = (dir * off.x * 0.65 + tang * off.y * 1.45);
+            } else if (uBokehStyle == 3) {
+              // Distagon cat-eye
+              off = (dir * off.x * 0.72 + tang * off.y * 1.18);
+            } else if (uBokehStyle == 4) {
+              // B-Speed rounded triangle
+              float tri = 0.85 + 0.25 * cos(3.0 * ang);
+              off *= tri;
+            }
+
+            vec3 s = texture2D(uTex, mapUv(screenUv + off)).rgb;
+            float hi = smoothstep(0.76, 0.98, luma(s));
+            float w = (uBokehStyle == 2 ? (1.2 - ring * 0.45) : 1.0) + hi * 2.4;
+            acc += s * w;
+            wSum += w;
+          }
+          return acc / max(0.001, wSum);
+        }
+
+        void main() {
+          vec2 texUv = mapUv(vUv);
+          vec3 col = uBokehActive > 0.5 ? sampleBokeh(vUv, texUv) : texture2D(uTex, texUv).rgb;
+
+          // Subtle portrait skin softening
+          if (uBokehActive > 0.5 && uBeauty > 0.02) {
+            float skin = smoothstep(0.04, 0.16, col.r - col.g) * smoothstep(0.02, 0.15, col.g - col.b);
+            if (skin > 0.05) {
+              vec3 b1 = texture2D(uTex, mapUv(vUv + vec2(0.003, 0.002))).rgb;
+              vec3 b2 = texture2D(uTex, mapUv(vUv - vec2(0.003, 0.002))).rgb;
+              col = mix(col, (col + b1 + b2) / 3.0, skin * uBeauty * 0.55);
+            }
+          }
+
+          // Exposure & White Balance
+          col *= pow(2.0, uEv * 0.55);
+          col = applyWb(col, uWb);
+
+          // LUT + AI 4 Seasons
+          col = applyLut(col, uLutId, uLutStrength);
+          col = applySeason(col, uSeasonId, uSeasonStrength);
+
+          // Sony Pro Focus Peaking
+          if (uPeaking > 0.5) {
+            vec2 px = vec2(0.0025, 0.0025);
+            float gx = luma(texture2D(uTex, mapUv(vUv + vec2(px.x, 0.0))).rgb) - luma(texture2D(uTex, mapUv(vUv - vec2(px.x, 0.0))).rgb);
+            float gy = luma(texture2D(uTex, mapUv(vUv + vec2(0.0, px.y))).rgb) - luma(texture2D(uTex, mapUv(vUv - vec2(0.0, px.y))).rgb);
+            float edge = sqrt(gx * gx + gy * gy);
+            if (edge > 0.18) col = mix(col, vec3(1.0, 0.42, 0.0), 0.78);
+          }
+
+          // Sony Pro Zebra Stripes
+          if (uZebra > 0.5 && luma(col) > 0.94) {
+            float stripe = mod(floor((vUv.x + vUv.y) * 90.0), 2.0);
+            if (stripe > 0.5) col = vec3(0.08);
+          }
+
+          gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+        }
+      `;
+
+        function compile(type, src) {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+            console.error("Shader error:", gl.getShaderInfoLog(sh));
+          }
+          return sh;
+        }
+
+        function init() {
+          if (!gl) return;
+          const vs = compile(gl.VERTEX_SHADER, VS);
+          const fs = compile(gl.FRAGMENT_SHADER, FS);
+          program = gl.createProgram();
+          gl.attachShader(program, vs);
+          gl.attachShader(program, fs);
+          gl.linkProgram(program);
+          gl.useProgram(program);
+
+          const buf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(
+            gl.ARRAY_BUFFER,
+            new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+            gl.STATIC_DRAW,
+          );
+          const loc = gl.getAttribLocation(program, "aPos");
+          gl.enableVertexAttribArray(loc);
+          gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+          tex = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+          const names = [
+            "uTex",
+            "uCanvasAspect",
+            "uVideoAspect",
+            "uDigitalZoom",
+            "uStabOffset",
+            "uMirror",
+            "uEv",
+            "uWb",
+            "uLutId",
+            "uLutStrength",
+            "uSeasonId",
+            "uSeasonStrength",
+            "uBokehActive",
+            "uAperture",
+            "uBokehStyle",
+            "uFocus",
+            "uBeauty",
+            "uPeaking",
+            "uZebra",
+          ];
+          names.forEach((n) => {
+            uniforms[n] = gl.getUniformLocation(program, n);
+          });
+        }
+
+        function resize() {
+          const rect = canvas.getBoundingClientRect();
+          const dpr = Math.min(
+            window.devicePixelRatio || 1,
+            SystemProfiler.getProfile().dprMax,
+          );
+          const tw = Math.max(240, Math.round(rect.width * dpr));
+          const th = Math.max(320, Math.round(rect.height * dpr));
+          if (canvas.width !== tw || canvas.height !== th) {
+            canvas.width = tw;
+            canvas.height = th;
+            if (gl) gl.viewport(0, 0, tw, th);
+          }
+        }
+
+        function drawPip(video, optical, stab) {
+          if (AppState.mode !== "photo" || optical.totalZoom < 10.0) return;
+          const w = pipCanvas.width,
+            h = pipCanvas.height;
+          pipCtx.drawImage(video, 0, 0, w, h);
+          const boxW = Math.max(8, w / optical.digitalZoom);
+          const boxH = Math.max(6, h / optical.digitalZoom);
+          const cx = w * 0.5 + stab.x * w;
+          const cy = h * 0.5 - stab.y * h;
+          pipCtx.strokeStyle = AppState.teleLocked ? "#22c55e" : "#ffd60a";
+          pipCtx.lineWidth = 1.6;
+          pipCtx.strokeRect(cx - boxW / 2, cy - boxH / 2, boxW, boxH);
+
+          const dot = document.getElementById("telePipDot");
+          if (dot) dot.classList.toggle("moving", !stab.stable);
+        }
+
+        function drawHistogram(video) {
+          if (AppState.mode !== "pro" || AppState.sony.dispLevel === 2) return;
+          try {
+            histProbeCtx.drawImage(video, 0, 0, 48, 36);
+            const data = histProbeCtx.getImageData(0, 0, 48, 36).data;
+            const bins = new Uint16Array(64);
+            let maxB = 1;
+            for (let i = 0; i < data.length; i += 4) {
+              const lum =
+                (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 10;
+              const b = Math.min(63, lum);
+              bins[b]++;
+              if (bins[b] > maxB) maxB = bins[b];
+            }
+            const w = histCanvas.width,
+              h = histCanvas.height;
+            histCtx.clearRect(0, 0, w, h);
+            histCtx.fillStyle = "rgba(255,255,255,0.88)";
+            const bw = w / 64;
+            for (let i = 0; i < 64; i++) {
+              const bh = (bins[i] / maxB) * (h - 4);
+              histCtx.fillRect(i * bw, h - bh, Math.ceil(bw), bh);
+            }
+          } catch (_) {}
+        }
+
+        function render(now) {
+          rafId = requestAnimationFrame(render);
+          if (document.hidden || !CameraHAL.isRunning()) return;
+          const video = CameraHAL.video;
+          if (video.readyState < 2 || !gl) return;
+
+          resize();
+          SystemProfiler.onFrame(now);
+          frameCount++;
+
+          const optical = ZoomEngine.getOpticalState(AppState.mode);
+          const stab = TeleStabilizer.update(video, optical);
+
+          gl.useProgram(program);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+          gl.texImage2D(
+            gl.TEXTURE_2D,
+            0,
+            gl.RGBA,
+            gl.RGBA,
+            gl.UNSIGNED_BYTE,
+            video,
+          );
+
+          gl.uniform1i(uniforms.uTex, 0);
+          gl.uniform1f(
+            uniforms.uCanvasAspect,
+            canvas.width / Math.max(1, canvas.height),
+          );
+          gl.uniform1f(
+            uniforms.uVideoAspect,
+            (video.videoWidth || 16) / Math.max(1, video.videoHeight || 9),
+          );
+          gl.uniform1f(uniforms.uDigitalZoom, optical.digitalZoom);
+          gl.uniform2f(uniforms.uStabOffset, stab.x, stab.y);
+          gl.uniform1f(
+            uniforms.uMirror,
+            AppState.facingMode === "user" ? 1.0 : 0.0,
+          );
+          gl.uniform1f(uniforms.uEv, AppState.ev);
+          gl.uniform1f(uniforms.uWb, AppState.wb);
+          gl.uniform1i(uniforms.uLutId, AppState.lutId);
+          gl.uniform1f(uniforms.uLutStrength, AppState.lutStrength / 100);
+          gl.uniform1i(uniforms.uSeasonId, AppState.seasonId);
+          gl.uniform1f(uniforms.uSeasonStrength, AppState.seasonStrength / 100);
+          gl.uniform1f(
+            uniforms.uBokehActive,
+            AppState.mode === "portrait" ? 1.0 : 0.0,
+          );
+          gl.uniform1f(uniforms.uAperture, AppState.aperture);
+          gl.uniform1i(uniforms.uBokehStyle, AppState.bokehId);
+          gl.uniform2f(uniforms.uFocus, AppState.focusX, 1.0 - AppState.focusY);
+          gl.uniform1f(uniforms.uBeauty, AppState.beauty / 100);
+          gl.uniform1f(
+            uniforms.uPeaking,
+            AppState.mode === "pro" && AppState.sony.peaking ? 1.0 : 0.0,
+          );
+          gl.uniform1f(
+            uniforms.uZebra,
+            AppState.mode === "pro" && AppState.sony.zebra ? 1.0 : 0.0,
+          );
+
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+          if (frameCount % 4 === 0) drawPip(video, optical, stab);
+          if (frameCount % 8 === 0) drawHistogram(video);
+        }
+
+        function start() {
+          if (!program) init();
+          if (!rafId) rafId = requestAnimationFrame(render);
+        }
+
+        function snapshotCanvas(maxDim) {
+          const out = document.createElement("canvas");
+          const scale = Math.min(
+            1,
+            maxDim / Math.max(canvas.width, canvas.height),
+          );
+          out.width = Math.max(1, Math.round(canvas.width * scale));
+          out.height = Math.max(1, Math.round(canvas.height * scale));
+          const ctx = out.getContext("2d");
+          ctx.drawImage(canvas, 0, 0, out.width, out.height);
+          return out;
+        }
+
+        return { canvas, start, snapshotCanvas };
+      })();
+
+      /* =========================================================================
+       9. AI ISP POST-CAPTURE ENGINE (MULTI-FRAME TELE + SHARP + AI 4 SEASONS)
+    ========================================================================= */
+      const AiIspProcessor = (() => {
+        function scoreSharpness(srcCanvas) {
+          const c = document.createElement("canvas");
+          c.width = 96;
+          c.height = 96;
+          const ctx = c.getContext("2d");
+          ctx.drawImage(
+            srcCanvas,
+            srcCanvas.width * 0.25,
+            srcCanvas.height * 0.25,
+            srcCanvas.width * 0.5,
+            srcCanvas.height * 0.5,
+            0,
+            0,
+            96,
+            96,
+          );
+          const d = ctx.getImageData(0, 0, 96, 96).data;
+          let energy = 0;
+          for (let y = 1; y < 95; y++) {
+            for (let x = 1; x < 95; x++) {
+              const i = (y * 96 + x) * 4;
+              const cL = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+              const rL = d[i + 4] * 0.3 + d[i + 5] * 0.59 + d[i + 6] * 0.11;
+              const bL =
+                d[i + 384] * 0.3 + d[i + 385] * 0.59 + d[i + 386] * 0.11;
+              energy += Math.abs(cL - rL) + Math.abs(cL - bL);
+            }
+          }
+          return energy;
+        }
+
+        // Apply pixel-level AI 4 Seasons + Anti-Halo Detail Sharpening
+        async function processCanvas(
+          baseCanvas,
+          { aiProfile, seasonId, seasonStrength, isTele },
+        ) {
+          const w = baseCanvas.width,
+            h = baseCanvas.height;
+          const out = document.createElement("canvas");
+          out.width = w;
+          out.height = h;
+          const ctx = out.getContext("2d");
+          ctx.drawImage(baseCanvas, 0, 0);
+
+          if (aiProfile === "off" && seasonId === 0) return out;
+
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const d = imgData.data;
+          const copy = new Uint8ClampedArray(d);
+          const str = seasonStrength / 100;
+          const sharpAmount =
+            aiProfile === "sharp"
+              ? isTele
+                ? 0.65
+                : 0.42
+              : aiProfile === "natural"
+                ? 0.22
+                : 0;
+
+          // Process in chunks of 160 rows to never freeze UI
+          const chunkRows = 160;
+          for (let y0 = 1; y0 < h - 1; y0 += chunkRows) {
+            const y1 = Math.min(h - 1, y0 + chunkRows);
+            for (let y = y0; y < y1; y++) {
+              const rowOff = y * w;
+              for (let x = 1; x < w - 1; x++) {
+                const i = (rowOff + x) * 4;
+                let r = copy[i],
+                  g = copy[i + 1],
+                  b = copy[i + 2];
+
+                // 1. Anti-Halo Detail Sharpening (readable text & fine texture)
+                if (sharpAmount > 0) {
+                  const up = i - w * 4,
+                    dn = i + w * 4,
+                    lt = i - 4,
+                    rt = i + 4;
+                  const avgR =
+                    (copy[up] + copy[dn] + copy[lt] + copy[rt]) * 0.25;
+                  const avgG =
+                    (copy[up + 1] +
+                      copy[dn + 1] +
+                      copy[lt + 1] +
+                      copy[rt + 1]) *
+                    0.25;
+                  const avgB =
+                    (copy[up + 2] +
+                      copy[dn + 2] +
+                      copy[lt + 2] +
+                      copy[rt + 2]) *
+                    0.25;
+
+                  const dR = Math.max(
+                    -28,
+                    Math.min(28, (r - avgR) * sharpAmount),
+                  );
+                  const dG = Math.max(
+                    -28,
+                    Math.min(28, (g - avgG) * sharpAmount),
+                  );
+                  const dB = Math.max(
+                    -28,
+                    Math.min(28, (b - avgB) * sharpAmount),
+                  );
+                  r = Math.max(0, Math.min(255, r + dR));
+                  g = Math.max(0, Math.min(255, g + dG));
+                  b = Math.max(0, Math.min(255, b + dB));
+                }
+
+                // 2. AI 4 Seasons Post-Capture Color Grade (when re-edited in Gallery)
+                if (seasonId > 0 && str > 0.01) {
+                  const nr = r / 255,
+                    ng = g / 255,
+                    nb = b / 255;
+                  const l = nr * 0.299 + ng * 0.587 + nb * 0.114;
+                  const gMask = Math.max(
+                    0,
+                    Math.min(
+                      1,
+                      (ng - Math.max(nr * 0.88, nb * 0.95) - 0.02) / 0.18,
+                    ),
+                  );
+                  const sMask =
+                    Math.max(0, Math.min(1, (nb - nr * 0.9 - 0.04) / 0.21)) *
+                    Math.max(0, Math.min(1, (l - 0.25) / 0.5));
+                  let tr = nr,
+                    tg = ng,
+                    tb = nb;
+
+                  if (seasonId === 1) {
+                    tr = Math.pow(nr, 0.95) + 0.055 * (0.45 + 0.55 * l);
+                    tg =
+                      Math.pow(ng, 0.95) +
+                      0.018 * (0.45 + 0.55 * l) +
+                      gMask * 0.07;
+                    tb = Math.pow(nb, 0.95) + 0.032 * (0.45 + 0.55 * l);
+                  } else if (seasonId === 2) {
+                    tr = (nr - 0.5) * 1.14 + 0.51 - 0.02 * sMask;
+                    tg = (ng - 0.5) * 1.14 + 0.51 + 0.03 * sMask;
+                    tb = (nb - 0.5) * 1.14 + 0.51 + 0.1 * sMask;
+                  } else if (seasonId === 3) {
+                    const amR = Math.min(1, ng * 1.18 + 0.08);
+                    const amG = ng * 0.78 + 0.02;
+                    const amB = nb * 0.52;
+                    tr = (nr + (amR - nr) * gMask * 0.85) * 1.07;
+                    tg = (ng + (amG - ng) * gMask * 0.85) * 1.01;
+                    tb = (nb + (amB - nb) * gMask * 0.85) * 0.84;
+                  } else if (seasonId === 4) {
+                    tr = (l + (nr - l) * 0.72) * 0.93 + 0.01 * (1 - l);
+                    tg = (l + (ng - l) * 0.72) * 0.99 + 0.025 * (1 - l);
+                    tb = (l + (nb - l) * 0.72) * 1.14 + 0.05 * (1 - l);
+                  }
+                  r = Math.max(0, Math.min(255, (nr + (tr - nr) * str) * 255));
+                  g = Math.max(0, Math.min(255, (ng + (tg - ng) * str) * 255));
+                  b = Math.max(0, Math.min(255, (nb + (tb - nb) * str) * 255));
+                }
+
+                d[i] = r;
+                d[i + 1] = g;
+                d[i + 2] = b;
+              }
+            }
+            await new Promise((r) => requestAnimationFrame(r));
+          }
+
+          ctx.putImageData(imgData, 0, 0);
+          return out;
+        }
+
+        return { scoreSharpness, processCanvas };
+      })();
+
+      /* =========================================================================
+       10. WATERMARK RENDERER (VIVO ZEISS WHITE & LIQUID GLASS SIGNATURE)
+    ========================================================================= */
+      const WatermarkEngine = (() => {
+        let logoImg = null;
+        let avatarImg = null;
+
+        function loadImg(url) {
+          return new Promise((resolve) => {
+            if (!url) return resolve(null);
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
+            img.src = url;
+          });
+        }
+
+        async function refreshAssets() {
+          logoImg = await loadImg(AppState.watermark.logoDataUrl);
+          avatarImg = await loadImg(AppState.watermark.avatarDataUrl);
+        }
+
+        async function compose(photoCanvas, exif, styleOverride = null) {
+          const style =
+            styleOverride === null
+              ? AppState.watermark.enabled
+                ? AppState.watermark.style
+                : "off"
+              : styleOverride;
+          if (style === "off") return photoCanvas;
+          await refreshAssets();
+
+          const pw = photoCanvas.width,
+            ph = photoCanvas.height;
+          const barH = Math.round(Math.max(100, pw * 0.155));
+          const out = document.createElement("canvas");
+          out.width = pw;
+          out.height = ph + barH;
+          const ctx = out.getContext("2d");
+          ctx.drawImage(photoCanvas, 0, 0);
+
+          const exifLine = `${exif.focalMm}mm  f/${exif.aperture}  ${exif.shutter}  ISO${exif.iso}`;
+          const padX = Math.round(pw * 0.048);
+
+          if (style === "zeiss") {
+            // Sample 1: Vivo X100 Pro White Bar + ZEISS Blue Crest
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, ph, pw, barH);
+
+            ctx.fillStyle = "#0a0b0e";
+            ctx.font = `700 ${Math.round(barH * 0.28)}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText(
+              AppState.watermark.deviceName || "vivo X100 Pro",
+              padX,
+              ph + barH * 0.37,
+            );
+
+            ctx.fillStyle = "#334155";
+            ctx.font = `500 ${Math.round(barH * 0.175)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+            ctx.fillText(exifLine, padX, ph + barH * 0.68);
+
+            // Right Logo or Built-in ZEISS Crest
+            const badgeSize = Math.round(barH * 0.56);
+            const bx = pw - padX - badgeSize;
+            const by = ph + Math.round((barH - badgeSize) / 2);
+            if (logoImg) {
+              ctx.drawImage(logoImg, bx, by, badgeSize, badgeSize);
+            } else {
+              ctx.fillStyle = "#0055a5";
+              ctx.beginPath();
+              ctx.moveTo(bx, by);
+              ctx.lineTo(bx + badgeSize, by);
+              ctx.lineTo(bx + badgeSize, by + badgeSize);
+              ctx.quadraticCurveTo(
+                bx + badgeSize * 0.5,
+                by + badgeSize * 0.84,
+                bx,
+                by + badgeSize,
+              );
+              ctx.closePath();
+              ctx.fill();
+
+              ctx.fillStyle = "#ffffff";
+              ctx.font = `900 ${Math.round(badgeSize * 0.27)}px Georgia, serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText("ZEISS", bx + badgeSize / 2, by + badgeSize * 0.48);
+            }
+          } else {
+            // Sample 2: Frosted Glass Blurred Bar + Circular Avatar + Signature + EXIF + Date/Location
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, ph, pw, barH);
+            ctx.clip();
+            ctx.filter = `blur(${Math.round(barH * 0.24)}px) brightness(0.68) saturate(1.15)`;
+            ctx.drawImage(
+              photoCanvas,
+              0,
+              Math.max(0, ph - barH),
+              pw,
+              barH,
+              -24,
+              ph - 12,
+              pw + 48,
+              barH + 24,
+            );
+            ctx.filter = "none";
+            ctx.fillStyle = "rgba(20, 22, 26, 0.36)";
+            ctx.fillRect(0, ph, pw, barH);
+            ctx.restore();
+
+            // Circular Avatar
+            const avR = Math.round(barH * 0.28);
+            const avCx = padX + avR;
+            const avCy = ph + barH * 0.5;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(avCx, avCy, avR, 0, Math.PI * 2);
+            ctx.clip();
+            if (avatarImg) {
+              ctx.drawImage(
+                avatarImg,
+                avCx - avR,
+                avCy - avR,
+                avR * 2,
+                avR * 2,
+              );
+            } else {
+              ctx.fillStyle = "#1e293b";
+              ctx.fillRect(avCx - avR, avCy - avR, avR * 2, avR * 2);
+              ctx.fillStyle = "#f5d073";
+              ctx.font = `700 ${Math.round(avR * 0.9)}px Georgia, serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(
+                (AppState.watermark.signature || "Z").charAt(0).toUpperCase(),
+                avCx,
+                avCy,
+              );
+            }
+            ctx.restore();
+
+            // Signature Text
+            ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+            ctx.font = `italic 500 ${Math.round(barH * 0.3)}px "Brush Script MT", "Snell Roundhand", Georgia, serif`;
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText(
+              AppState.watermark.signature || "ZeissxProCam",
+              avCx + avR + Math.round(pw * 0.028),
+              ph + barH * 0.52,
+            );
+
+            // Right EXIF + Time & Location
+            ctx.textAlign = "right";
+            ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+            ctx.font = `600 ${Math.round(barH * 0.19)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+            ctx.fillText(exifLine, pw - padX, ph + barH * 0.4);
+
+            ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
+            ctx.font = `400 ${Math.round(barH * 0.145)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+            ctx.fillText(
+              `${exif.dateStr}  ${AppState.watermark.location || ""}`.trim(),
+              pw - padX,
+              ph + barH * 0.66,
+            );
+          }
+
+          return out;
+        }
+
+        async function renderPreview() {
+          const cv = document.getElementById("wmPreviewCanvas");
+          if (!cv) return;
+          const dummy = document.createElement("canvas");
+          dummy.width = 720;
+          dummy.height = 70;
+          const dctx = dummy.getContext("2d");
+          const g = dctx.createLinearGradient(0, 0, 720, 70);
+          g.addColorStop(0, "#3a4a2b");
+          g.addColorStop(0.5, "#645c42");
+          g.addColorStop(1, "#263442");
+          dctx.fillStyle = g;
+          dctx.fillRect(0, 0, 720, 70);
+
+          const now = new Date();
+          const exif = {
+            focalMm: 85,
+            aperture: "2.0",
+            shutter: "1/250s",
+            iso: "50",
+            dateStr: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")} ${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`,
+          };
+          const composed = await compose(dummy, exif, AppState.watermark.style);
+          cv.width = composed.width;
+          cv.height = composed.height;
+          cv.getContext("2d").drawImage(composed, 0, 0);
+        }
+
+        return { compose, renderPreview };
+      })();
+
+      /* =========================================================================
+       11. LIVE PHOTO RECORDER & GALLERY STORE
+    ========================================================================= */
+      const GalleryStore = (() => {
+        const items = [];
+        let selectedIdx = -1;
+        let holdingCompare = false;
+
+        function revokeItem(item) {
+          if (!item) return;
+          if (item.finalUrl) URL.revokeObjectURL(item.finalUrl);
+          if (item.rawUrl) URL.revokeObjectURL(item.rawUrl);
+          if (item.liveUrl) URL.revokeObjectURL(item.liveUrl);
+        }
+
+        function canvasToBlob(cv, type = "image/jpeg", q = 0.92) {
+          return new Promise((resolve) =>
+            cv.toBlob((b) => resolve(b), type, q),
+          );
+        }
+
+        async function recordLiveBurst() {
+          if (
+            !AppState.livePhotoOn ||
+            typeof MediaRecorder === "undefined" ||
+            !WebGLRenderer.canvas.captureStream
+          ) {
+            return null;
+          }
+          try {
+            const stream = WebGLRenderer.canvas.captureStream(24);
+            const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp8")
+              ? "video/webm;codecs=vp8"
+              : "video/webm";
+            const rec = new MediaRecorder(stream, {
+              mimeType: mime,
+              videoBitsPerSecond: 1800000,
+            });
+            const chunks = [];
+            rec.ondataavailable = (e) => {
+              if (e.data && e.data.size) chunks.push(e.data);
+            };
+            rec.start();
+            await new Promise((r) => setTimeout(r, 1200));
+            const stopped = new Promise((r) => {
+              rec.onstop = r;
+            });
+            rec.stop();
+            await stopped;
+            return new Blob(chunks, { type: mime });
+          } catch (_) {
+            return null;
+          }
+        }
+
+        async function addPhoto(
+          rawCanvas,
+          processedCanvas,
+          exif,
+          liveBlob = null,
+        ) {
+          const wmCanvas = await WatermarkEngine.compose(processedCanvas, exif);
+          const rawBlob = await canvasToBlob(rawCanvas, "image/jpeg", 0.9);
+          const finalBlob = await canvasToBlob(wmCanvas, "image/png");
+          const item = {
+            id: Date.now(),
+            exif,
+            rawCanvas,
+            rawUrl: URL.createObjectURL(rawBlob),
+            finalBlob,
+            finalUrl: URL.createObjectURL(finalBlob),
+            liveUrl: liveBlob ? URL.createObjectURL(liveBlob) : null,
+            seasonId: AppState.seasonId,
+            wmStyle: AppState.watermark.enabled
+              ? AppState.watermark.style
+              : "off",
+          };
+
+          items.unshift(item);
+          const maxG = SystemProfiler.getProfile().maxGallery;
+          while (items.length > maxG) {
+            revokeItem(items.pop());
+          }
+          selectedIdx = 0;
+          updateThumb();
+        }
+
+        function updateThumb() {
+          const img = document.getElementById("galleryThumbImg");
+          const empty = document.getElementById("galleryEmptyIcon");
+          const badge = document.getElementById("galleryCountBadge");
+          if (items.length === 0) {
+            img.style.display = "none";
+            empty.style.display = "block";
+            badge.style.display = "none";
+            return;
+          }
+          img.src = items[0].finalUrl;
+          img.style.display = "block";
+          empty.style.display = "none";
+          badge.textContent = String(items.length);
+          badge.style.display = "block";
+        }
+
+        function renderModal() {
+          const img = document.getElementById("galleryMainImg");
+          const vid = document.getElementById("galleryLiveVideo");
+          const meta = document.getElementById("galleryMetaLine");
+          const strip = document.getElementById("galleryStrip");
+          const tag = document.getElementById("galleryCompareTag");
+
+          strip.innerHTML = "";
+          if (items.length === 0) {
+            img.removeAttribute("src");
+            vid.classList.add("hidden");
+            meta.textContent =
+              "Chưa có ảnh nào. Hãy bấm nút chụp để thử nghiệm.";
+            tag.textContent = "Trống";
+            return;
+          }
+
+          if (selectedIdx < 0 || selectedIdx >= items.length) selectedIdx = 0;
+          const item = items[selectedIdx];
+          img.src = holdingCompare ? item.rawUrl : item.finalUrl;
+          img.classList.remove("hidden");
+          vid.classList.add("hidden");
+          tag.textContent = holdingCompare
+            ? "ẢNH GỐC (TRƯỚC AI)"
+            : item.liveUrl
+              ? "LIVE · Giữ ảnh để xem gốc/Live"
+              : "SAU AI · Giữ ảnh để so sánh Gốc";
+
+          const sName = (
+            SEASONS.find((s) => s.id === item.seasonId) || SEASONS[0]
+          ).name;
+          meta.textContent = `${item.exif.focalMm}mm · f/${item.exif.aperture} · ${item.exif.shutter} · ISO${item.exif.iso} · AI Mùa: ${sName}`;
+
+          // Render season re-edit buttons
+          const gSeason = document.getElementById("gallerySeasonGrid");
+          gSeason.innerHTML = "";
+          SEASONS.forEach((s) => {
+            const btn = document.createElement("button");
+            btn.className = `season-btn${item.seasonId === s.id ? " active" : ""}`;
+            btn.innerHTML = `<span class="s-dot" style="background:${s.color}"></span><span>${s.name}</span>`;
+            btn.onclick = () => reprocessCurrent(s.id, item.wmStyle);
+            gSeason.appendChild(btn);
+          });
+
+          // Strip thumbnails
+          items.forEach((it, idx) => {
+            const b = document.createElement("button");
+            b.className = `g-thumb${idx === selectedIdx ? " active" : ""}`;
+            b.innerHTML = `<img src="${it.finalUrl}" alt="" />`;
+            b.onclick = () => {
+              selectedIdx = idx;
+              renderModal();
+            };
+            strip.appendChild(b);
+          });
+        }
+
+        async function reprocessCurrent(newSeasonId, newWmStyle) {
+          const item = items[selectedIdx];
+          if (!item) return;
+          UI.toast("Đang xử lý hậu kỳ AI...");
+          item.seasonId = newSeasonId;
+          item.wmStyle = newWmStyle;
+          const processed = await AiIspProcessor.processCanvas(item.rawCanvas, {
+            aiProfile: AppState.aiProfile,
+            seasonId: newSeasonId,
+            seasonStrength: AppState.seasonStrength,
+            isTele: item.exif.focalMm >= 240,
+          });
+          const wmCanvas = await WatermarkEngine.compose(
+            processed,
+            item.exif,
+            newWmStyle,
+          );
+          const newBlob = await canvasToBlob(wmCanvas, "image/png");
+          if (item.finalUrl) URL.revokeObjectURL(item.finalUrl);
+          item.finalBlob = newBlob;
+          item.finalUrl = URL.createObjectURL(newBlob);
+          updateThumb();
+          renderModal();
+          UI.toast("Đã cập nhật ảnh");
+        }
+
+        function saveCurrent() {
+          const item = items[selectedIdx];
+          if (!item) return;
+          const a = document.createElement("a");
+          a.href = item.finalUrl;
+          a.download = `ZeissxProCam_${item.id}.png`;
+          a.click();
+          UI.toast("Đã tải ảnh PNG xuống máy");
+        }
+
+        async function shareCurrent() {
+          const item = items[selectedIdx];
+          if (!item) return;
+          const file = new File(
+            [item.finalBlob],
+            `ZeissxProCam_${item.id}.png`,
+            { type: "image/png" },
+          );
+          if (
+            navigator.share &&
+            navigator.canShare &&
+            navigator.canShare({ files: [file] })
+          ) {
+            try {
+              await navigator.share({ files: [file], title: "ZeissxProCam" });
+              return;
+            } catch (_) {}
+          }
+          saveCurrent();
+        }
+
+        function deleteCurrent() {
+          if (items.length === 0) return;
+          const removed = items.splice(selectedIdx, 1)[0];
+          revokeItem(removed);
+          selectedIdx = Math.max(0, selectedIdx - 1);
+          updateThumb();
+          renderModal();
+        }
+
+        function setCompare(on) {
+          holdingCompare = on;
+          const item = items[selectedIdx];
+          if (!item) return;
+          const img = document.getElementById("galleryMainImg");
+          const vid = document.getElementById("galleryLiveVideo");
+          if (on && item.liveUrl) {
+            vid.src = item.liveUrl;
+            vid.classList.remove("hidden");
+            img.classList.add("hidden");
+            vid.play().catch(() => {});
+            document.getElementById("galleryCompareTag").textContent =
+              "ĐANG PHÁT LIVE PHOTO";
+          } else {
+            vid.pause();
+            vid.classList.add("hidden");
+            img.classList.remove("hidden");
+            renderModal();
+          }
+        }
+
+        return {
+          addPhoto,
+          recordLiveBurst,
+          renderModal,
+          reprocessCurrent,
+          saveCurrent,
+          shareCurrent,
+          deleteCurrent,
+          setCompare,
+        };
+      })();
+
+      /* =========================================================================
+       12. iOS CURVED SEMI-CIRCULAR ZOOM DIAL (1.0x - 100.0x)
+    ========================================================================= */
+      const IosZoomDial = (() => {
+        const container = document.getElementById("iosZoomDial");
+        const canvas = document.getElementById("iosZoomCanvas");
+        const RAD_PER_LOG = 2.65;
+        let visible = false;
+        let hideTimer = null;
+        let lastTick = -1;
+
+        function formatZoom(z) {
+          const r = z >= 10 ? Math.round(z) : Math.round(z * 10) / 10;
+          if (r >= 10) return `${r}×`;
+          if (Math.abs(r - Math.round(r)) < 0.05) return `${Math.round(r)}×`;
+          return `${r.toFixed(1).replace(".", ",")}×`;
+        }
+
+        function getMetrics() {
+          const rect = canvas.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = Math.max(280, Math.round((rect.width || 360) * dpr));
+          const h = Math.max(120, Math.round((rect.height || 136) * dpr));
+          if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w;
+            canvas.height = h;
+          }
+          const topPad = 8 * dpr;
+          const arcH = h - topPad;
+          const halfW = w * 0.5;
+          const R = (halfW * halfW + arcH * arcH) / (2 * Math.max(1, arcH));
+          return { w, h, dpr, topPad, R, cx: halfW, cy: topPad + R };
+        }
+
+        function draw() {
+          const ctx = canvas.getContext("2d");
+          const { w, h, dpr, topPad, R, cx, cy } = getMetrics();
+          ctx.clearRect(0, 0, w, h);
+
+          const z = AppState.zoomState.photo.zoom;
+          const opt = ZoomEngine.getOpticalState("photo");
+          const tier = TeleStabilizer.getTier(z, "photo");
+          const logMax = Math.log(MAX_PHOTO_ZOOM);
+          const curLog = Math.log(z) / logMax;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, Math.PI, Math.PI * 2, false);
+          ctx.lineTo(w, h);
+          ctx.lineTo(0, h);
+          ctx.closePath();
+
+          const bg = ctx.createRadialGradient(
+            cx,
+            cy,
+            Math.max(1, R - 115 * dpr),
+            cx,
+            cy,
+            R,
+          );
+          bg.addColorStop(0, "rgba(0,0,0,0.40)");
+          bg.addColorStop(0.8, "rgba(0,0,0,0.62)");
+          bg.addColorStop(1, "rgba(0,0,0,0.74)");
+          ctx.fillStyle = bg;
+          ctx.fill();
+          ctx.clip();
+
+          // Top arc rim
+          ctx.beginPath();
+          ctx.arc(cx, cy, R - 0.5 * dpr, Math.PI, Math.PI * 2, false);
+          ctx.strokeStyle = "rgba(255,255,255,0.16)";
+          ctx.lineWidth = 1 * dpr;
+          ctx.stroke();
+
+          // Fine radial ticks
+          for (let i = 0; i <= 72; i++) {
+            const u = i / 72;
+            const ang = (u - curLog) * RAD_PER_LOG;
+            if (Math.abs(ang) > 1.05) continue;
+            const a = Math.max(0, 1 - Math.pow(Math.abs(ang) / 1.04, 2.2));
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(ang);
+            ctx.strokeStyle = `rgba(255,255,255,${(0.36 * a).toFixed(3)})`;
+            ctx.lineWidth = 1.15 * dpr;
+            ctx.beginPath();
+            ctx.moveTo(0, -(R - 5 * dpr));
+            ctx.lineTo(0, -(R - 18 * dpr));
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Major stops
+          for (let s = 0; s < IOS_DIAL_STOPS.length; s++) {
+            const stop = IOS_DIAL_STOPS[s];
+            const u = Math.log(stop) / logMax;
+            const ang = (u - curLog) * RAD_PER_LOG;
+            if (Math.abs(ang) > 1.04) continue;
+            const edgeA = Math.max(0, 1 - Math.pow(Math.abs(ang) / 1.02, 2.2));
+            const centerFade = Math.min(
+              1,
+              Math.max(0, (Math.abs(ang) - 0.14) / 0.11),
+            );
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(ang);
+            ctx.strokeStyle = `rgba(255,255,255,${(0.95 * edgeA).toFixed(3)})`;
+            ctx.lineWidth = 1.9 * dpr;
+            ctx.beginPath();
+            ctx.moveTo(0, -(R - 4 * dpr));
+            ctx.lineTo(0, -(R - 23 * dpr));
+            ctx.stroke();
+
+            const lblA = edgeA * centerFade;
+            if (lblA > 0.04) {
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillStyle = `rgba(255,255,255,${(0.95 * lblA).toFixed(3)})`;
+              ctx.font = `600 ${Math.round(13 * dpr)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+              ctx.fillText(String(stop), 0, -(R - 36 * dpr));
+
+              ctx.fillStyle = `rgba(255,255,255,${(0.45 * lblA).toFixed(3)})`;
+              ctx.font = `500 ${Math.round(9 * dpr)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+              ctx.fillText(`${stop * 24} MM`, 0, -(R - 51 * dpr));
+            }
+            ctx.restore();
+          }
+
+          // Yellow pointer triangle
+          ctx.fillStyle = "#ffd60a";
+          ctx.beginPath();
+          ctx.moveTo(cx - 3.3 * dpr, topPad + 5 * dpr);
+          ctx.lineTo(cx + 3.3 * dpr, topPad + 5 * dpr);
+          ctx.lineTo(cx, topPad + 16 * dpr);
+          ctx.closePath();
+          ctx.fill();
+
+          // Active center readout
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#ffd60a";
+          ctx.font = `600 ${Math.round(16.5 * dpr)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.fillText(formatZoom(z), cx, topPad + 36 * dpr);
+
+          const sub =
+            tier && AppState.eisEnabled
+              ? `${opt.eqFocalMm} MM · ${tier.label}`
+              : `${opt.eqFocalMm} MM`;
+          ctx.fillStyle =
+            tier && AppState.eisEnabled
+              ? "rgba(255,214,10,0.78)"
+              : "rgba(255,255,255,0.58)";
+          ctx.font = `500 ${Math.round(10 * dpr)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.fillText(sub, cx, topPad + 55 * dpr);
+          ctx.restore();
+        }
+
+        function open(autoHide = false) {
+          if (AppState.mode !== "photo") return;
+          clearTimeout(hideTimer);
+          visible = true;
+          container.classList.remove("dial-hidden");
+          document
+            .getElementById("overlayPhoto")
+            .classList.add("ios-dial-open");
+          draw();
+          if (autoHide) scheduleHide(2000);
+        }
+
+        function close() {
+          clearTimeout(hideTimer);
+          visible = false;
+          container.classList.add("dial-hidden");
+          document
+            .getElementById("overlayPhoto")
+            .classList.remove("ios-dial-open");
+        }
+
+        function scheduleHide(ms = 2000) {
+          clearTimeout(hideTimer);
+          hideTimer = setTimeout(close, ms);
+        }
+
+        function scrub(startLog, dx) {
+          const { dpr, R } = getMetrics();
+          const pxPerLog = (R / Math.max(1, dpr)) * RAD_PER_LOG;
+          const nextLog = Math.max(
+            0,
+            Math.min(1, startLog - dx / Math.max(120, pxPerLog)),
+          );
+          const nextZ = Math.pow(MAX_PHOTO_ZOOM, nextLog);
+          const tickIdx = Math.round(nextLog * 72);
+          if (tickIdx !== lastTick) {
+            lastTick = tickIdx;
+            const near = IOS_DIAL_STOPS.some(
+              (s) =>
+                Math.abs(Math.log(s) / Math.log(MAX_PHOTO_ZOOM) - nextLog) <
+                0.01,
+            );
+            SoundFX.tick(near ? 1060 : 840);
+          }
+          UI.setPhotoZoom(nextZ, true);
+        }
+
+        function bindEvents() {
+          let dragging = false,
+            moved = false,
+            startX = 0,
+            startLog = 0;
+          canvas.addEventListener("pointerdown", (e) => {
+            if (!visible || AppState.mode !== "photo") return;
+            clearTimeout(hideTimer);
+            dragging = true;
+            moved = false;
+            startX = e.clientX;
+            startLog =
+              Math.log(AppState.zoomState.photo.zoom) /
+              Math.log(MAX_PHOTO_ZOOM);
+            canvas.setPointerCapture(e.pointerId);
+          });
+          canvas.addEventListener("pointermove", (e) => {
+            if (!dragging) return;
+            const dx = e.clientX - startX;
+            if (Math.abs(dx) > 4) moved = true;
+            if (moved) scrub(startLog, dx);
+          });
+          const end = (e) => {
+            if (!dragging) return;
+            dragging = false;
+            if (!moved && e && e.type === "pointerup") {
+              const rect = canvas.getBoundingClientRect();
+              const { dpr, R, cx, cy } = getMetrics();
+              const tx = (e.clientX - rect.left) * dpr;
+              const ty = (e.clientY - rect.top) * dpr;
+              if (Math.hypot(tx - cx, ty - cy) <= R + 12 * dpr) {
+                const tapAng = Math.atan2(tx - cx, cy - ty);
+                const logMax = Math.log(MAX_PHOTO_ZOOM);
+                const curLog = Math.log(AppState.zoomState.photo.zoom) / logMax;
+                let best = null,
+                  bestDiff = 0.24;
+                IOS_DIAL_STOPS.forEach((st) => {
+                  const a = (Math.log(st) / logMax - curLog) * RAD_PER_LOG;
+                  const d = Math.abs(tapAng - a);
+                  if (d < bestDiff) {
+                    bestDiff = d;
+                    best = st;
+                  }
+                });
+                if (best !== null) {
+                  SoundFX.tick(1060);
+                  UI.setPhotoZoom(best, true);
+                }
+              }
+            }
+            scheduleHide(2000);
+          };
+          canvas.addEventListener("pointerup", end);
+          canvas.addEventListener("pointercancel", end);
+        }
+
+        return {
+          open,
+          close,
+          draw,
+          scrub,
+          scheduleHide,
+          bindEvents,
+          isOpen: () => visible,
+        };
+      })();
+
+      /* =========================================================================
+       13. UI & INTERACTION CONTROLLER
+    ========================================================================= */
+      const UI = (() => {
+        let hudTimer = null,
+          toastTimer = null,
+          focusTimer = null;
+
+        function hud(title, value) {
+          const el = document.getElementById("hudBadge");
+          el.innerHTML = `<b>${title}</b>${value}`;
+          el.classList.add("show");
+          clearTimeout(hudTimer);
+          hudTimer = setTimeout(() => el.classList.remove("show"), 1400);
+        }
+
+        function toast(msg) {
+          const el = document.getElementById("toast");
+          el.textContent = msg;
+          el.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => el.classList.remove("show"), 2100);
+        }
+
+        function closeAllTrays() {
+          [
+            "aiPopover",
+            "lutDrawer",
+            "apertureDrawer",
+            "bokehDrawer",
+            "beautyDrawer",
+          ].forEach((id) => {
+            document.getElementById(id).classList.add("hidden");
+          });
+        }
+
+        function toggleTray(id) {
+          const el = document.getElementById(id);
+          const wasHidden = el.classList.contains("hidden");
+          closeAllTrays();
+          IosZoomDial.close();
+          if (wasHidden) el.classList.remove("hidden");
+        }
+
+        function buildBars() {
+          // 1. Photo Zoom Bar
+          const zBar = document.getElementById("photoZoomBar");
+          zBar.innerHTML = "";
+          const curZ = AppState.zoomState.photo.zoom;
+          let closestIdx = 0,
+            minDiff = Infinity;
+          PHOTO_ZOOM_BAR_STOPS.forEach((z, idx) => {
+            const d = Math.abs(z - curZ);
+            if (d < minDiff) {
+              minDiff = d;
+              closestIdx = idx;
+            }
+          });
+          PHOTO_ZOOM_BAR_STOPS.forEach((z, idx) => {
+            const btn = document.createElement("button");
+            const active = idx === closestIdx;
+            btn.className = `zoom-pill${active ? " active" : ""}`;
+            btn.textContent =
+              active && Math.abs(curZ - z) > 0.15
+                ? `${curZ >= 10 ? Math.round(curZ) : curZ.toFixed(1)}x`
+                : `${z}x`;
+            btn.onclick = () => {
+              if (active && Math.abs(curZ - z) < 0.2) {
+                IosZoomDial.open(true);
+              } else {
+                SoundFX.tick(980);
+                setPhotoZoom(z);
+              }
+            };
+            zBar.appendChild(btn);
+          });
+
+          // 2. Portrait & Pro Focal Cluster Bars (1x · 2.9x · 3.7x)
+          ["portrait", "pro"].forEach((m) => {
+            const bar = document.getElementById(
+              m === "portrait" ? "portraitFocalBar" : "proFocalBar",
+            );
+            bar.innerHTML = "";
+            const clusters = ZoomEngine.getClusters(m);
+            const st = AppState.zoomState[m];
+            clusters.forEach((c, idx) => {
+              const btn = document.createElement("button");
+              const active = st.clusterIdx === idx;
+              btn.className = `focal-pill${active ? " active" : ""}`;
+              btn.textContent = active ? `${c.focals[st.focalIdx]}mm` : c.label;
+              btn.onclick = () => {
+                SoundFX.tick(1020);
+                const opt = ZoomEngine.tapCluster(m, idx);
+                CameraHAL.applyHardwareConstraints();
+                buildBars();
+                syncAll();
+                hud("TIÊU CỰ", `${opt.eqFocalMm}mm`);
+              };
+              bar.appendChild(btn);
+            });
+          });
+        }
+
+        function buildDynamicControls() {
+          // AI 4 Seasons Grid
+          const sGrid = document.getElementById("seasonGrid");
+          sGrid.innerHTML = "";
+          SEASONS.forEach((s) => {
+            const btn = document.createElement("button");
+            btn.className = `season-btn${AppState.seasonId === s.id ? " active" : ""}`;
+            btn.innerHTML = `<span class="s-dot" style="background:${s.color}"></span><span>${s.name}</span>`;
+            btn.onclick = () => {
+              AppState.seasonId = s.id;
+              SoundFX.tick(980);
+              buildDynamicControls();
+              syncAll();
+              hud("AI 4 MÙA", s.id === 0 ? "Đã tắt" : `Mùa ${s.name}`);
+            };
+            sGrid.appendChild(btn);
+          });
+
+          // AI Sharpness Profile
+          const pWrap = document.getElementById("aiProfileBtns");
+          pWrap.innerHTML = "";
+          [
+            { id: "off", label: "Tắt" },
+            { id: "natural", label: "Tự nhiên" },
+            { id: "sharp", label: "Siêu Nét" },
+          ].forEach((p) => {
+            const b = document.createElement("button");
+            b.className = `pill-toggle${AppState.aiProfile === p.id ? " on" : ""}`;
+            b.textContent = p.label;
+            b.onclick = () => {
+              AppState.aiProfile = p.id;
+              SoundFX.tick(920);
+              buildDynamicControls();
+              syncAll();
+            };
+            pWrap.appendChild(b);
+          });
+
+          // LUT Strip
+          const lStrip = document.getElementById("lutStrip");
+          lStrip.innerHTML = "";
+          LUTS.forEach((l) => {
+            const b = document.createElement("button");
+            b.className = `opt-chip${AppState.lutId === l.id ? " active" : ""}`;
+            b.innerHTML = `<span>${l.name}</span><small>${l.sub}</small>`;
+            b.onclick = () => {
+              AppState.lutId = l.id;
+              SoundFX.tick(940);
+              buildDynamicControls();
+              syncAll();
+              hud("MÀU LUT", l.name);
+            };
+            lStrip.appendChild(b);
+          });
+
+          // Aperture Strip
+          const aStrip = document.getElementById("apertureStrip");
+          aStrip.innerHTML = "";
+          APERTURES.forEach((ap) => {
+            const b = document.createElement("button");
+            b.className = `opt-chip tabular${AppState.aperture === ap ? " active" : ""}`;
+            b.style.minWidth = "54px";
+            b.innerHTML = `<span>ƒ/${ap}</span>`;
+            b.onclick = () => {
+              AppState.aperture = ap;
+              SoundFX.tick(960);
+              buildDynamicControls();
+              syncAll();
+            };
+            aStrip.appendChild(b);
+          });
+
+          // Bokeh Strip
+          const bStrip = document.getElementById("bokehStrip");
+          bStrip.innerHTML = "";
+          BOKEHS.forEach((bk) => {
+            const b = document.createElement("button");
+            b.className = `opt-chip${AppState.bokehId === bk.id ? " active" : ""}`;
+            b.innerHTML = `<span>${bk.name}</span><small>${bk.sub}</small>`;
+            b.onclick = () => {
+              AppState.bokehId = bk.id;
+              SoundFX.tick(960);
+              buildDynamicControls();
+              syncAll();
+              hud("ZEISS BOKEH", bk.name);
+            };
+            bStrip.appendChild(b);
+          });
+        }
+
+        function setMode(mode) {
+          if (AppState.mode === mode) return;
+          AppState.mode = mode;
+          closeAllTrays();
+          IosZoomDial.close();
+          TeleStabilizer.reset();
+          SoundFX.tick(1040);
+
+          document.querySelectorAll(".mode-tab").forEach((t) => {
+            t.classList.toggle("active", t.dataset.mode === mode);
+          });
+
+          document
+            .getElementById("stdTopBar")
+            .classList.toggle("hidden", mode === "pro");
+          document
+            .getElementById("sonyTopBar")
+            .classList.toggle("hidden", mode !== "pro");
+          document
+            .getElementById("overlayPhoto")
+            .classList.toggle("hidden", mode !== "photo");
+          document
+            .getElementById("overlayPortrait")
+            .classList.toggle("hidden", mode !== "portrait");
+          document
+            .getElementById("overlayPro")
+            .classList.toggle("hidden", mode !== "pro");
+          document
+            .getElementById("sonyProDeck")
+            .classList.toggle("hidden", mode !== "pro");
+
+          const sh = document.getElementById("btnShutter");
+          sh.classList.toggle("portrait-ring", mode === "portrait");
+          sh.classList.toggle("pro-ring", mode === "pro");
+
+          CameraHAL.applyHardwareConstraints();
+          buildBars();
+          syncAll();
+        }
+
+        function setPhotoZoom(z, silentHud = false) {
+          const opt = ZoomEngine.setPhotoZoom(z);
+          CameraHAL.applyHardwareConstraints();
+          buildBars();
+          syncAll();
+          if (IosZoomDial.isOpen()) IosZoomDial.draw();
+          if (!silentHud) {
+            const tier = TeleStabilizer.getTier(opt.totalZoom, "photo");
+            hud(
+              tier && AppState.eisEnabled ? tier.label : "ZOOM",
+              `${opt.totalZoom.toFixed(1)}x · ${opt.eqFocalMm}mm`,
+            );
+          }
+        }
+
+        function syncSonyDial() {
+          const d = AppState.sony.activeDial;
+          let label = "SS",
+            prev = "",
+            cur = "",
+            next = "";
+          if (d === "ss") {
+            label = "SS";
+            cur = SHUTTER_SPEEDS[AppState.ssIdx];
+            prev = SHUTTER_SPEEDS[Math.max(0, AppState.ssIdx - 1)];
+            next =
+              SHUTTER_SPEEDS[
+                Math.min(SHUTTER_SPEEDS.length - 1, AppState.ssIdx + 1)
+              ];
+          } else if (d === "iso") {
+            label = "ISO";
+            cur = ISO_LIST[AppState.isoIdx];
+            prev = ISO_LIST[Math.max(0, AppState.isoIdx - 1)];
+            next = ISO_LIST[Math.min(ISO_LIST.length - 1, AppState.isoIdx + 1)];
+          } else if (d === "ev") {
+            label = "EV";
+            cur = `${AppState.ev >= 0 ? "+" : ""}${AppState.ev.toFixed(1)}`;
+            prev = `${Math.max(-3, AppState.ev - 0.3).toFixed(1)}`;
+            next = `${Math.min(3, AppState.ev + 0.3).toFixed(1)}`;
+          } else if (d === "wb") {
+            label = "WB";
+            cur = `${AppState.wb}K`;
+            prev = `${Math.max(2800, AppState.wb - 400)}K`;
+            next = `${Math.min(8000, AppState.wb + 400)}K`;
+          } else {
+            label = "F";
+            cur = `F${AppState.aperture}`;
+            prev = "F1.8";
+            next = "F4.0";
+          }
+          document.getElementById("sonyDialLabel").textContent = label;
+          document.getElementById("sonyDialPrev").textContent = prev;
+          document.getElementById("sonyDialVal").textContent = cur;
+          document.getElementById("sonyDialNext").textContent = next;
+
+          document.querySelectorAll(".sony-meter-btn").forEach((b) => {
+            b.classList.toggle("active", b.dataset.sonyDial === d);
+          });
+        }
+
+        function stepSonyDial(dir) {
+          if (AppState.sony.locked) return;
+          const d = AppState.sony.activeDial;
+          if (d === "ss")
+            AppState.ssIdx = Math.max(
+              0,
+              Math.min(SHUTTER_SPEEDS.length - 1, AppState.ssIdx + dir),
+            );
+          else if (d === "iso")
+            AppState.isoIdx = Math.max(
+              0,
+              Math.min(ISO_LIST.length - 1, AppState.isoIdx + dir),
+            );
+          else if (d === "ev")
+            AppState.ev = Math.max(
+              -3.0,
+              Math.min(3.0, Math.round((AppState.ev + dir * 0.3) * 10) / 10),
+            );
+          else if (d === "wb")
+            AppState.wb = Math.max(
+              2800,
+              Math.min(8000, AppState.wb + dir * 300),
+            );
+          else if (d === "f") {
+            const i = Math.max(0, APERTURES.indexOf(AppState.aperture));
+            AppState.aperture =
+              APERTURES[Math.max(0, Math.min(APERTURES.length - 1, i + dir))];
+          }
+          SoundFX.tick(960);
+          CameraHAL.applyHardwareConstraints();
+          syncAll();
+        }
+
+        function syncAll() {
+          const opt = ZoomEngine.getOpticalState(AppState.mode);
+
+          // Top Bar Icon States
+          document
+            .getElementById("btnFlash")
+            .classList.toggle("active", AppState.flashOn);
+          document
+            .getElementById("btnLivePhoto")
+            .classList.toggle("live-on", AppState.livePhotoOn);
+          document
+            .getElementById("btnAiMenu")
+            .classList.toggle(
+              "active",
+              AppState.aiProfile !== "off" || AppState.seasonId > 0,
+            );
+          document
+            .getElementById("btnWatermarkMenu")
+            .classList.toggle("active", AppState.watermark.enabled);
+          document
+            .getElementById("gridOverlay")
+            .classList.toggle("hidden", !AppState.gridOn);
+
+          // Photo EV & LUT buttons
+          const evTxt = `${AppState.ev > 0 ? "+" : ""}${AppState.ev.toFixed(1)}`;
+          document.getElementById("photoEvVal").textContent = evTxt;
+          document
+            .getElementById("btnPhotoEv")
+            .classList.toggle("active", Math.abs(AppState.ev) > 0.05);
+          document
+            .getElementById("btnPhotoLut")
+            .classList.toggle("active", AppState.lutId > 0);
+
+          // Portrait Side Controls
+          document.getElementById("vivoApText").textContent =
+            `ƒ${AppState.aperture}`;
+          document.getElementById("apDrawerVal").textContent =
+            `ƒ/${AppState.aperture}`;
+          document
+            .getElementById("btnPortraitBeauty")
+            .classList.toggle("has-effect", AppState.beauty > 0);
+          document
+            .getElementById("btnPortraitLut")
+            .classList.toggle("has-effect", AppState.lutId > 0);
+          document
+            .getElementById("btnPortraitBokeh")
+            .classList.toggle("has-effect", AppState.bokehId > 0);
+
+          // Active Season Chip (visible when season > 0 and PiP isn't occupying top-left)
+          const showPip = AppState.mode === "photo" && opt.totalZoom >= 10.0;
+          const pipBox = document.getElementById("telePipBox");
+          pipBox.classList.toggle("hidden", !showPip);
+          if (showPip) {
+            document.getElementById("telePipLabel").textContent =
+              `${opt.totalZoom.toFixed(1)}x`;
+            const lockBtn = document.getElementById("btnTeleLock");
+            lockBtn.classList.toggle("locked", AppState.teleLocked);
+            lockBtn.textContent = AppState.teleLocked ? "LOCKED" : "LOCK";
+          }
+
+          const season = SEASONS[AppState.seasonId] || SEASONS[0];
+          const sChip = document.getElementById("seasonChip");
+          sChip.classList.toggle(
+            "hidden",
+            AppState.seasonId === 0 || showPip || AppState.mode === "pro",
+          );
+          if (AppState.seasonId > 0) {
+            document.getElementById("seasonChipDot").style.background =
+              season.color;
+            document.getElementById("seasonChipText").textContent =
+              `AI ${season.name}`;
+          }
+
+          // Sony Pro Sync
+          document.getElementById("btnSonyMode").textContent =
+            AppState.sony.expMode;
+          document.getElementById("sonyTopLensVal").textContent =
+            `${opt.eqFocalMm} mm`;
+          document.getElementById("sonyMeterSs").textContent =
+            SHUTTER_SPEEDS[AppState.ssIdx];
+          document.getElementById("sonyMeterF").textContent =
+            `F${AppState.aperture}`;
+          document.getElementById("sonyMeterEv").textContent = evTxt;
+          document.getElementById("sonyMeterIso").textContent =
+            `ISO ${ISO_LIST[AppState.isoIdx]}`;
+          document.getElementById("sonyMeterWb").textContent =
+            `${AppState.wb}K`;
+          document.getElementById("sonyMetaLook").textContent =
+            LUTS[AppState.lutId].code;
+
+          document.getElementById("fnWbVal").textContent =
+            AppState.wb === 5500 ? "AWB" : `${AppState.wb}K`;
+          document.getElementById("fnFocusVal").textContent =
+            AppState.sony.focusMode;
+          document.getElementById("fnLookVal").textContent =
+            LUTS[AppState.lutId].code;
+          document.getElementById("fnSeasonVal").textContent = season.short;
+          document.getElementById("fnGridVal").textContent = AppState.gridOn
+            ? "BẬT"
+            : "TẮT";
+          document.getElementById("fnDroVal").textContent =
+            AppState.aiProfile === "sharp"
+              ? "NÉT"
+              : AppState.aiProfile === "natural"
+                ? "T.NHIÊN"
+                : "TẮT";
+
+          document
+            .getElementById("btnSonyAel")
+            .classList.toggle("active", AppState.aeAfLocked);
+          document
+            .getElementById("btnSonyPeak")
+            .classList.toggle("active", AppState.sony.peaking);
+          document
+            .getElementById("btnSonyZebra")
+            .classList.toggle("active", AppState.sony.zebra);
+          document
+            .getElementById("btnSonyLock")
+            .classList.toggle("active", AppState.sony.locked);
+          document
+            .getElementById("sonyLockTarget")
+            .classList.toggle("sony-locked-dim", AppState.sony.locked);
+
+          // Sony DISP levels
+          const dl = AppState.sony.dispLevel;
+          document
+            .getElementById("sonyHorizonWrap")
+            .classList.toggle("hidden", dl > 0);
+          document
+            .getElementById("sonyHistogram")
+            .classList.toggle("hidden", dl === 2);
+          document
+            .getElementById("sonyVfMetaRow")
+            .classList.toggle("hidden", dl === 2);
+
+          // Settings buttons sync
+          document.querySelectorAll("#perfProfileBtns button").forEach((b) => {
+            const active = b.dataset.perf === AppState.perfProfile;
+            b.style.borderColor = active ? "var(--gold)" : "";
+            b.style.color = active ? "var(--gold)" : "";
+          });
+          document
+            .getElementById("toggleEisBtn")
+            .classList.toggle("on", AppState.eisEnabled);
+          document.getElementById("toggleEisBtn").textContent =
+            AppState.eisEnabled ? "BẬT" : "TẮT";
+          document
+            .getElementById("toggleGridBtn")
+            .classList.toggle("on", AppState.gridOn);
+          document.getElementById("toggleGridBtn").textContent = AppState.gridOn
+            ? "BẬT"
+            : "TẮT";
+          document
+            .getElementById("toggleSoundBtn")
+            .classList.toggle("on", AppState.soundOn);
+          document.getElementById("toggleSoundBtn").textContent =
+            AppState.soundOn ? "BẬT" : "TẮT";
+
+          syncSonyDial();
+        }
+
+        function showFocusReticle(px, py, locked = false) {
+          const ret = document.getElementById("focusReticle");
+          ret.style.left = `${px}px`;
+          ret.style.top = `${py}px`;
+          ret.classList.toggle("locked", locked);
+          ret.dataset.label = locked ? "AE/AF LOCK" : "AF";
+          ret.classList.add("show");
+          const knobPct = 50 - (AppState.ev / 3.0) * 45;
+          document.getElementById("focusEvKnob").style.top = `${knobPct}%`;
+          clearTimeout(focusTimer);
+          if (!locked)
+            focusTimer = setTimeout(() => ret.classList.remove("show"), 2200);
+        }
+
+        async function capturePhoto() {
+          if (!CameraHAL.isRunning()) {
+            CameraHAL.start();
+            return;
+          }
+          const btn = document.getElementById("btnShutter");
+          if (btn.classList.contains("busy")) return;
+          btn.classList.add("busy");
+          SoundFX.shutter();
+
+          const flash = document.getElementById("shutterFlash");
+          flash.classList.add("flash");
+          setTimeout(() => flash.classList.remove("flash"), 120);
+
+          const prof = SystemProfiler.getProfile();
+          const opt = ZoomEngine.getOpticalState(AppState.mode);
+          const isTele = AppState.mode === "photo" && opt.totalZoom >= 10.0;
+
+          // Live Photo concurrent burst if enabled
+          const livePromise = GalleryStore.recordLiveBurst();
+
+          // Multi-frame sharpness selection for 10x-100x Telephoto
+          let bestCanvas = WebGLRenderer.snapshotCanvas(prof.exportMaxDim);
+          if (isTele && AppState.aiProfile !== "off") {
+            let bestScore = AiIspProcessor.scoreSharpness(bestCanvas);
+            for (let i = 0; i < 2; i++) {
+              await new Promise((r) => setTimeout(r, 42));
+              const cand = WebGLRenderer.snapshotCanvas(prof.exportMaxDim);
+              const sc = AiIspProcessor.scoreSharpness(cand);
+              if (sc > bestScore) {
+                bestScore = sc;
+                bestCanvas = cand;
+              }
+            }
+          }
+
+          // Run AI Post-Capture Sharpness (note: live preview already has AI 4 Seasons baked in,
+          // so pass seasonId: 0 here to avoid doubling, while keeping seasonId in metadata)
+          const processed = await AiIspProcessor.processCanvas(bestCanvas, {
+            aiProfile: AppState.aiProfile,
+            seasonId: 0,
+            seasonStrength: AppState.seasonStrength,
+            isTele,
+          });
+
+          const now = new Date();
+          const exif = {
+            focalMm: opt.eqFocalMm,
+            aperture:
+              AppState.mode === "portrait"
+                ? AppState.aperture.toFixed(1)
+                : "1.8",
+            shutter: `${SHUTTER_SPEEDS[AppState.ssIdx]}s`,
+            iso:
+              ISO_LIST[AppState.isoIdx] === "AUTO"
+                ? "64"
+                : ISO_LIST[AppState.isoIdx],
+            dateStr: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")} ${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`,
+          };
+
+          const liveBlob = await livePromise;
+          await GalleryStore.addPhoto(bestCanvas, processed, exif, liveBlob);
+          btn.classList.remove("busy");
+          toast(
+            isTele
+              ? `Đã chụp & AI Siêu Nét ${opt.totalZoom.toFixed(0)}x`
+              : liveBlob
+                ? "Đã lưu Live Photo"
+                : "Đã lưu ảnh",
+          );
+        }
+
+        function bindAllEvents() {
+          // Start camera
+          document.getElementById("btnStartCam").onclick = () =>
+            CameraHAL.start();
+
+          // Mode tabs
+          document.querySelectorAll(".mode-tab").forEach((btn) => {
+            btn.onclick = () => setMode(btn.dataset.mode);
+          });
+
+          // Top Bar
+          document.getElementById("btnFlash").onclick = () => {
+            AppState.flashOn = !AppState.flashOn;
+            SoundFX.tick(900);
+            CameraHAL.applyHardwareConstraints();
+            syncAll();
+            hud("FLASH", AppState.flashOn ? "Bật" : "Tắt");
+          };
+          document.getElementById("btnLivePhoto").onclick = () => {
+            AppState.livePhotoOn = !AppState.livePhotoOn;
+            SoundFX.tick(960);
+            syncAll();
+            hud("LIVE PHOTO", AppState.livePhotoOn ? "Đang bật" : "Đã tắt");
+          };
+          document.getElementById("btnAiMenu").onclick = () =>
+            toggleTray("aiPopover");
+          document.getElementById("seasonChip").onclick = () =>
+            toggleTray("aiPopover");
+          document.getElementById("btnWatermarkMenu").onclick = () => {
+            closeAllTrays();
+            document
+              .getElementById("watermarkModal")
+              .classList.remove("hidden");
+            WatermarkEngine.renderPreview();
+          };
+          document.getElementById("btnSettings").onclick = () => {
+            closeAllTrays();
+            SystemProfiler.checkSystem();
+            document.getElementById("settingsModal").classList.remove("hidden");
+          };
+
+          // Close trays / modals
+          document
+            .querySelectorAll("[data-close-trays]")
+            .forEach((b) => (b.onclick = closeAllTrays));
+          document.querySelectorAll("[data-close-modal]").forEach((b) => {
+            b.onclick = () =>
+              document
+                .getElementById(b.dataset.closeModal)
+                .classList.add("hidden");
+          });
+
+          // Photo Corner Buttons
+          document.getElementById("btnPhotoLut").onclick = () =>
+            toggleTray("lutDrawer");
+          let evDrag = false,
+            evStartY = 0,
+            evStartVal = 0;
+          const evBtn = document.getElementById("btnPhotoEv");
+          evBtn.addEventListener("pointerdown", (e) => {
+            evDrag = true;
+            evStartY = e.clientY;
+            evStartVal = AppState.ev;
+            evBtn.setPointerCapture(e.pointerId);
+          });
+          evBtn.addEventListener("pointermove", (e) => {
+            if (!evDrag) return;
+            const dy = evStartY - e.clientY;
+            if (Math.abs(dy) > 4) {
+              AppState.ev = Math.max(
+                -3,
+                Math.min(3, Math.round((evStartVal + dy / 50) * 10) / 10),
+              );
+              CameraHAL.applyHardwareConstraints();
+              syncAll();
+            }
+          });
+          evBtn.addEventListener("pointerup", (e) => {
+            const moved = Math.abs(e.clientY - evStartY) > 6;
+            evDrag = false;
+            if (!moved) toggleTray("beautyDrawer");
+          });
+
+          // Tele Lock
+          document.getElementById("btnTeleLock").onclick = () => {
+            AppState.teleLocked = !AppState.teleLocked;
+            SoundFX.tick(1080);
+            syncAll();
+            hud(
+              "KHÓA KHUNG TELE",
+              AppState.teleLocked ? "Đang khóa chống rung" : "Mở khóa",
+            );
+          };
+
+          // Portrait Vivo Buttons
+          document.getElementById("btnPortraitInfo").onclick = () => {
+            const opt = ZoomEngine.getOpticalState("portrait");
+            hud(
+              "CHÂN DUNG ZEISS",
+              `${opt.eqFocalMm}mm · ƒ/${AppState.aperture} · ${BOKEHS[AppState.bokehId].name}`,
+            );
+          };
+          document.getElementById("btnVivoAperture").onclick = () =>
+            toggleTray("apertureDrawer");
+          document.getElementById("btnPortraitBeauty").onclick = () =>
+            toggleTray("beautyDrawer");
+          document.getElementById("btnPortraitLut").onclick = () =>
+            toggleTray("lutDrawer");
+          document.getElementById("btnPortraitBokeh").onclick = () =>
+            toggleTray("bokehDrawer");
+
+          // Sliders
+          document.getElementById("seasonStrengthSlider").oninput = (e) => {
+            AppState.seasonStrength = Number(e.target.value);
+            document.getElementById("seasonStrengthVal").textContent =
+              `${AppState.seasonStrength}%`;
+          };
+          document.getElementById("lutStrengthSlider").oninput = (e) => {
+            AppState.lutStrength = Number(e.target.value);
+            document.getElementById("lutStrengthVal").textContent =
+              `${AppState.lutStrength}%`;
+          };
+          document.getElementById("beautySlider").oninput = (e) => {
+            AppState.beauty = Number(e.target.value);
+            document.getElementById("beautyVal").textContent =
+              `${AppState.beauty}%`;
+            syncAll();
+          };
+          document.getElementById("evSlider").oninput = (e) => {
+            AppState.ev = Number(e.target.value) / 10;
+            document.getElementById("evSliderVal").textContent =
+              `${AppState.ev > 0 ? "+" : ""}${AppState.ev.toFixed(1)}`;
+            CameraHAL.applyHardwareConstraints();
+            syncAll();
+          };
+
+          // Sony Pro Controls
+          document.getElementById("btnSonyMode").onclick = () => {
+            const order = ["M", "S", "P"];
+            AppState.sony.expMode =
+              order[(order.indexOf(AppState.sony.expMode) + 1) % 3];
+            SoundFX.tick(1020);
+            syncAll();
+          };
+          document.getElementById("btnSonyMenu").onclick = () => {
+            SystemProfiler.checkSystem();
+            document.getElementById("settingsModal").classList.remove("hidden");
+          };
+          document.getElementById("btnSonyDisp").onclick = () => {
+            AppState.sony.dispLevel = (AppState.sony.dispLevel + 1) % 3;
+            SoundFX.tick(900);
+            syncAll();
+          };
+          document.getElementById("btnSonyTopLens").onclick = () => {
+            const curIdx = AppState.zoomState.pro.clusterIdx;
+            const nextIdx = (curIdx + 1) % PRO_CLUSTERS.length;
+            AppState.zoomState.pro.clusterIdx = nextIdx;
+            AppState.zoomState.pro.focalIdx = 0;
+            SoundFX.tick(1020);
+            CameraHAL.applyHardwareConstraints();
+            buildBars();
+            syncAll();
+          };
+          document.querySelectorAll(".sony-meter-btn").forEach((b) => {
+            b.onclick = () => {
+              AppState.sony.activeDial = b.dataset.sonyDial;
+              SoundFX.tick(880);
+              syncSonyDial();
+            };
+          });
+          document.getElementById("btnSonyStepPrev").onclick = () =>
+            stepSonyDial(-1);
+          document.getElementById("btnSonyStepNext").onclick = () =>
+            stepSonyDial(1);
+          document.getElementById("btnSonyAuto").onclick = () => {
+            AppState.ev = 0;
+            AppState.isoIdx = 0;
+            AppState.wb = 5500;
+            AppState.ssIdx = 5;
+            SoundFX.tick(1040);
+            CameraHAL.applyHardwareConstraints();
+            syncAll();
+            hud("SONY PRO", "Đặt lại AUTO");
+          };
+
+          // Sony Horizontal Dial Drag
+          const sTrack = document.getElementById("sonyDialTrack");
+          let sdDrag = false,
+            sdLastX = 0;
+          sTrack.addEventListener("pointerdown", (e) => {
+            if (AppState.sony.locked) return;
+            sdDrag = true;
+            sdLastX = e.clientX;
+            sTrack.setPointerCapture(e.pointerId);
+          });
+          sTrack.addEventListener("pointermove", (e) => {
+            if (!sdDrag) return;
+            const dx = e.clientX - sdLastX;
+            if (Math.abs(dx) >= 24) {
+              stepSonyDial(dx > 0 ? 1 : -1);
+              sdLastX = e.clientX;
+            }
+          });
+          sTrack.addEventListener("pointerup", () => {
+            sdDrag = false;
+          });
+          sTrack.addEventListener("pointercancel", () => {
+            sdDrag = false;
+          });
+
+          document.getElementById("btnSonyAfOn").onclick = () => {
+            const rect = WebGLRenderer.canvas.getBoundingClientRect();
+            SoundFX.tick(1280);
+            showFocusReticle(rect.width * 0.5, rect.height * 0.5, true);
+            hud("AF-ON", "Đã khóa lấy nét");
+          };
+          document.getElementById("btnSonyAel").onclick = () => {
+            AppState.aeAfLocked = !AppState.aeAfLocked;
+            SoundFX.tick(1000);
+            syncAll();
+            hud("AEL", AppState.aeAfLocked ? "Khóa đo sáng" : "Mở khóa");
+          };
+          document.getElementById("btnSonyPeak").onclick = () => {
+            AppState.sony.peaking = !AppState.sony.peaking;
+            syncAll();
+          };
+          document.getElementById("btnSonyZebra").onclick = () => {
+            AppState.sony.zebra = !AppState.sony.zebra;
+            syncAll();
+          };
+          document.getElementById("btnSonyLock").onclick = () => {
+            AppState.sony.locked = !AppState.sony.locked;
+            SoundFX.tick(860);
+            syncAll();
+          };
+
+          // Sony Fn Grid
+          document.getElementById("fnWb").onclick = () => {
+            AppState.sony.activeDial = "wb";
+            syncSonyDial();
+          };
+          document.getElementById("fnFocus").onclick = () => {
+            AppState.sony.focusMode =
+              AppState.sony.focusMode === "AF-C" ? "MF" : "AF-C";
+            syncAll();
+          };
+          document.getElementById("fnLook").onclick = () =>
+            toggleTray("lutDrawer");
+          document.getElementById("fnSeason").onclick = () =>
+            toggleTray("aiPopover");
+          document.getElementById("fnGrid").onclick = () => {
+            AppState.gridOn = !AppState.gridOn;
+            syncAll();
+          };
+          document.getElementById("fnDro").onclick = () => {
+            const ord = ["sharp", "natural", "off"];
+            AppState.aiProfile = ord[(ord.indexOf(AppState.aiProfile) + 1) % 3];
+            buildDynamicControls();
+            syncAll();
+          };
+
+          // Shutter, Flip, Gallery
+          document.getElementById("btnShutter").onclick = capturePhoto;
+          document.getElementById("btnFlip").onclick = () => {
+            AppState.selectedDeviceId = null;
+            AppState.facingMode =
+              AppState.facingMode === "environment" ? "user" : "environment";
+            SoundFX.tick(960);
+            CameraHAL.start();
+          };
+          document.getElementById("btnGallery").onclick = () => {
+            GalleryStore.renderModal();
+            document.getElementById("galleryModal").classList.remove("hidden");
+          };
+
+          // Gallery Actions
+          document.getElementById("btnGalSave").onclick = () =>
+            GalleryStore.saveCurrent();
+          document.getElementById("btnGalShare").onclick = () =>
+            GalleryStore.shareCurrent();
+          document.getElementById("btnGalDelete").onclick = () =>
+            GalleryStore.deleteCurrent();
+          document.getElementById("galWmOff").onclick = () =>
+            GalleryStore.reprocessCurrent(AppState.seasonId, "off");
+          document.getElementById("galWmZeiss").onclick = () =>
+            GalleryStore.reprocessCurrent(AppState.seasonId, "zeiss");
+          document.getElementById("galWmGlass").onclick = () =>
+            GalleryStore.reprocessCurrent(AppState.seasonId, "glass");
+
+          const gStage = document.getElementById("galleryStage");
+          gStage.addEventListener("pointerdown", () =>
+            GalleryStore.setCompare(true),
+          );
+          gStage.addEventListener("pointerup", () =>
+            GalleryStore.setCompare(false),
+          );
+          gStage.addEventListener("pointerleave", () =>
+            GalleryStore.setCompare(false),
+          );
+
+          // Watermark Studio Bindings
+          const syncWmUi = () => {
+            const isZ = AppState.watermark.style === "zeiss";
+            document
+              .getElementById("wmToggleBtn")
+              .classList.toggle("on", AppState.watermark.enabled);
+            document.getElementById("wmToggleBtn").textContent = AppState
+              .watermark.enabled
+              ? "ĐANG BẬT"
+              : "ĐÃ TẮT";
+            document.getElementById("wmStyleZeiss").style.borderColor = isZ
+              ? "var(--gold)"
+              : "";
+            document.getElementById("wmStyleZeiss").style.color = isZ
+              ? "var(--gold)"
+              : "";
+            document.getElementById("wmStyleGlass").style.borderColor = !isZ
+              ? "var(--gold)"
+              : "";
+            document.getElementById("wmStyleGlass").style.color = !isZ
+              ? "var(--gold)"
+              : "";
+            document
+              .getElementById("wmFieldsZeiss")
+              .classList.toggle("hidden", !isZ);
+            document
+              .getElementById("wmFieldsGlass")
+              .classList.toggle("hidden", isZ);
+            saveWatermarkPrefs();
+            WatermarkEngine.renderPreview();
+            syncAll();
+          };
+          document.getElementById("wmDeviceInput").value =
+            AppState.watermark.deviceName;
+          document.getElementById("wmSigInput").value =
+            AppState.watermark.signature;
+          document.getElementById("wmLocInput").value =
+            AppState.watermark.location;
+
+          document.getElementById("wmToggleBtn").onclick = () => {
+            AppState.watermark.enabled = !AppState.watermark.enabled;
+            syncWmUi();
+          };
+          document.getElementById("wmStyleZeiss").onclick = () => {
+            AppState.watermark.style = "zeiss";
+            syncWmUi();
+          };
+          document.getElementById("wmStyleGlass").onclick = () => {
+            AppState.watermark.style = "glass";
+            syncWmUi();
+          };
+          document.getElementById("wmDeviceInput").oninput = (e) => {
+            AppState.watermark.deviceName = e.target.value;
+            syncWmUi();
+          };
+          document.getElementById("wmSigInput").oninput = (e) => {
+            AppState.watermark.signature = e.target.value;
+            syncWmUi();
+          };
+          document.getElementById("wmLocInput").oninput = (e) => {
+            AppState.watermark.location = e.target.value;
+            syncWmUi();
+          };
+
+          const handleFileUpload = (inputId, prop) => {
+            document.getElementById(inputId).onchange = (e) => {
+              const file = e.target.files && e.target.files[0];
+              if (!file) return;
+              const rd = new FileReader();
+              rd.onload = () => {
+                AppState.watermark[prop] = rd.result;
+                syncWmUi();
+                toast("Đã cập nhật hình ảnh");
+              };
+              rd.readAsDataURL(file);
+            };
+          };
+          handleFileUpload("wmLogoUpload", "logoDataUrl");
+          handleFileUpload("wmAvatarUpload", "avatarDataUrl");
+
+          document.getElementById("btnWmGps").onclick = () => {
+            if (!navigator.geolocation)
+              return toast("Thiết bị không hỗ trợ GPS");
+            toast("Đang lấy tọa độ GPS...");
+            navigator.geolocation.getCurrentPosition(
+              (pos) => {
+                const loc = `${pos.coords.latitude.toFixed(3)}°N, ${pos.coords.longitude.toFixed(3)}°E`;
+                AppState.watermark.location = loc;
+                document.getElementById("wmLocInput").value = loc;
+                syncWmUi();
+              },
+              () => toast("Không lấy được vị trí GPS"),
+            );
+          };
+          syncWmUi();
+
+          // Settings Bindings
+          document.querySelectorAll("#perfProfileBtns button").forEach((b) => {
+            b.onclick = () => {
+              AppState.perfProfile = b.dataset.perf;
+              SystemProfiler.checkSystem();
+              syncAll();
+              toast(`Đã chuyển hồ sơ: ${SystemProfiler.getProfile().label}`);
+            };
+          });
+          document.getElementById("toggleEisBtn").onclick = () => {
+            AppState.eisEnabled = !AppState.eisEnabled;
+            syncAll();
+          };
+          document.getElementById("toggleGridBtn").onclick = () => {
+            AppState.gridOn = !AppState.gridOn;
+            syncAll();
+          };
+          document.getElementById("toggleSoundBtn").onclick = () => {
+            AppState.soundOn = !AppState.soundOn;
+            syncAll();
+          };
+
+          // Horizon Level Sensor for Sony Pro
+          window.addEventListener(
+            "deviceorientation",
+            (e) => {
+              if (AppState.mode !== "pro" || e.gamma == null) return;
+              const angle = Math.max(-35, Math.min(35, e.gamma));
+              const bar = document.getElementById("sonyHorizonBar");
+              bar.style.transform = `rotate(${(-angle).toFixed(1)}deg)`;
+              bar.classList.toggle("level", Math.abs(angle) < 1.8);
+            },
+            { passive: true },
+          );
+        }
+
+        function bindGestures() {
+          const vf = document.getElementById("viewfinderWrap");
+          const pointers = new Map();
+          let pinchDist0 = 0,
+            pinchZoom0 = 1;
+          let tapStartX = 0,
+            tapStartY = 0,
+            evDragBase = 0,
+            isEvDragging = false;
+          let longPressTimer = null;
+
+          vf.addEventListener("pointerdown", (e) => {
+            if (e.target !== vf && e.target !== WebGLRenderer.canvas) return;
+            closeAllTrays();
+            if (IosZoomDial.isOpen()) IosZoomDial.close();
+            pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+            if (pointers.size === 1) {
+              tapStartX = e.clientX;
+              tapStartY = e.clientY;
+              evDragBase = AppState.ev;
+              isEvDragging = false;
+              const rect = vf.getBoundingClientRect();
+              const px = e.clientX - rect.left;
+              const py = e.clientY - rect.top;
+              AppState.focusX = Math.max(0.05, Math.min(0.95, px / rect.width));
+              AppState.focusY = Math.max(
+                0.05,
+                Math.min(0.95, py / rect.height),
+              );
+              AppState.aeAfLocked = false;
+              showFocusReticle(px, py, false);
+              SoundFX.tick(1100, 0.01, 0.02);
+
+              clearTimeout(longPressTimer);
+              longPressTimer = setTimeout(() => {
+                if (!isEvDragging && pointers.size === 1) {
+                  AppState.aeAfLocked = true;
+                  showFocusReticle(px, py, true);
+                  SoundFX.tick(1320);
+                  syncAll();
+                }
+              }, 520);
+            } else if (pointers.size === 2) {
+              clearTimeout(longPressTimer);
+              const pts = Array.from(pointers.values());
+              pinchDist0 = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+              pinchZoom0 = ZoomEngine.getOpticalState(AppState.mode).totalZoom;
+            }
+          });
+
+          vf.addEventListener("pointermove", (e) => {
+            if (!pointers.has(e.pointerId)) return;
+            pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+            if (pointers.size === 2) {
+              const pts = Array.from(pointers.values());
+              const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+              if (pinchDist0 > 10) {
+                const ratio = dist / pinchDist0;
+                if (AppState.mode === "photo") {
+                  IosZoomDial.open(false);
+                  setPhotoZoom(pinchZoom0 * Math.pow(ratio, 1.35), true);
+                } else {
+                  ZoomEngine.applyPinch(AppState.mode, pinchZoom0 * ratio);
+                  CameraHAL.applyHardwareConstraints();
+                  buildBars();
+                  syncAll();
+                }
+              }
+            } else if (pointers.size === 1) {
+              const dy = tapStartY - e.clientY;
+              const dx = e.clientX - tapStartX;
+              if (Math.abs(dy) > 16 && Math.abs(dy) > Math.abs(dx)) {
+                clearTimeout(longPressTimer);
+                isEvDragging = true;
+                AppState.ev = Math.max(
+                  -3,
+                  Math.min(3, Math.round((evDragBase + dy / 75) * 10) / 10),
+                );
+                const rect = vf.getBoundingClientRect();
+                showFocusReticle(
+                  AppState.focusX * rect.width,
+                  AppState.focusY * rect.height,
+                  AppState.aeAfLocked,
+                );
+                CameraHAL.applyHardwareConstraints();
+                syncAll();
+              }
+            }
+          });
+
+          const endPtr = (e) => {
+            clearTimeout(longPressTimer);
+            if (pointers.size === 1 && !isEvDragging) {
+              const dx = e.clientX - tapStartX;
+              const dy = e.clientY - tapStartY;
+              if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+                const order = ["portrait", "photo", "pro"];
+                const cur = order.indexOf(AppState.mode);
+                const next =
+                  dx < 0 ? Math.min(2, cur + 1) : Math.max(0, cur - 1);
+                if (next !== cur) setMode(order[next]);
+              }
+            }
+            pointers.delete(e.pointerId);
+            if (
+              pointers.size === 0 &&
+              AppState.mode === "photo" &&
+              IosZoomDial.isOpen()
+            ) {
+              IosZoomDial.scheduleHide(1800);
+            }
+          };
+          vf.addEventListener("pointerup", endPtr);
+          vf.addEventListener("pointercancel", endPtr);
+
+          // PC Mouse Wheel Zoom
+          vf.addEventListener(
+            "wheel",
+            (e) => {
+              e.preventDefault();
+              const cur = ZoomEngine.getOpticalState(AppState.mode).totalZoom;
+              const next = cur * (e.deltaY < 0 ? 1.14 : 0.88);
+              if (AppState.mode === "photo") {
+                IosZoomDial.open(true);
+                setPhotoZoom(next, true);
+              } else {
+                ZoomEngine.applyPinch(AppState.mode, next);
+                CameraHAL.applyHardwareConstraints();
+                buildBars();
+                syncAll();
+              }
+            },
+            { passive: false },
+          );
+
+          // Seamless iOS One-Finger Slide from Photo Zoom Bar into Curved Arc Dial
+          const zBar = document.getElementById("photoZoomBar");
+          let zbDown = false,
+            zbSlide = false,
+            zbX = 0,
+            zbLog = 0;
+          zBar.addEventListener("pointerdown", (e) => {
+            if (AppState.mode !== "photo") return;
+            zbDown = true;
+            zbSlide = false;
+            zbX = e.clientX;
+            zbLog =
+              Math.log(AppState.zoomState.photo.zoom) /
+              Math.log(MAX_PHOTO_ZOOM);
+          });
+          zBar.addEventListener("pointermove", (e) => {
+            if (!zbDown) return;
+            const dx = e.clientX - zbX;
+            if (!zbSlide && Math.abs(dx) > 12) {
+              zbSlide = true;
+              try {
+                zBar.setPointerCapture(e.pointerId);
+              } catch (_) {}
+              IosZoomDial.open(false);
+            }
+            if (zbSlide) IosZoomDial.scrub(zbLog, dx);
+          });
+          const endZb = () => {
+            if (zbSlide) IosZoomDial.scheduleHide(2000);
+            zbDown = false;
+            zbSlide = false;
+          };
+          zBar.addEventListener("pointerup", endZb);
+          zBar.addEventListener("pointercancel", endZb);
+        }
+
+        function init() {
+          buildBars();
+          buildDynamicControls();
+          bindAllEvents();
+          bindGestures();
+          IosZoomDial.bindEvents();
+          syncAll();
+          SystemProfiler.checkSystem();
+        }
+
+        return { init, hud, toast, setMode, setPhotoZoom, syncAll };
+      })();
+
+      window.addEventListener("DOMContentLoaded", () => UI.init());
+    </script>
+  </body>
+</html>
