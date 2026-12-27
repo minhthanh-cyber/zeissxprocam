@@ -2195,6 +2195,498 @@
       #toast.show {
         opacity: 1;
       }
+      /* ==================== SONY PHOTOGRAPHY PRO — UNIFIED SHARP GEOMETRY ==================== */
+      :root {
+        --sony-amber: #f5a623;
+        --sony-yellow: #f5c518;
+        --sony-line: rgba(255, 255, 255, 0.22);
+        --sony-line-soft: rgba(255, 255, 255, 0.14);
+        --sony-surface: rgba(12, 13, 17, 0.92);
+        --sony-card: #15161b;
+        --sony-card-alt: #1c1d22;
+        --r-ctrl: 3px;
+        --r-box: 4px;
+        --r-panel: 6px;
+      }
+
+      html[data-theme="light"] {
+        --sony-line: rgba(15, 23, 42, 0.22);
+        --sony-line-soft: rgba(15, 23, 42, 0.14);
+        --sony-surface: rgba(248, 250, 252, 0.94);
+        --sony-card: #f1f4f9;
+        --sony-card-alt: #e4e9f2;
+      }
+
+      /* Global flat technical glass */
+      .liquid-glass {
+        background: rgba(12, 13, 17, 0.88);
+        backdrop-filter: blur(14px) saturate(135%);
+        -webkit-backdrop-filter: blur(14px) saturate(135%);
+        border: 1px solid var(--sony-line);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+      }
+
+      #viewfinderWrap {
+        border-radius: 0;
+      }
+      @media (min-width: 520px) {
+        #appShell {
+          border-radius: 12px;
+          border-color: var(--sony-line);
+        }
+      }
+
+      /* Top bar: crisp 36x36 square icon buttons */
+      .top-icon-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--r-box);
+        background: #0d0e12;
+        border: 1px solid var(--sony-line);
+        color: rgba(255, 255, 255, 0.9);
+        transition:
+          background 0.14s ease,
+          border-color 0.14s ease,
+          color 0.14s ease,
+          transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .top-icon-btn svg.ico {
+        width: 19px;
+        height: 19px;
+      }
+      .top-icon-btn.active {
+        border-color: var(--sony-amber);
+        color: var(--sony-amber);
+        background: rgba(245, 166, 35, 0.12);
+      }
+      .top-icon-btn.live-on {
+        border-color: var(--sony-yellow);
+        color: var(--sony-yellow);
+        background: rgba(245, 197, 24, 0.12);
+      }
+      #btnVivoQuickToggle.open {
+        border-color: var(--sony-yellow);
+        background: var(--sony-yellow);
+        color: #111216;
+      }
+
+      /* Sony Pro top bar buttons */
+      .sony-mode-badge,
+      .sony-flash-btn,
+      .sony-menu-btn,
+      #sonyModePopover,
+      .smenu-group,
+      .smenu-seg,
+      .smenu-toggle,
+      .smenu-close {
+        border-radius: var(--r-ctrl);
+      }
+      .sony-mode-badge,
+      .sony-flash-btn,
+      .sony-menu-btn {
+        height: 36px;
+        border-color: var(--sony-line);
+      }
+
+      /* Photo mode zoom bar: sharp unified segmented rectangle */
+      #photoFocalBadge {
+        bottom: 58px;
+        padding: 2px 8px;
+        border-radius: var(--r-ctrl);
+        background: rgba(10, 11, 14, 0.9);
+        border: 1px solid var(--sony-line);
+        color: var(--sony-yellow);
+      }
+      #photoZoomBar {
+        bottom: 14px;
+        padding: 2px;
+        gap: 0;
+        border-radius: var(--r-ctrl);
+        background: rgba(10, 11, 14, 0.9);
+        border: 1px solid var(--sony-line);
+        box-shadow: none;
+      }
+      .zoom-pill {
+        min-width: 46px;
+        height: 32px;
+        padding: 0 7px;
+        border-radius: 2px;
+        border-right: 1px solid var(--sony-line-soft);
+        color: rgba(255, 255, 255, 0.88);
+        font-weight: 700;
+      }
+      .zoom-pill:last-child {
+        border-right: none;
+      }
+      .zoom-pill.active {
+        background: var(--sony-yellow);
+        color: #111216;
+        font-weight: 800;
+      }
+
+      /* EV & LUT corner buttons: crisp square/rectangle */
+      .corner-pill-btn {
+        height: 36px;
+        min-width: 36px;
+        padding: 0 9px;
+        border-radius: var(--r-ctrl);
+        background: rgba(10, 11, 14, 0.9);
+        border: 1px solid var(--sony-line);
+        box-shadow: none;
+      }
+      .corner-pill-btn.active {
+        border-color: var(--sony-amber);
+        background: rgba(245, 166, 35, 0.14);
+        color: var(--sony-amber);
+      }
+
+      /* Portrait overlay buttons unified to Sony sharp square/rect */
+      #btnPortraitInfo,
+      .vivo-circle-btn,
+      #btnVivoAperture {
+        border-radius: var(--r-box);
+        border: 1px solid var(--sony-line);
+        box-shadow: none;
+      }
+      #btnPortraitInfo {
+        background: rgba(10, 11, 14, 0.88);
+      }
+      .vivo-circle-btn {
+        width: 38px;
+        height: 38px;
+        background: rgba(10, 11, 14, 0.88);
+      }
+      .vivo-circle-btn .active-dot {
+        border-radius: 1px;
+        top: 4px;
+        right: 4px;
+        width: 5px;
+        height: 5px;
+        background: var(--sony-amber);
+      }
+      #btnVivoAperture {
+        width: 44px;
+        height: 44px;
+      }
+      .focal-cluster-bar {
+        padding: 2px;
+        gap: 0;
+        border-radius: var(--r-ctrl);
+        background: rgba(10, 11, 14, 0.9);
+        border: 1px solid var(--sony-line);
+        box-shadow: none;
+      }
+      .focal-pill {
+        min-width: 44px;
+        height: 30px;
+        border-radius: 2px;
+        border-right: 1px solid var(--sony-line-soft);
+      }
+      .focal-pill:last-child {
+        border-right: none;
+      }
+      .focal-pill.active {
+        background: var(--sony-yellow);
+        border-color: var(--sony-yellow);
+        color: #111216;
+        font-weight: 800;
+      }
+
+      /* Tele PiP & status chips */
+      #telePipBox {
+        border-radius: var(--r-box);
+        box-shadow: none;
+      }
+      #telePipCanvas,
+      #btnTeleLock,
+      #hudBadge,
+      #seasonChip,
+      #toast,
+      #galleryCompareTag,
+      .pip-dot {
+        border-radius: var(--r-ctrl);
+      }
+      #hudBadge,
+      #seasonChip,
+      #toast {
+        box-shadow: none;
+        border: 1px solid var(--sony-line);
+      }
+      #btnTeleLock.locked {
+        background: var(--sony-yellow);
+        color: #111216;
+      }
+
+      /* Bottom deck: keep circular shutter, make Gallery & Flip sharp 4px squares */
+      #btnGallery {
+        width: 44px;
+        height: 44px;
+        border-radius: var(--r-box);
+        border: 1px solid rgba(255, 255, 255, 0.34);
+        background: #121318;
+      }
+      #btnFlip {
+        width: 44px;
+        height: 44px;
+        border-radius: var(--r-box);
+        border: 1px solid var(--sony-line);
+        background: #121318;
+        color: #fff;
+      }
+      .sony-rect-btn {
+        border-radius: var(--r-ctrl);
+        border: 1px solid var(--sony-line);
+      }
+      .sony-rect-btn.active {
+        background: #fff;
+        border-color: #fff;
+        color: #000;
+      }
+
+      /* Mode switcher: flat sharp rectangular tabs */
+      #modeBar {
+        gap: 6px;
+      }
+      .mode-tab {
+        padding: 5px 12px;
+        border-radius: var(--r-ctrl);
+        border: 1px solid transparent;
+        font-size: 12px;
+        letter-spacing: 0.25px;
+      }
+      .mode-tab.active {
+        background: #fff;
+        color: #000;
+        border-color: #fff;
+        box-shadow: inset 0 -2px 0 var(--sony-amber);
+        font-weight: 800;
+      }
+
+      /* Vivo Quick Panel: Sony Fn-menu sharp rectangular grid */
+      #vivoQuickPanel {
+        border-radius: var(--r-panel);
+        padding: 10px;
+        gap: 9px;
+        background: rgba(10, 11, 14, 0.94);
+        border: 1px solid var(--sony-line);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      }
+      .vq-seg {
+        border-radius: var(--r-box);
+        padding: 2px;
+        gap: 2px;
+        background: #0d0e12;
+        border: 1px solid var(--sony-line-soft);
+      }
+      .vq-seg-btn {
+        height: 34px;
+        border-radius: var(--r-ctrl);
+        background: var(--sony-card-alt);
+        border: 1px solid transparent;
+      }
+      .vq-seg-btn.active {
+        background: var(--sony-yellow);
+        color: #111216;
+        border-color: var(--sony-yellow);
+      }
+      .vq-aspect-ico {
+        border-radius: 1px;
+      }
+      .vq-grid {
+        gap: 6px;
+      }
+      .vq-tile {
+        height: 62px;
+        padding: 8px 9px;
+        border-radius: var(--r-box);
+        background: var(--sony-card-alt);
+        border: 1px solid var(--sony-line);
+      }
+      .vq-tile.active {
+        background: var(--sony-yellow);
+        border-color: var(--sony-yellow);
+        color: #111216;
+      }
+      .vq-wm-gear {
+        top: 5px;
+        left: 5px;
+        width: 21px;
+        height: 21px;
+        border-radius: var(--r-ctrl);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+      }
+
+      /* Floating trays, AI 4 Seasons, Film LUT, Effect Master */
+      .floating-tray,
+      #aiPopover {
+        border-radius: var(--r-panel);
+        border: 1px solid var(--sony-line);
+        background: rgba(10, 11, 14, 0.94);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      }
+      .tray-close {
+        border: 1px solid var(--sony-line-soft);
+        border-radius: var(--r-ctrl);
+        padding: 3px 8px;
+      }
+      .opt-chip,
+      .season-btn {
+        border-radius: var(--r-box);
+        border: 1px solid var(--sony-line);
+        background: var(--sony-card);
+      }
+      .opt-chip .lut-thumb,
+      .season-btn .season-thumb {
+        border-radius: 2px;
+      }
+      .opt-chip.active,
+      .season-btn.active {
+        border-color: var(--sony-amber);
+        background: rgba(245, 166, 35, 0.16);
+        color: var(--sony-amber);
+      }
+
+      /* Modals: Settings, Watermark Studio, Gallery */
+      .card {
+        border-radius: var(--r-box);
+        border: 1px solid var(--sony-line);
+        background: var(--sony-card);
+      }
+      .text-input,
+      .primary-btn,
+      .secondary-btn,
+      .pill-toggle,
+      #galleryStage,
+      .g-thumb,
+      #launchErrorBox,
+      #btnStartCam {
+        border-radius: var(--r-ctrl);
+        box-shadow: none;
+      }
+      .secondary-btn {
+        border: 1px solid var(--sony-line);
+        background: var(--sony-card-alt);
+      }
+      .primary-btn,
+      #btnStartCam {
+        background: var(--sony-yellow);
+        color: #111216;
+        border: 1px solid var(--sony-yellow);
+      }
+      .pill-toggle {
+        border: 1px solid var(--sony-line);
+        background: var(--sony-card-alt);
+        min-width: 56px;
+        text-align: center;
+      }
+      .pill-toggle.on {
+        background: var(--sony-yellow);
+        border-color: var(--sony-yellow);
+        color: #111216;
+      }
+      .g-thumb.active {
+        border-color: var(--sony-amber);
+      }
+      .slider-row input[type="range"] {
+        accent-color: var(--sony-amber);
+      }
+
+      /* Light theme sharp Sony Pro parity */
+      html[data-theme="light"] .top-icon-btn {
+        background: #f1f4f9;
+        border-color: var(--sony-line);
+        color: #18181b;
+      }
+      html[data-theme="light"] .top-icon-btn.active {
+        border-color: var(--sony-amber);
+        background: rgba(245, 166, 35, 0.16);
+        color: #b45309;
+      }
+      html[data-theme="light"] #btnVivoQuickToggle.open {
+        background: var(--sony-yellow);
+        border-color: var(--sony-yellow);
+        color: #111216;
+      }
+      html[data-theme="light"] #topBar,
+      html[data-theme="light"] #bottomDeck {
+        background: #f4f5f8;
+      }
+      html[data-theme="light"] .mode-tab {
+        color: #52525b;
+      }
+      html[data-theme="light"] .mode-tab.active {
+        background: #111216;
+        color: #fff;
+        border-color: #111216;
+        box-shadow: inset 0 -2px 0 var(--sony-amber);
+      }
+      html[data-theme="light"] #btnGallery,
+      html[data-theme="light"] #btnFlip {
+        background: #e9edf4;
+        border-color: var(--sony-line);
+        color: #111216;
+      }
+      html[data-theme="light"] #btnShutter {
+        border-color: #111216;
+      }
+      html[data-theme="light"] #shutterInner {
+        background: #111216;
+      }
+      html[data-theme="light"] .floating-tray,
+      html[data-theme="light"] #aiPopover,
+      html[data-theme="light"] #vivoQuickPanel {
+        background: var(--sony-surface);
+        color: #111216;
+        border-color: var(--sony-line);
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+      }
+      html[data-theme="light"] .opt-chip,
+      html[data-theme="light"] .season-btn {
+        background: #eef1f6;
+        border-color: var(--sony-line);
+        color: #18181b;
+      }
+      html[data-theme="light"] .opt-chip.active,
+      html[data-theme="light"] .season-btn.active {
+        background: rgba(245, 197, 24, 0.24);
+        border-color: #d99100;
+        color: #111216;
+      }
+      html[data-theme="light"] .card {
+        background: #f1f4f9;
+        border-color: var(--sony-line);
+      }
+      html[data-theme="light"] .secondary-btn,
+      html[data-theme="light"] .pill-toggle {
+        background: #e4e9f2;
+        border-color: var(--sony-line);
+        color: #111216;
+      }
+      html[data-theme="light"] .pill-toggle.on {
+        background: var(--sony-yellow);
+        border-color: var(--sony-yellow);
+        color: #111216;
+      }
+      html[data-theme="light"] .text-input {
+        background: #fff;
+        color: #111216;
+        border-color: var(--sony-line);
+      }
+      html[data-theme="light"] #photoZoomBar,
+      html[data-theme="light"] .corner-pill-btn,
+      html[data-theme="light"] #photoFocalBadge {
+        background: rgba(248, 250, 252, 0.92);
+        border-color: var(--sony-line);
+        color: #111216;
+      }
+      html[data-theme="light"] .zoom-pill {
+        color: #18181b;
+        border-right-color: var(--sony-line-soft);
+      }
+      html[data-theme="light"] .zoom-pill.active {
+        background: var(--sony-yellow);
+        color: #111216;
+      }
     </style>
     <script src="./system-adapt.js" defer></script>
     <script src="./pro-camera-engine.js" defer></script>
@@ -3025,7 +3517,12 @@
               id="wmPreviewCanvas"
               width="720"
               height="180"
-              style="width: 100%; border-radius: 10px; background: #111"
+              style="
+                width: 100%;
+                border-radius: 3px;
+                border: 1px solid var(--sony-line);
+                background: #111;
+              "
             ></canvas>
           </div>
 

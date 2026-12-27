@@ -1,13 +1,12 @@
 ﻿{
-    "version":  "1.0.6",
-    "versionCode":  7,
+    "version":  "1.0.7",
+    "versionCode":  8,
     "forceUpdate":  false,
     "requiresApk":  false,
     "otaUrl":  "https://minhthanh-cyber.github.io/zeissxprocam/zeiss-pro-ota.zip",
     "apkUrl":  "https://minhthanh-cyber.github.io/zeissxprocam/Zeiss-Pro.apk",
     "changelog":  [
-                      "Them bang Cai dat nhanh phong cach Vivo o che do Anh (ti le 1:1/4:3/16:9/Day du, hen gio 3s-10s)",
-                      "Bo sung the bat/tat nhanh Duong bo cuc, May thuy binh, Bac thay hieu ung, Dau chim va Tu dong lay net"
+                      "Dong bo toan bo phim chuc nang va bang tuy chinh sang dang vuong \u0026 chu nhat chuan Sony Pro Camera"
                   ],
     "changelogI18n":  {
                           "vi":  [
