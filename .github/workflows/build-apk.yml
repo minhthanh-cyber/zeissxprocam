@@ -1,0 +1,38 @@
+name: Build ZeissxProCam APK
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+      - name: Install dependencies
+        run: npm install
+      - name: Add Android platform
+        run: npx cap add android
+      - name: Add Camera permissions
+        run: |
+          python3 -c 'p="android/app/src/main/AndroidManifest.xml"; s=open(p).read(); ins="<uses-permission android:name=\"android.permission.CAMERA\" />\n    <uses-permission android:name=\"android.permission.RECORD_AUDIO\" />\n    <uses-feature android:name=\"android.hardware.camera\" android:required=\"false\" />\n    <application"; open(p,"w").write(s.replace("<application",ins,1) if "permission.CAMERA" not in s else s)'
+      - name: Generate App Icon
+        run: npx capacitor-assets generate --android --iconBackgroundColor "#000000" --splashBackgroundColor "#000000" || true
+      - name: Sync Web to Android
+        run: npx cap sync android
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZeissxProCam-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
