@@ -181,6 +181,257 @@
       .top-icon-btn.live-on {
         color: var(--ios-yellow);
       }
+      #btnVivoQuickToggle .chev-ico {
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #btnVivoQuickToggle.open {
+        color: #f5c518;
+      }
+      #btnVivoQuickToggle.open .chev-ico {
+        transform: rotate(180deg);
+      }
+
+      /* ==================== VIVO ORIGINOS QUICK PANEL ==================== */
+      #vivoQuickPanel {
+        position: absolute;
+        top: 8px;
+        left: 10px;
+        right: 10px;
+        z-index: 32;
+        border-radius: 22px;
+        padding: 12px;
+        background: rgba(14, 15, 20, 0.88);
+        backdrop-filter: blur(22px) saturate(160%);
+        -webkit-backdrop-filter: blur(22px) saturate(160%);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.56);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        color: #f8fafc;
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        transition:
+          opacity 0.22s ease,
+          transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #vivoQuickPanel.panel-closed {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.97);
+        pointer-events: none;
+      }
+      .vq-row-label {
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        color: rgba(255, 255, 255, 0.62);
+        margin-bottom: 5px;
+      }
+      .vq-seg {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        background: #14151a;
+        padding: 4px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .vq-seg-btn {
+        height: 36px;
+        border-radius: 10px;
+        background: #1c1d22;
+        color: rgba(255, 255, 255, 0.86);
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        transition:
+          background 0.16s ease,
+          color 0.16s ease;
+      }
+      .vq-seg-btn:active {
+        transform: scale(0.96);
+      }
+      .vq-seg-btn.active {
+        background: #f5c518;
+        color: #111216;
+      }
+      .vq-aspect-ico {
+        width: 11px;
+        height: 11px;
+        display: inline-block;
+        border: 1.5px solid currentColor;
+        border-radius: 2px;
+        position: relative;
+      }
+      .vq-aspect-ico::after {
+        content: "";
+        position: absolute;
+        inset: -2px;
+        border: 1px solid transparent;
+      }
+      .vq-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .vq-tile {
+        position: relative;
+        height: 68px;
+        padding: 10px;
+        border-radius: 16px;
+        background: #1c1d22;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: #f8fafc;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: flex-start;
+        text-align: left;
+        transition:
+          background 0.18s ease,
+          color 0.18s ease,
+          transform 0.12s ease;
+      }
+      .vq-tile:active {
+        transform: scale(0.96);
+      }
+      .vq-tile .vq-ico {
+        align-self: flex-end;
+        width: 20px;
+        height: 20px;
+        stroke: currentColor;
+        stroke-width: 1.85;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+      }
+      .vq-tile .vq-lbl {
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.15;
+        max-width: 100%;
+      }
+      .vq-tile.active {
+        background: #f5c518;
+        border-color: #f5c518;
+        color: #111216;
+      }
+      .vq-tile-wrap {
+        position: relative;
+      }
+      .vq-tile-wrap .vq-tile {
+        width: 100%;
+      }
+      .vq-wm-gear {
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.34);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2;
+      }
+      .vq-tile-wrap.is-on .vq-wm-gear {
+        background: rgba(17, 18, 22, 0.2);
+        color: #111216;
+      }
+
+      /* Light theme adaptation for Vivo Quick Panel & Effect Master */
+      html[data-theme="light"] #vivoQuickPanel {
+        background: rgba(250, 251, 255, 0.94);
+        border-color: rgba(15, 23, 42, 0.14);
+        color: #111216;
+        box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
+      }
+      html[data-theme="light"] .vq-row-label {
+        color: #52525b;
+      }
+      html[data-theme="light"] .vq-seg {
+        background: #e9edf4;
+        border-color: rgba(15, 23, 42, 0.08);
+      }
+      html[data-theme="light"] .vq-seg-btn {
+        background: #ffffff;
+        color: #18181b;
+      }
+      html[data-theme="light"] .vq-seg-btn.active {
+        background: #f5c518;
+        color: #111216;
+      }
+      html[data-theme="light"] .vq-tile {
+        background: #eef1f6;
+        border-color: rgba(15, 23, 42, 0.08);
+        color: #18181b;
+      }
+      html[data-theme="light"] .vq-tile.active {
+        background: #f5c518;
+        border-color: #f5c518;
+        color: #111216;
+      }
+      html[data-theme="light"] .vq-wm-gear {
+        background: rgba(15, 23, 42, 0.12);
+        color: #111216;
+      }
+      html[data-theme="light"] #effectMasterDrawer {
+        background: rgba(250, 251, 255, 0.94);
+        color: #111216;
+        border-color: rgba(15, 23, 42, 0.14);
+      }
+      html[data-theme="light"] #effectMasterDrawer .tray-head {
+        color: #926e00;
+      }
+      html[data-theme="light"] #effectMasterDrawer .tray-close {
+        color: #52525b;
+      }
+
+      /* Photo mode Electronic Spirit Level */
+      #photoHorizonWrap {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 158px;
+        height: 22px;
+        transform: translate(-50%, -50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        z-index: 16;
+      }
+      #photoHorizonBar {
+        width: 112px;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.92);
+        border-radius: 2px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+        position: relative;
+        transition: background 0.12s ease;
+      }
+      #photoHorizonBar::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 7px;
+        height: 7px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: inherit;
+      }
+      #photoHorizonBar.level {
+        background: #22c55e;
+        box-shadow: 0 0 8px rgba(245, 197, 24, 0.72);
+      }
 
       /* Sony Photography Pro Top Bar */
       #sonyTopBar {
@@ -1955,6 +2206,18 @@
         <!-- Standard Top Bar (Photo & Portrait) -->
         <div id="stdTopBar">
           <button
+            id="btnSettings"
+            class="top-icon-btn"
+            data-rotate-icon
+            aria-label="Cài đặt"
+            title="Cài đặt"
+          >
+            <svg class="ico" viewBox="0 0 24 24">
+              <path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9L12 3z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+          <button
             id="btnFlash"
             class="top-icon-btn"
             data-rotate-icon
@@ -2004,15 +2267,14 @@
             </svg>
           </button>
           <button
-            id="btnSettings"
+            id="btnVivoQuickToggle"
             class="top-icon-btn"
             data-rotate-icon
-            aria-label="Cài đặt"
-            title="Cài đặt & Hệ thống"
+            aria-label="Cài đặt nhanh"
+            title="Cài đặt nhanh"
           >
-            <svg class="ico" viewBox="0 0 24 24">
-              <path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9L12 3z" />
-              <circle cx="12" cy="12" r="3" />
+            <svg class="ico chev-ico" viewBox="0 0 24 24">
+              <path d="M6 9l6 6 6-6" />
             </svg>
           </button>
         </div>
@@ -2255,6 +2517,158 @@
 
           <!-- Compact Pro focal length pills -->
           <div id="proFocalBar" class="focal-cluster-bar tabular"></div>
+        </div>
+
+        <!-- Photo Mode Electronic Spirit Level -->
+        <div id="photoHorizonWrap" class="hidden">
+          <div class="sony-horizon-ticks"></div>
+          <div id="photoHorizonBar"></div>
+        </div>
+
+        <!-- Vivo OriginOS Pull-Down Quick Settings Panel (Photo Mode) -->
+        <div
+          id="vivoQuickPanel"
+          class="panel-closed hidden"
+          role="region"
+          aria-label="Cài đặt nhanh"
+        >
+          <div>
+            <div class="vq-row-label" id="vqAspectLabel">Tỉ lệ khung hình</div>
+            <div class="vq-seg" id="vqAspectSeg">
+              <button class="vq-seg-btn" data-vq-aspect="1:1">1:1</button>
+              <button class="vq-seg-btn active" data-vq-aspect="4:3">
+                <span class="vq-aspect-ico"></span><span>4:3</span>
+              </button>
+              <button class="vq-seg-btn" data-vq-aspect="16:9">16:9</button>
+              <button class="vq-seg-btn" data-vq-aspect="full" id="vqFullLbl">
+                Đầy đủ
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="vq-row-label" id="vqTimerLabel">Hẹn giờ</div>
+            <div class="vq-seg" id="vqTimerSeg">
+              <button
+                class="vq-seg-btn active"
+                data-vq-timer="0"
+                id="vqTimerOffLbl"
+              >
+                Tắt
+              </button>
+              <button class="vq-seg-btn" data-vq-timer="3">3s</button>
+              <button class="vq-seg-btn" data-vq-timer="5">5s</button>
+              <button class="vq-seg-btn" data-vq-timer="10">10s</button>
+            </div>
+          </div>
+
+          <div class="vq-grid">
+            <button class="vq-tile active" id="vqGridTile">
+              <svg class="vq-ico" viewBox="0 0 24 24">
+                <path d="M4 9h16M4 15h16M9 4v16M15 4v16" />
+              </svg>
+              <span class="vq-lbl" id="vqGridLbl">Đường bố cục</span>
+            </button>
+
+            <button class="vq-tile" id="vqLevelTile">
+              <svg class="vq-ico" viewBox="0 0 24 24">
+                <rect x="3" y="8" width="18" height="8" rx="4" />
+                <circle cx="12" cy="12" r="1.6" />
+                <path d="M8 10v4M16 10v4" />
+              </svg>
+              <span class="vq-lbl" id="vqLevelLbl">Máy thủy bình</span>
+            </button>
+
+            <button class="vq-tile" id="vqEffectTile">
+              <svg class="vq-ico" viewBox="0 0 24 24">
+                <path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0" />
+                <circle cx="16" cy="7" r="2" />
+                <circle cx="10" cy="12" r="2" />
+                <circle cx="18" cy="17" r="2" />
+              </svg>
+              <span class="vq-lbl" id="vqEffectLbl">Bậc thầy hiệu ứng</span>
+            </button>
+
+            <div class="vq-tile-wrap" id="vqWmWrap">
+              <button
+                id="vqWmStudioBtn"
+                class="vq-wm-gear"
+                title="Mở Watermark Studio"
+                aria-label="Mở Watermark Studio"
+              >
+                ⚙
+              </button>
+              <button class="vq-tile" id="vqWmTile">
+                <svg class="vq-ico" viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                  <path d="M3 15.5h18" />
+                  <circle cx="8" cy="17.8" r="0.8" fill="currentColor" />
+                </svg>
+                <span class="vq-lbl" id="vqWmLbl">Dấu chìm</span>
+              </button>
+            </div>
+
+            <button class="vq-tile active" id="vqAfTile">
+              <svg class="vq-ico" viewBox="0 0 24 24">
+                <path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4" />
+                <circle cx="12" cy="12" r="2.2" />
+              </svg>
+              <span class="vq-lbl" id="vqAfLbl">Tự động lấy nét</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Effect Master Live Adjuster (Exposure / Saturation / Contrast) -->
+        <div id="effectMasterDrawer" class="floating-tray liquid-glass hidden">
+          <div class="tray-head">
+            <span id="fxTitle">BẬC THẦY HIỆU ỨNG</span>
+            <div style="display: flex; align-items: center; gap: 8px">
+              <button class="tray-close" id="btnFxReset">Đặt lại</button>
+              <button class="tray-close" data-close-trays>Đóng</button>
+            </div>
+          </div>
+          <div class="slider-row">
+            <span style="min-width: 72px" id="fxExpLbl">Phơi sáng</span>
+            <input id="fxEvSlider" type="range" min="-30" max="30" value="0" />
+            <span
+              id="fxEvVal"
+              class="tabular"
+              style="width: 38px; text-align: right"
+              >0.0</span
+            >
+          </div>
+          <div class="slider-row">
+            <span style="min-width: 72px" id="fxSatLbl">Bão hòa</span>
+            <input
+              id="fxSatSlider"
+              type="range"
+              min="0"
+              max="200"
+              value="100"
+            />
+            <span
+              id="fxSatVal"
+              class="tabular"
+              style="width: 38px; text-align: right"
+              >0</span
+            >
+          </div>
+          <div class="slider-row">
+            <span style="min-width: 72px" id="fxConLbl">Tương phản</span>
+            <input
+              id="fxConSlider"
+              type="range"
+              min="50"
+              max="150"
+              value="100"
+            />
+            <span
+              id="fxConVal"
+              class="tabular"
+              style="width: 38px; text-align: right"
+              >0</span
+            >
+          </div>
         </div>
 
         <!-- ========== FLOATING POPOVERS & TRAYS ========== -->
@@ -3222,6 +3636,15 @@
         focusX: 0.5,
         focusY: 0.5,
         aeAfLocked: false,
+        photoQuick: {
+          panelOpen: false,
+          aspectRatio: "4:3", // '1:1' | '4:3' | '16:9' | 'full'
+          timerSec: 0, // 0 | 3 | 5 | 10
+          levelOn: false,
+          autoAf: true,
+          saturation: 1.0, // 0.0 - 2.0
+          contrast: 1.0, // 0.5 - 1.5
+        },
         sony: {
           expMode: "M", // P | S | M
           dispOn: true,
@@ -4064,6 +4487,8 @@
         uniform float uMirror;
         uniform float uEv;
         uniform float uWb;
+        uniform float uSaturation;
+        uniform float uContrast;
         uniform int uLutId;
         uniform float uLutStrength;
         uniform int uSeasonId;
@@ -4231,6 +4656,15 @@
           col = applyLut(col, uLutId, uLutStrength);
           col = applySeason(col, uSeasonId, uSeasonStrength);
 
+          // Effect Master live adjustments (Exposure / Saturation / Contrast)
+          if (abs(uContrast - 1.0) > 0.005) {
+            col = (col - 0.5) * uContrast + 0.5;
+          }
+          if (abs(uSaturation - 1.0) > 0.005) {
+            float lSat = luma(col);
+            col = mix(vec3(lSat), col, uSaturation);
+          }
+
           if (uPeakingLevel > 0.5) {
             vec2 px = vec2(0.0024, 0.0024);
             float gx = luma(texture2D(uTex, mapUv(vUv + vec2(px.x, 0.0))).rgb) - luma(texture2D(uTex, mapUv(vUv - vec2(px.x, 0.0))).rgb);
@@ -4298,6 +4732,8 @@
             "uMirror",
             "uEv",
             "uWb",
+            "uSaturation",
+            "uContrast",
             "uLutId",
             "uLutStrength",
             "uSeasonId",
@@ -4453,6 +4889,14 @@
           );
           gl.uniform1f(uniforms.uEv, AppState.ev);
           gl.uniform1f(uniforms.uWb, AppState.wb);
+          gl.uniform1f(
+            uniforms.uSaturation,
+            AppState.mode === "photo" ? AppState.photoQuick.saturation : 1.0,
+          );
+          gl.uniform1f(
+            uniforms.uContrast,
+            AppState.mode === "photo" ? AppState.photoQuick.contrast : 1.0,
+          );
           gl.uniform1i(uniforms.uLutId, AppState.lutId);
           gl.uniform1f(uniforms.uLutStrength, AppState.lutStrength / 100);
           gl.uniform1i(uniforms.uSeasonId, AppState.seasonId);
@@ -5561,6 +6005,102 @@
           toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
         }
 
+        const VQ_I18N = {
+          vi: {
+            aspect: "Tỉ lệ khung hình",
+            full: "Đầy đủ",
+            timer: "Hẹn giờ",
+            off: "Tắt",
+            grid: "Đường bố cục",
+            level: "Máy thủy bình",
+            effect: "Bậc thầy hiệu ứng",
+            wm: "Dấu chìm",
+            af: "Tự động lấy nét",
+            fxTitle: "BẬC THẦY HIỆU ỨNG",
+            fxReset: "Đặt lại",
+            fxExp: "Phơi sáng",
+            fxSat: "Bão hòa",
+            fxCon: "Tương phản",
+          },
+          en: {
+            aspect: "Aspect Ratio",
+            full: "Full",
+            timer: "Timer",
+            off: "Off",
+            grid: "Grid Lines",
+            level: "Spirit Level",
+            effect: "Effect Master",
+            wm: "Watermark",
+            af: "Auto Focus",
+            fxTitle: "EFFECT MASTER",
+            fxReset: "Reset",
+            fxExp: "Exposure",
+            fxSat: "Saturation",
+            fxCon: "Contrast",
+          },
+          zh: {
+            aspect: "画面比例",
+            full: "全屏",
+            timer: "定时",
+            off: "关",
+            grid: "构图网格",
+            level: "水平仪",
+            effect: "效果大师",
+            wm: "水印",
+            af: "自动对焦",
+            fxTitle: "效果大师",
+            fxReset: "重置",
+            fxExp: "曝光",
+            fxSat: "饱和度",
+            fxCon: "对比度",
+          },
+        };
+
+        function applyVivoI18n() {
+          const lang =
+            window.ZeissSystem && window.ZeissSystem.getLang
+              ? window.ZeissSystem.getLang()
+              : "vi";
+          const t = VQ_I18N[lang] || VQ_I18N.vi;
+          const set = (id, txt) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = txt;
+          };
+          set("vqAspectLabel", t.aspect);
+          set("vqFullLbl", t.full);
+          set("vqTimerLabel", t.timer);
+          set("vqTimerOffLbl", t.off);
+          set("vqGridLbl", t.grid);
+          set("vqLevelLbl", t.level);
+          set("vqEffectLbl", t.effect);
+          set("vqWmLbl", t.wm);
+          set("vqAfLbl", t.af);
+          set("fxTitle", t.fxTitle);
+          set("btnFxReset", t.fxReset);
+          set("fxExpLbl", t.fxExp);
+          set("fxSatLbl", t.fxSat);
+          set("fxConLbl", t.fxCon);
+        }
+
+        let vqHideTimer = null;
+        function setVivoQuickOpen(open) {
+          const panel = document.getElementById("vivoQuickPanel");
+          const btn = document.getElementById("btnVivoQuickToggle");
+          if (!panel || !btn) return;
+          AppState.photoQuick.panelOpen = open;
+          btn.classList.toggle("open", open);
+          clearTimeout(vqHideTimer);
+          if (open) {
+            panel.classList.remove("hidden");
+            requestAnimationFrame(() => panel.classList.remove("panel-closed"));
+          } else {
+            panel.classList.add("panel-closed");
+            vqHideTimer = setTimeout(() => {
+              if (!AppState.photoQuick.panelOpen) panel.classList.add("hidden");
+            }, 220);
+          }
+        }
+
         function closeAllTrays() {
           [
             "aiPopover",
@@ -5568,11 +6108,13 @@
             "apertureDrawer",
             "bokehDrawer",
             "beautyDrawer",
+            "effectMasterDrawer",
             "sonyModePopover",
           ].forEach((id) => {
             document.getElementById(id).classList.add("hidden");
           });
           document.getElementById("btnSonyMode").classList.remove("open");
+          setVivoQuickOpen(false);
         }
 
         function toggleTray(id) {
@@ -5590,7 +6132,14 @@
           const mLeft = document.getElementById("aspectMaskLeft");
           const mRight = document.getElementById("aspectMaskRight");
 
-          if (AppState.mode !== "pro") {
+          const activeRatio =
+            AppState.mode === "pro"
+              ? AppState.sony.aspectRatio
+              : AppState.mode === "photo"
+                ? AppState.photoQuick.aspectRatio
+                : "full";
+
+          if (activeRatio === "full" || !ASPECT_RATIOS[activeRatio]) {
             mTop.style.height = "0px";
             mBot.style.height = "0px";
             mLeft.style.width = "0px";
@@ -5600,7 +6149,7 @@
 
           const cw = wrap.clientWidth,
             ch = wrap.clientHeight;
-          const target = ASPECT_RATIOS[AppState.sony.aspectRatio] || 3 / 4;
+          const target = ASPECT_RATIOS[activeRatio];
           const cur = cw / Math.max(1, ch);
 
           if (cur > target + 0.01) {
@@ -6409,6 +6958,73 @@
             wmGpsBtn.classList.toggle("on", gOn);
             wmGpsBtn.textContent = gOn ? "BẬT" : "TẮT";
           }
+
+          // Vivo OriginOS Quick Panel sync (Photo mode)
+          const qBtn = document.getElementById("btnVivoQuickToggle");
+          if (qBtn) qBtn.classList.toggle("hidden", AppState.mode !== "photo");
+          document.querySelectorAll("#vqAspectSeg .vq-seg-btn").forEach((b) => {
+            b.classList.toggle(
+              "active",
+              b.dataset.vqAspect === AppState.photoQuick.aspectRatio,
+            );
+          });
+          document.querySelectorAll("#vqTimerSeg .vq-seg-btn").forEach((b) => {
+            b.classList.toggle(
+              "active",
+              Number(b.dataset.vqTimer) === AppState.photoQuick.timerSec,
+            );
+          });
+          const pq = AppState.photoQuick;
+          document
+            .getElementById("vqGridTile")
+            .classList.toggle("active", AppState.gridOn);
+          document
+            .getElementById("vqLevelTile")
+            .classList.toggle("active", pq.levelOn);
+          const fxModified =
+            Math.abs(AppState.ev) > 0.05 ||
+            Math.abs(pq.saturation - 1.0) > 0.02 ||
+            Math.abs(pq.contrast - 1.0) > 0.02;
+          document
+            .getElementById("vqEffectTile")
+            .classList.toggle("active", fxModified);
+          document
+            .getElementById("vqWmTile")
+            .classList.toggle("active", wmEnabled);
+          document
+            .getElementById("vqWmWrap")
+            .classList.toggle("is-on", wmEnabled);
+          document
+            .getElementById("vqAfTile")
+            .classList.toggle("active", pq.autoAf);
+
+          document
+            .getElementById("photoHorizonWrap")
+            .classList.toggle(
+              "hidden",
+              !(AppState.mode === "photo" && pq.levelOn),
+            );
+
+          // Effect Master sliders sync
+          const fxEv = document.getElementById("fxEvSlider");
+          const fxSat = document.getElementById("fxSatSlider");
+          const fxCon = document.getElementById("fxConSlider");
+          if (fxEv) {
+            fxEv.value = String(Math.round(AppState.ev * 10));
+            document.getElementById("fxEvVal").textContent = evTxt;
+          }
+          if (fxSat) {
+            const sv = Math.round(pq.saturation * 100);
+            fxSat.value = String(sv);
+            document.getElementById("fxSatVal").textContent =
+              `${sv - 100 > 0 ? "+" : ""}${sv - 100}`;
+          }
+          if (fxCon) {
+            const cv = Math.round(pq.contrast * 100);
+            fxCon.value = String(cv);
+            document.getElementById("fxConVal").textContent =
+              `${cv - 100 > 0 ? "+" : ""}${cv - 100}`;
+          }
         }
 
         function showFocusReticle(px, py, locked = false) {
@@ -6448,7 +7064,12 @@
           const opt = ZoomEngine.getOpticalState(AppState.mode);
           const isTele = AppState.mode === "photo" && opt.totalZoom >= 10.0;
           const aspectKey =
-            AppState.mode === "pro" ? AppState.sony.aspectRatio : null;
+            AppState.mode === "pro"
+              ? AppState.sony.aspectRatio
+              : AppState.mode === "photo" &&
+                  AppState.photoQuick.aspectRatio !== "full"
+                ? AppState.photoQuick.aspectRatio
+                : null;
 
           const livePromise = GalleryStore.recordLiveBurst();
 
@@ -6544,20 +7165,28 @@
         }
 
         async function capturePhoto() {
+          setVivoQuickOpen(false);
           if (!CameraHAL.isRunning()) {
             CameraHAL.start();
             return;
           }
           if (countingDown) return;
 
-          if (AppState.mode === "pro" && AppState.sony.driveMode === "Timer") {
+          const timerSec =
+            AppState.mode === "pro" && AppState.sony.driveMode === "Timer"
+              ? 3
+              : AppState.mode === "photo"
+                ? AppState.photoQuick.timerSec
+                : 0;
+
+          if (timerSec > 0) {
             countingDown = true;
             const ov = document.getElementById("timerOverlay");
             ov.classList.remove("hidden");
-            for (let s = 3; s >= 1; s--) {
+            for (let s = timerSec; s >= 1; s--) {
               ov.textContent = String(s);
               SoundFX.tick(s === 1 ? 1240 : 880, 0.04, 0.06);
-              await new Promise((r) => setTimeout(r, 900));
+              await new Promise((r) => setTimeout(r, 950));
             }
             ov.classList.add("hidden");
             countingDown = false;
@@ -7088,20 +7717,157 @@
             }
           };
 
-          // Electronic Horizon Sensor (Sony Pro)
+          // Standard Top Bar + Vivo Quick Panel Toggle
+          document.getElementById("btnVivoQuickToggle").onclick = () => {
+            if (AppState.mode !== "photo") return;
+            const willOpen = !AppState.photoQuick.panelOpen;
+            closeAllTrays();
+            IosZoomDial.close();
+            setVivoQuickOpen(willOpen);
+            SoundFX.tick(willOpen ? 1020 : 860);
+          };
+
+          document.querySelectorAll("#vqAspectSeg .vq-seg-btn").forEach((b) => {
+            b.onclick = () => {
+              AppState.photoQuick.aspectRatio = b.dataset.vqAspect;
+              SoundFX.tick(960);
+              updateAspectMasks();
+              syncAll();
+            };
+          });
+
+          document.querySelectorAll("#vqTimerSeg .vq-seg-btn").forEach((b) => {
+            b.onclick = () => {
+              AppState.photoQuick.timerSec = Number(b.dataset.vqTimer);
+              SoundFX.tick(960);
+              syncAll();
+            };
+          });
+
+          document.getElementById("vqGridTile").onclick = () => {
+            AppState.gridOn = !AppState.gridOn;
+            if (AppState.gridOn && AppState.gridType === "off") {
+              AppState.gridType = "thirds";
+            }
+            SoundFX.tick(920);
+            syncAll();
+          };
+
+          document.getElementById("vqLevelTile").onclick = () => {
+            AppState.photoQuick.levelOn = !AppState.photoQuick.levelOn;
+            SoundFX.tick(920);
+            syncAll();
+          };
+
+          document.getElementById("vqEffectTile").onclick = () => {
+            setVivoQuickOpen(false);
+            toggleTray("effectMasterDrawer");
+            SoundFX.tick(980);
+          };
+
+          // Effect Master live sliders (Exposure / Saturation / Contrast)
+          document.getElementById("fxEvSlider").oninput = (e) => {
+            AppState.ev = Number(e.target.value) / 10;
+            CameraHAL.applyHardwareConstraints();
+            syncAll();
+          };
+          document.getElementById("fxSatSlider").oninput = (e) => {
+            AppState.photoQuick.saturation = Number(e.target.value) / 100;
+            syncAll();
+          };
+          document.getElementById("fxConSlider").oninput = (e) => {
+            AppState.photoQuick.contrast = Number(e.target.value) / 100;
+            syncAll();
+          };
+          document.getElementById("btnFxReset").onclick = () => {
+            AppState.ev = 0;
+            AppState.photoQuick.saturation = 1.0;
+            AppState.photoQuick.contrast = 1.0;
+            CameraHAL.applyHardwareConstraints();
+            SoundFX.tick(1040);
+            syncAll();
+          };
+
+          // Dấu chìm (Watermark): tap toggles ZeissWatermark, long-press (~420ms) or gear opens Studio
+          const vqWmTile = document.getElementById("vqWmTile");
+          let vqWmHold = null;
+          let vqWmLong = false;
+          vqWmTile.addEventListener("pointerdown", () => {
+            vqWmLong = false;
+            clearTimeout(vqWmHold);
+            vqWmHold = setTimeout(() => {
+              vqWmLong = true;
+              setVivoQuickOpen(false);
+              document
+                .getElementById("watermarkModal")
+                .classList.remove("hidden");
+              WatermarkEngine.renderPreview();
+              SoundFX.tick(1080);
+            }, 420);
+          });
+          const cancelWmHold = () => clearTimeout(vqWmHold);
+          vqWmTile.addEventListener("pointerup", cancelWmHold);
+          vqWmTile.addEventListener("pointercancel", cancelWmHold);
+          vqWmTile.addEventListener("pointerleave", cancelWmHold);
+          vqWmTile.onclick = () => {
+            if (vqWmLong) {
+              vqWmLong = false;
+              return;
+            }
+            if (
+              window.ZeissWatermark &&
+              typeof window.ZeissWatermark.toggle === "function"
+            ) {
+              AppState.watermark.enabled = window.ZeissWatermark.toggle();
+            } else {
+              AppState.watermark.enabled = !AppState.watermark.enabled;
+            }
+            saveWatermarkPrefs();
+            SoundFX.tick(960);
+            syncAll();
+            toast(isWatermarkEnabled() ? "Đã bật Dấu chìm" : "Đã tắt Dấu chìm");
+          };
+          document.getElementById("vqWmStudioBtn").onclick = (e) => {
+            e.stopPropagation();
+            setVivoQuickOpen(false);
+            document
+              .getElementById("watermarkModal")
+              .classList.remove("hidden");
+            WatermarkEngine.renderPreview();
+          };
+
+          document.getElementById("vqAfTile").onclick = () => {
+            AppState.photoQuick.autoAf = !AppState.photoQuick.autoAf;
+            AppState.aeAfLocked = !AppState.photoQuick.autoAf;
+            SoundFX.tick(960);
+            syncAll();
+            hud(
+              "AF",
+              AppState.photoQuick.autoAf
+                ? "Tự động lấy nét (AF-C)"
+                : "Chạm khóa nét chủ thể",
+            );
+          };
+
+          window.addEventListener("zeiss:langchange", applyVivoI18n);
+
+          // Electronic Horizon Sensor (Sony Pro + Photo Mode Spirit Level)
           const horizonBar = document.getElementById("sonyHorizonBar");
+          const photoHorizonBar = document.getElementById("photoHorizonBar");
           window.addEventListener(
             "deviceorientation",
             (e) => {
-              if (
-                AppState.mode !== "pro" ||
-                !AppState.sony.levelOn ||
-                e.gamma == null
-              )
-                return;
+              if (e.gamma == null) return;
               const angle = Math.max(-35, Math.min(35, e.gamma));
-              horizonBar.style.transform = `rotate(${(-angle).toFixed(1)}deg)`;
-              horizonBar.classList.toggle("level", Math.abs(angle) < 1.8);
+              const isLevel = Math.abs(angle) < 1.8;
+              if (AppState.mode === "pro" && AppState.sony.levelOn) {
+                horizonBar.style.transform = `rotate(${(-angle).toFixed(1)}deg)`;
+                horizonBar.classList.toggle("level", isLevel);
+              }
+              if (AppState.mode === "photo" && AppState.photoQuick.levelOn) {
+                photoHorizonBar.style.transform = `rotate(${(-angle).toFixed(1)}deg)`;
+                photoHorizonBar.classList.toggle("level", isLevel);
+              }
             },
             { passive: true },
           );
@@ -7194,17 +7960,25 @@
             } else if (pointers.size === 1) {
               const dy = tapStartY - e.clientY;
               const dx = e.clientX - tapStartX;
-              if (Math.abs(dy) > 16 && Math.abs(dy) > Math.abs(dx)) {
+              const vfRect = vf.getBoundingClientRect();
+              const isPullingDownQuick =
+                AppState.mode === "photo" &&
+                tapStartY - vfRect.top < vfRect.height * 0.36 &&
+                dy < 0;
+              if (
+                !isPullingDownQuick &&
+                Math.abs(dy) > 16 &&
+                Math.abs(dy) > Math.abs(dx)
+              ) {
                 clearTimeout(longPressTimer);
                 isEvDragging = true;
                 AppState.ev = Math.max(
                   -3,
                   Math.min(3, Math.round((evDragBase + dy / 75) * 10) / 10),
                 );
-                const rect = vf.getBoundingClientRect();
                 showFocusReticle(
-                  AppState.focusX * rect.width,
-                  AppState.focusY * rect.height,
+                  AppState.focusX * vfRect.width,
+                  AppState.focusY * vfRect.height,
                   AppState.aeAfLocked,
                 );
                 CameraHAL.applyHardwareConstraints();
@@ -7215,10 +7989,25 @@
 
           const endPtr = (e) => {
             clearTimeout(longPressTimer);
-            if (pointers.size === 1 && !isEvDragging) {
+            if (pointers.size === 1) {
               const dx = e.clientX - tapStartX;
               const dy = e.clientY - tapStartY;
-              if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+              const rect = vf.getBoundingClientRect();
+              const relStartY = tapStartY - rect.top;
+              // Swipe gently down from upper viewfinder in Photo mode to pull down Quick Panel
+              if (
+                AppState.mode === "photo" &&
+                relStartY < rect.height * 0.36 &&
+                dy > 44 &&
+                Math.abs(dy) > Math.abs(dx) * 1.4
+              ) {
+                setVivoQuickOpen(true);
+                SoundFX.tick(1020);
+              } else if (
+                !isEvDragging &&
+                Math.abs(dx) > 75 &&
+                Math.abs(dx) > Math.abs(dy) * 1.6
+              ) {
                 const order = ["portrait", "photo", "pro"];
                 const cur = order.indexOf(AppState.mode);
                 const next =
@@ -7316,6 +8105,7 @@
           bindAllEvents();
           bindGestures();
           IosZoomDial.bindEvents();
+          applyVivoI18n();
           syncAll();
           updateAspectMasks();
           SystemProfiler.checkSystem();
