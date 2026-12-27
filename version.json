@@ -1,28 +1,30 @@
 {
-  "version": "1.0.3",
-  "versionCode": 4,
+  "version": "1.0.4",
+  "versionCode": 5,
   "forceUpdate": false,
+  "requiresApk": false,
+  "otaUrl": "https://minhthanh-cyber.github.io/zeissxprocam/zeiss-pro-ota.zip",
   "apkUrl": "https://minhthanh-cyber.github.io/zeissxprocam/Zeiss-Pro.apk",
   "changelog": [
-    "Kh\u00f3a khung h\u00ecnh v\u00e0 ch\u1ec9 xoay icon m\u01b0\u1ee3t khi quay ngang \u0111i\u1ec7n tho\u1ea1i",
-    "B\u1ed9 zoom 0.6x / 1x / 2.9x / 4.4x \u0111\u1ed5i ti\u00eau c\u1ef1 24-135mm & b\u00e1nh r\u0103ng crop c\u1ea3m bi\u1ebfn",
-    "T\u01b0\u01a1ng th\u00edch c\u1ea3m bi\u1ebfn theo model m\u00e1y, l\u01b0u th\u1eb3ng Th\u01b0 vi\u1ec7n v\u00e0 t\u1eaft m\u1eb7c \u0111\u1ecbnh watermark"
+    "T\u1ed1i gi\u1ea3n C\u00e0i \u0111\u1eb7t, t\u1ef1 \u0111\u1ed9ng t\u1ed1i \u01b0u c\u1ea3m bi\u1ebfn ch\u1ea1y ng\u1ea7m theo model m\u00e1y",
+    "Th\u00eam \u1ea3nh minh h\u1ecda tr\u1ef1c quan cho AI 4 M\u00f9a v\u00e0 B\u1ea3ng m\u00e0u ZEISS / Film LUT",
+    "Watermark nh\u1eadn di\u1ec7n model m\u00e1y th\u1eadt, t\u1ef1 g\u1eafn t\u1ecda \u0111\u1ed9 GPS v\u00e0 c\u1eadp nh\u1eadt tr\u1ef1c ti\u1ebfp kh\u00f4ng t\u1ea3i th\u00eam APK"
   ],
   "changelogI18n": {
     "vi": [
-      "Kh\u00f3a khung h\u00ecnh v\u00e0 ch\u1ec9 xoay icon m\u01b0\u1ee3t khi quay ngang \u0111i\u1ec7n tho\u1ea1i",
-      "B\u1ed9 zoom 0.6x / 1x / 2.9x / 4.4x \u0111\u1ed5i ti\u00eau c\u1ef1 24-135mm & b\u00e1nh r\u0103ng crop c\u1ea3m bi\u1ebfn",
-      "T\u01b0\u01a1ng th\u00edch c\u1ea3m bi\u1ebfn theo model m\u00e1y, l\u01b0u th\u1eb3ng Th\u01b0 vi\u1ec7n v\u00e0 t\u1eaft m\u1eb7c \u0111\u1ecbnh watermark"
+      "T\u1ed1i gi\u1ea3n C\u00e0i \u0111\u1eb7t, t\u1ef1 \u0111\u1ed9ng t\u1ed1i \u01b0u c\u1ea3m bi\u1ebfn ch\u1ea1y ng\u1ea7m theo model m\u00e1y",
+      "Th\u00eam \u1ea3nh minh h\u1ecda tr\u1ef1c quan cho AI 4 M\u00f9a v\u00e0 B\u1ea3ng m\u00e0u ZEISS / Film LUT",
+      "Watermark nh\u1eadn di\u1ec7n model m\u00e1y th\u1eadt, t\u1ef1 g\u1eafn t\u1ecda \u0111\u1ed9 GPS v\u00e0 c\u1eadp nh\u1eadt tr\u1ef1c ti\u1ebfp kh\u00f4ng t\u1ea3i th\u00eam APK"
     ],
     "en": [
-      "Locked camera frame with smooth icon-only landscape rotation",
-      "Photo zoom 0.6x / 1x / 2.9x / 4.4x cycling 24-135mm & long-press sensor-crop wheel",
-      "Device sensor optimization, direct gallery save, and opt-in watermark toggle"
+      "Streamlined Settings with silent hardware sensor optimization",
+      "Visual thumbnail previews for 4-Season AI and ZEISS / Film LUTs",
+      "Real device model watermark, live GPS coordinates, and direct in-app OTA updates"
     ],
     "zh": [
-      "\u9501\u5b9a\u53d6\u666f\u754c\u9762\uff0c\u6a2a\u5c4f\u65f6\u4ec5\u5e73\u6ed1\u65cb\u8f6c\u56fe\u6807",
-      "\u7167\u7247\u6a21\u5f0f 0.6x / 1x / 2.9x / 4.4x \u5207\u6362 24-135mm \u7126\u6bb5\u4e0e\u957f\u6309\u9f7f\u8f6e\u53d8\u7126",
-      "\u6309\u673a\u578b\u9002\u914d\u4f20\u611f\u5668\u3001\u76f4\u5b58\u76f8\u518c\u5e76\u9ed8\u8ba4\u5173\u95ed\u6c34\u5370"
+      "\u7cbe\u7b80\u8bbe\u7f6e\u754c\u9762\uff0c\u540e\u53f0\u9759\u9ed8\u9002\u914d\u673a\u578b\u4f20\u611f\u5668",
+      "\u4e3a AI \u56db\u5b63\u4e0e ZEISS / \u80f6\u7247 LUT \u6dfb\u52a0\u76f4\u89c2\u9884\u89c8\u56fe",
+      "\u6c34\u5370\u81ea\u52a8\u8bc6\u522b\u771f\u5b9e\u673a\u578b\u4e0e GPS \u5750\u6807\uff0c\u652f\u6301\u5e94\u7528\u5185\u76f4\u63a5\u70ed\u66f4\u65b0"
     ]
   }
 }

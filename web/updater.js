@@ -1,8 +1,19 @@
 (function () {
-  const CURRENT_VERSION = "1.0.2";
+  const CURRENT_VERSION = "1.0.4";
+  const CURRENT_VERSION_CODE = 5;
   const VERSION_URL = "https://raw.githubusercontent.com/minhthanh-cyber/zeissxprocam/main/version.json";
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+
+  // Go Service Worker cu ben trong Android APK de giao dien moi luon hien thi ngay
+  if (window.ZeissNative && "serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function (rs) {
+      rs.forEach(function (r) { r.unregister(); });
+    }).catch(function () {});
+    if ("caches" in window) {
+      caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
+    }
+  }
 
   var COPY = {
     vi: {
@@ -11,6 +22,10 @@
       whatsNew: "\u0110i\u1ec3m m\u1edbi trong b\u1ea3n n\u00e0y:",
       later: "\u0110\u1ec3 sau",
       updateNow: "C\u1eadp nh\u1eadt ngay",
+      updating: "\u0110ang c\u1eadp nh\u1eadt tr\u1ef1c ti\u1ebfp...",
+      otaNote: "C\u1eadp nh\u1eadt tr\u1ef1c ti\u1ebfp trong \u1ee9ng d\u1ee5ng (~200KB), kh\u00f4ng t\u1ea3i th\u00eam APK.",
+      upToDate: "B\u1ea1n \u0111ang d\u00f9ng phi\u00ean b\u1ea3n m\u1edbi nh\u1ea5t",
+      otaErr: "Kh\u00f4ng th\u1ec3 t\u1ea3i g\u00f3i c\u1eadp nh\u1eadt, vui l\u00f2ng th\u1eed l\u1ea1i.",
       iosTitle: "C\u00e0i Zeiss Pro l\u00ean iPhone",
       iosBody: "B\u1ea5m <strong>Chia s\u1ebb</strong> &rarr; <strong>Th\u00eam v\u00e0o M\u00e0n h\u00ecnh ch\u00ednh</strong> \u0111\u1ec3 ch\u1ee5p to\u00e0n m\u00e0n h\u00ecnh."
     },
@@ -20,6 +35,10 @@
       whatsNew: "What is new:",
       later: "Later",
       updateNow: "Update Now",
+      updating: "Updating in-app...",
+      otaNote: "Direct in-app update (~200KB), no extra APK download.",
+      upToDate: "You are on the latest version",
+      otaErr: "Update failed, please try again.",
       iosTitle: "Install Zeiss Pro on iPhone",
       iosBody: "Tap <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong> for full-screen camera."
     },
@@ -29,6 +48,10 @@
       whatsNew: "\u66f4\u65b0\u5185\u5bb9:",
       later: "\u7a0d\u540e",
       updateNow: "\u7acb\u5373\u66f4\u65b0",
+      updating: "\u6b63\u5728\u5e94\u7528\u5185\u76f4\u63a5\u66f4\u65b0...",
+      otaNote: "\u5e94\u7528\u5185\u70ed\u66f4\u65b0 (~200KB)\uff0c\u65e0\u9700\u91cd\u65b0\u4e0b\u8f7d APK\u3002",
+      upToDate: "\u5df2\u662f\u6700\u65b0\u7248\u672c",
+      otaErr: "\u66f4\u65b0\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5\u3002",
       iosTitle: "\u5b89\u88c5 Zeiss Pro \u5230 iPhone",
       iosBody: "\u70b9\u51fb <strong>\u5206\u4eab</strong> &rarr; <strong>\u6dfb\u52a0\u5230\u4e3b\u5c4f\u5e55</strong> \u5373\u53ef\u5168\u5c4f\u62cd\u6444\u3002"
     }
@@ -47,6 +70,20 @@
     return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
   }
 
+  function getInstalledVersion() {
+    try {
+      if (window.ZeissNative && typeof window.ZeissNative.getOtaVersion === "function") {
+        var ov = window.ZeissNative.getOtaVersion();
+        if (ov) return ov;
+      }
+    } catch (e) {}
+    return CURRENT_VERSION;
+  }
+
+  function canDirectOta(data) {
+    return Boolean(window.ZeissNative && typeof window.ZeissNative.applyOtaUpdate === "function" && data && data.otaUrl && !data.requiresApk);
+  }
+
   function isNewer(remote, local) {
     var a = String(remote || "0").split(".").map(Number);
     var b = String(local || "0").split(".").map(Number);
@@ -59,7 +96,7 @@
     return false;
   }
 
-  function reloadIOSApp() {
+  function reloadWebApp() {
     var tasks = [];
     if ("caches" in window) {
       tasks.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
@@ -83,6 +120,8 @@
     var lang = getLang();
     var t = COPY[lang] || COPY.en;
     var light = isLight();
+    var installed = getInstalledVersion();
+    var useOta = canDirectOta(data);
     var bgCard = light ? "#ffffff" : "#111216";
     var fgMain = light ? "#111216" : "#ffffff";
     var fgSub = light ? "#52525b" : "#a1a1aa";
@@ -101,23 +140,44 @@
     }).join("");
 
     var laterBtn = data.forceUpdate ? "" : "<button id=\"zeiss-update-later\" type=\"button\" style=\"flex:1;padding:11px 14px;border-radius:10px;border:1px solid " + border + ";background:transparent;color:" + fgMain + ";font-size:13px;font-weight:600;cursor:pointer;\">" + t.later + "</button>";
-    var actionBtn = isIOS
-      ? "<button id=\"zeiss-update-ios-btn\" type=\"button\" style=\"flex:1.4;padding:11px 14px;border-radius:10px;border:none;background:" + priBg + ";color:" + priFg + ";font-size:13px;font-weight:700;cursor:pointer;\">" + t.updateNow + "</button>"
+    var actionBtn = (useOta || isIOS)
+      ? "<button id=\"zeiss-update-action-btn\" type=\"button\" style=\"flex:1.4;padding:11px 14px;border-radius:10px;border:none;background:" + priBg + ";color:" + priFg + ";font-size:13px;font-weight:700;cursor:pointer;\">" + t.updateNow + "</button>"
       : "<a href=\"" + data.apkUrl + "\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"flex:1.4;text-align:center;text-decoration:none;padding:11px 14px;border-radius:10px;background:" + priBg + ";color:" + priFg + ";font-size:13px;font-weight:700;\">" + t.updateNow + "</a>";
 
     overlay.innerHTML = "<div style=\"width:min(92vw,360px);background:" + bgCard + ";border:1px solid " + border + ";border-radius:18px;padding:20px;color:" + fgMain + ";box-shadow:0 24px 60px rgba(0,0,0,0.45);\">" +
       "<div style=\"display:inline-block;padding:3px 9px;border-radius:6px;background:#0050b3;color:#fff;font-size:11px;font-weight:700;letter-spacing:0.6px;margin-bottom:10px;\">ZEISS PRO</div>" +
       "<div style=\"font-size:18px;font-weight:700;margin-bottom:4px;\">" + t.title + "</div>" +
-      "<div style=\"font-size:12px;color:" + fgSub + ";margin-bottom:14px;\">" + t.current + " v" + CURRENT_VERSION + " &rarr; <strong style=\"color:" + fgMain + ";\">v" + data.version + "</strong></div>" +
-      (items ? "<div style=\"background:" + boxBg + ";border:1px solid " + border + ";border-radius:12px;padding:10px 14px;margin-bottom:16px;\"><div style=\"font-size:12px;font-weight:600;color:" + fgMain + ";margin-bottom:6px;\">" + t.whatsNew + "</div><ul style=\"margin:0;padding-left:16px;\">" + items + "</ul></div>" : "") +
+      "<div style=\"font-size:12px;color:" + fgSub + ";margin-bottom:12px;\">" + t.current + " v" + installed + " &rarr; <strong style=\"color:" + fgMain + ";\">v" + data.version + "</strong></div>" +
+      (items ? "<div style=\"background:" + boxBg + ";border:1px solid " + border + ";border-radius:12px;padding:10px 14px;margin-bottom:12px;\"><div style=\"font-size:12px;font-weight:600;color:" + fgMain + ";margin-bottom:6px;\">" + t.whatsNew + "</div><ul style=\"margin:0;padding-left:16px;\">" + items + "</ul></div>" : "") +
+      (useOta ? "<div id=\"zeiss-ota-status\" style=\"font-size:11px;color:" + fgSub + ";margin-bottom:12px;\">" + t.otaNote + "</div>" : "<div id=\"zeiss-ota-status\" style=\"font-size:11px;color:" + fgSub + ";margin-bottom:10px;display:none;\"></div>") +
       "<div style=\"display:flex;gap:10px;\">" + laterBtn + actionBtn + "</div>" +
       "</div>";
 
     document.body.appendChild(overlay);
     var closeBtn = document.getElementById("zeiss-update-later");
     if (closeBtn) closeBtn.addEventListener("click", function () { overlay.remove(); });
-    var iosBtn = document.getElementById("zeiss-update-ios-btn");
-    if (iosBtn) iosBtn.addEventListener("click", reloadIOSApp);
+
+    var actBtn = document.getElementById("zeiss-update-action-btn");
+    if (actBtn) {
+      actBtn.addEventListener("click", function () {
+        if (useOta) {
+          actBtn.disabled = true;
+          actBtn.textContent = t.updating;
+          var stEl = document.getElementById("zeiss-ota-status");
+          if (stEl) { stEl.style.display = "block"; stEl.textContent = t.updating; }
+          var onErr = function (ev) {
+            window.removeEventListener("zeiss:otaresult", onErr);
+            actBtn.disabled = false;
+            actBtn.textContent = t.updateNow;
+            if (stEl) stEl.textContent = t.otaErr + " (" + String(ev.detail || "") + ")";
+          };
+          window.addEventListener("zeiss:otaresult", onErr);
+          window.ZeissNative.applyOtaUpdate(data.otaUrl + "?t=" + Date.now(), String(data.version), Number(data.versionCode || (CURRENT_VERSION_CODE + 1)));
+        } else {
+          reloadWebApp();
+        }
+      });
+    }
   }
 
   function showIOSInstallHint() {
@@ -145,12 +205,16 @@
     });
   }
 
-  function checkUpdate() {
+  function checkUpdate(manual) {
+    var installed = getInstalledVersion();
     fetch(VERSION_URL + "?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
-        if (data && data.version && data.apkUrl && isNewer(data.version, CURRENT_VERSION)) {
+        if (data && data.version && isNewer(data.version, installed)) {
           showPopup(data);
+        } else if (manual) {
+          var t = COPY[getLang()] || COPY.en;
+          alert(t.upToDate + " (v" + installed + ")");
         }
       })
       .catch(function () {});
@@ -158,14 +222,12 @@
 
   window.ZeissUpdater = {
     check: checkUpdate,
-    showIOSHint: showIOSInstallHint,
-    preview: function () {
-      showPopup({ version: "9.9.9", apkUrl: "https://github.com/minhthanh-cyber/zeissxprocam/releases/latest/download/Zeiss Pro.apk", changelogI18n: { vi: ["Th\u1eed nghi\u1ec7m giao di\u1ec7n S\u00e1ng/T\u1ed1i v\u00e0 \u0111a ng\u00f4n ng\u1eef"], en: ["Preview adaptive Light/Dark & multi-language popup"], zh: ["\u9884\u89c8\u81ea\u9002\u5e94\u6d45\u8272/\u6df1\u8272\u4e0e\u591a\u8bed\u8a00\u66f4\u65b0\u5f39\u7a97"] } });
-    }
+    getVersion: getInstalledVersion,
+    showIOSHint: showIOSInstallHint
   };
 
   window.addEventListener("load", function () {
-    setTimeout(checkUpdate, 1200);
+    setTimeout(function () { checkUpdate(false); }, 1200);
     setTimeout(showIOSInstallHint, 2000);
   });
 })();

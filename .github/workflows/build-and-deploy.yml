@@ -24,7 +24,7 @@ jobs:
         run: npm install
       - name: Add Android platform
         run: npx cap add android
-      - name: Sync version and permissions
+      - name: Sync version, GPS permissions and OTA engine
         run: node scripts/prepare-build.mjs
       - name: Restore fixed signing keystore
         env:
@@ -77,6 +77,10 @@ jobs:
           node-version: "20"
       - name: Sync version into web updater
         run: node scripts/prepare-build.mjs
+      - name: Package lightweight OTA web bundle
+        run: |
+          python3 -c "import os,zipfile; skip={'dist','web','app','.git','node_modules'}; z=zipfile.ZipFile('zeiss-pro-ota.zip','w',zipfile.ZIP_DEFLATED); [z.write(os.path.join(r,f), os.path.relpath(os.path.join(r,f),'web')) for r,ds,fs in os.walk('web') if (ds.__setitem__(slice(None), [d for d in ds if d not in skip]) or True) for f in fs if not f.endswith('.apk') and f!='zeiss-pro-ota.zip']; z.close()"
+          mv zeiss-pro-ota.zip web/zeiss-pro-ota.zip
       - name: Place Zeiss-Pro.apk into direct web root
         uses: actions/download-artifact@v4
         with:

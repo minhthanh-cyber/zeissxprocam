@@ -1440,7 +1440,7 @@
       }
       .opt-chip {
         flex: 0 0 auto;
-        padding: 8px 12px;
+        padding: 4px 4px 7px;
         border-radius: 12px;
         background: rgba(255, 255, 255, 0.08);
         border: 1px solid rgba(255, 255, 255, 0.12);
@@ -1448,12 +1448,21 @@
         flex-direction: column;
         align-items: center;
         gap: 3px;
-        min-width: 72px;
-        font-size: 11px;
+        min-width: 82px;
+        font-size: 10.5px;
         font-weight: 600;
+        overflow: hidden;
+      }
+      .opt-chip .lut-thumb {
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        border-radius: 8px;
+        object-fit: cover;
+        display: block;
+        background: #1a1d24;
       }
       .opt-chip small {
-        font-size: 9.5px;
+        font-size: 9px;
         color: var(--muted);
         font-weight: 500;
       }
@@ -1490,7 +1499,7 @@
         margin-top: 8px;
       }
       .season-btn {
-        padding: 8px 4px;
+        padding: 3px 3px 6px;
         border-radius: 11px;
         background: rgba(255, 255, 255, 0.07);
         border: 1px solid rgba(255, 255, 255, 0.12);
@@ -1498,13 +1507,17 @@
         flex-direction: column;
         align-items: center;
         gap: 4px;
-        font-size: 11px;
+        font-size: 10.5px;
         font-weight: 600;
+        overflow: hidden;
       }
-      .season-btn .s-dot {
-        width: 14px;
-        height: 14px;
-        border-radius: 50%;
+      .season-btn .season-thumb {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        border-radius: 8px;
+        object-fit: cover;
+        display: block;
+        background: #14171f;
       }
       .season-btn.active {
         border-color: var(--gold);
@@ -2366,8 +2379,7 @@
           <div id="launchErrorBox" class="hidden"></div>
           <button id="btnStartCam">Bật Camera Trực Tiếp</button>
           <div class="launch-specs" id="launchSysHint">
-            Đang kiểm tra phần cứng (Android 8–12GB / iOS 4–12GB RAM · Trống ≥
-            500MB)...
+            Sẵn sàng khởi động camera chuyên nghiệp ZEISS Pro.
           </div>
         </div>
       </main>
@@ -2611,8 +2623,8 @@
             <input
               id="wmDeviceInput"
               class="text-input"
-              value="vivo X100 Pro"
-              maxlength="32"
+              placeholder="Tên model thiết bị"
+              maxlength="36"
             />
             <div class="row-between">
               <span style="font-size: 12px">Logo góc phải (PNG tùy chọn)</span>
@@ -2636,18 +2648,22 @@
             <input
               id="wmSigInput"
               class="text-input"
-              value="Nguyễn Bùi Linh"
-              maxlength="32"
+              placeholder="Zeiss Pro"
+              maxlength="36"
             />
+            <div class="row-between">
+              <span>Hiển thị vị trí & Tọa độ GPS</span>
+              <button id="wmGpsToggleBtn" class="pill-toggle">TẮT</button>
+            </div>
             <label style="font-size: 11.5px; color: var(--muted)"
-              >Địa điểm chụp</label
+              >Địa điểm / Tọa độ chụp</label
             >
             <div style="display: flex; gap: 8px">
               <input
                 id="wmLocInput"
                 class="text-input"
-                value="TP. Hồ Chí Minh"
-                maxlength="40"
+                placeholder="Bấm Lấy GPS hoặc tự nhập..."
+                maxlength="64"
               />
               <button
                 id="btnWmGps"
@@ -2673,64 +2689,19 @@
         </div>
       </div>
 
-      <!-- ==================== SETTINGS & SYSTEM MODAL ==================== -->
+      <!-- ==================== SETTINGS MODAL ==================== -->
       <div id="settingsModal" class="modal-backdrop hidden">
         <div class="modal-header">
-          <h2>Cài đặt & Hiệu năng Hệ thống</h2>
+          <h2>Cài đặt</h2>
           <button class="secondary-btn" data-close-modal="settingsModal">
             Xong
           </button>
         </div>
         <div class="modal-body">
           <div class="card">
-            <div class="card-title">CHẨN ĐOÁN THIẾT BỊ & BỘ NHỚ</div>
+            <div class="card-title">CHỤP ẢNH & HIỂN THỊ</div>
             <div class="row-between">
-              <span>Nền tảng & Hồ sơ RAM</span
-              ><strong id="sysProfileText" class="tabular">--</strong>
-            </div>
-            <div class="row-between">
-              <span>Bộ nhớ lưu trữ trống</span
-              ><strong id="sysStorageText" class="tabular">Đang đo...</strong>
-            </div>
-            <div class="row-between">
-              <span>Cảm biến & Zoom phần cứng</span
-              ><strong id="sysSensorText" class="tabular">--</strong>
-            </div>
-            <div class="row-between">
-              <span>Tốc độ khung hình thực</span
-              ><strong id="sysFpsText" class="tabular">-- fps</strong>
-            </div>
-            <div
-              id="sysStorageWarn"
-              class="hidden"
-              style="
-                font-size: 11.5px;
-                color: #fca5a5;
-                background: rgba(239, 68, 68, 0.14);
-                padding: 8px;
-                border-radius: 8px;
-              "
-            >
-              Khuyến nghị còn trống tối thiểu 500MB – 1GB để xử lý ảnh AI 4 Mùa
-              và Live Photo mượt mà nhất.
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">CHỌN HỒ SƠ TỐI ƯU THIẾT BỊ</div>
-            <div
-              style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"
-              id="perfProfileBtns"
-            >
-              <button class="secondary-btn" data-perf="android_high">
-                Android 8–12GB RAM
-              </button>
-              <button class="secondary-btn" data-perf="ios_4_12">
-                iOS 4–12GB RAM
-              </button>
-            </div>
-            <div class="row-between">
-              <span>Chống rung chủ động 10x–100x (EIS)</span>
+              <span>Chống rung chủ động (EIS)</span>
               <button id="toggleEisBtn" class="pill-toggle on">BẬT</button>
             </div>
             <div class="row-between">
@@ -2761,6 +2732,17 @@
             >
               Đang quét ống kính...
             </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">PHIÊN BẢN & CẬP NHẬT</div>
+            <div class="row-between">
+              <span>Zeiss Pro</span>
+              <strong id="appVersionText" class="tabular">v1.0.2</strong>
+            </div>
+            <button id="btnCheckUpdate" class="secondary-btn">
+              Kiểm tra cập nhật
+            </button>
           </div>
         </div>
       </div>
@@ -2914,16 +2896,202 @@
         { id: "3.7x", label: "3.7x", baseZoom: 3.7, focals: [85, 100, 120] },
       ];
 
+      function svgDataUri(svg) {
+        return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      }
+
+      // Inline vector illustrations (0ms offline load) for AI 4 Seasons
+      const SEASON_THUMBS = {
+        0: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90">
+          <defs>
+            <linearGradient id="sky0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d7ea3"/><stop offset="1" stop-color="#c9d7e6"/></linearGradient>
+            <linearGradient id="lake0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7693b0"/><stop offset="1" stop-color="#3c5166"/></linearGradient>
+          </defs>
+          <rect width="120" height="90" fill="url(#sky0)"/>
+          <circle cx="90" cy="22" r="8" fill="#f5f3e8" opacity="0.85"/>
+          <path d="M0 58 L28 32 L54 50 L82 26 L120 56 L120 62 L0 62 Z" fill="#5e7080"/>
+          <path d="M0 62 L38 42 L68 58 L96 40 L120 58 L120 64 L0 64 Z" fill="#3a5948"/>
+          <rect y="62" width="120" height="28" fill="url(#lake0)"/>
+          <path d="M12 72 H108 M28 79 H92" stroke="#dce7f2" stroke-width="1" opacity="0.35"/>
+        </svg>`),
+        1: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90">
+          <defs>
+            <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7bdd1"/><stop offset="0.6" stop-color="#fce4ec"/><stop offset="1" stop-color="#fff4f7"/></linearGradient>
+            <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8bc68a"/><stop offset="1" stop-color="#4e8f59"/></linearGradient>
+          </defs>
+          <rect width="120" height="90" fill="url(#sky1)"/>
+          <circle cx="88" cy="22" r="10" fill="#fff7fa" opacity="0.9"/>
+          <path d="M0 64 Q35 42 72 56 T120 50 L120 90 L0 90 Z" fill="url(#hill1)"/>
+          <path d="M0 72 Q50 56 120 68 L120 90 L0 90 Z" fill="#63a86b"/>
+          <circle cx="18" cy="40" r="16" fill="#f9a8c9"/><circle cx="34" cy="34" r="13" fill="#fbc4dc"/><circle cx="10" cy="52" r="12" fill="#f48fb1"/>
+          <circle cx="104" cy="44" r="15" fill="#f9a8c9"/><circle cx="94" cy="36" r="10" fill="#ffd6e7"/>
+          <rect x="20" y="52" width="4" height="22" fill="#6d4c41"/>
+          <rect x="100" y="54" width="3.5" height="20" fill="#6d4c41"/>
+          <circle cx="52" cy="22" r="1.8" fill="#f472b6"/><circle cx="64" cy="34" r="1.5" fill="#fbcfe8"/><circle cx="75" cy="18" r="2" fill="#f9a8d4"/><circle cx="48" cy="46" r="1.6" fill="#f472b6"/>
+        </svg>`),
+        2: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90">
+          <defs>
+            <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0284c7"/><stop offset="0.65" stop-color="#22d3ee"/><stop offset="1" stop-color="#cffafe"/></linearGradient>
+            <linearGradient id="sea2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06b6d4"/><stop offset="1" stop-color="#0e7490"/></linearGradient>
+          </defs>
+          <rect width="120" height="90" fill="url(#sky2)"/>
+          <circle cx="92" cy="22" r="13" fill="#fde047"/>
+          <circle cx="92" cy="22" r="20" fill="#fef08a" opacity="0.32"/>
+          <ellipse cx="28" cy="24" rx="18" ry="6" fill="#fff" opacity="0.82"/>
+          <path d="M0 58 Q30 34 62 50 T120 46 L120 62 L0 62 Z" fill="#16a34a"/>
+          <rect y="60" width="120" height="30" fill="url(#sea2)"/>
+          <path d="M72 68 H112 M80 75 H106 M84 82 H100" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round" opacity="0.72"/>
+          <path d="M12 72 H46 M22 80 H56" stroke="#e0f2fe" stroke-width="1.1" opacity="0.5"/>
+        </svg>`),
+        3: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90">
+          <defs>
+            <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c2410c"/><stop offset="0.55" stop-color="#f59e0b"/><stop offset="1" stop-color="#fde68a"/></linearGradient>
+            <linearGradient id="lake3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#7c2d12"/></linearGradient>
+          </defs>
+          <rect width="120" height="90" fill="url(#sky3)"/>
+          <circle cx="62" cy="48" r="14" fill="#fef3c7" opacity="0.92"/>
+          <path d="M0 62 L24 38 L52 54 L84 34 L120 58 L120 64 L0 64 Z" fill="#9a3412"/>
+          <rect y="62" width="120" height="28" fill="url(#lake3)"/>
+          <circle cx="16" cy="44" r="15" fill="#ea580c"/><circle cx="30" cy="48" r="12" fill="#dc2626"/>
+          <circle cx="104" cy="42" r="16" fill="#d97706"/><circle cx="90" cy="48" r="12" fill="#ea580c"/>
+          <path d="M44 70 H80 M52 77 H72" stroke="#fef3c7" stroke-width="1.5" opacity="0.55"/>
+        </svg>`),
+        4: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90">
+          <defs>
+            <linearGradient id="sky4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3a5f"/><stop offset="0.6" stop-color="#60a5fa"/><stop offset="1" stop-color="#dbeafe"/></linearGradient>
+            <linearGradient id="snow4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#93c5fd"/></linearGradient>
+          </defs>
+          <rect width="120" height="90" fill="url(#sky4)"/>
+          <circle cx="28" cy="22" r="9" fill="#f0f9ff" opacity="0.9"/>
+          <path d="M0 62 L32 28 L60 56 L88 22 L120 58 L120 66 L0 66 Z" fill="#cbd5e1"/>
+          <path d="M32 28 L20 44 L34 40 L44 46 Z M88 22 L74 40 L90 36 L102 44 Z" fill="#f8fafc"/>
+          <rect y="62" width="120" height="28" fill="url(#snow4)"/>
+          <path d="M12 64 L18 46 L24 64 Z M96 64 L103 44 L110 64 Z" fill="#334155"/>
+          <circle cx="48" cy="18" r="1.4" fill="#fff"/><circle cx="64" cy="28" r="1.6" fill="#fff"/><circle cx="102" cy="18" r="1.2" fill="#fff"/><circle cx="72" cy="14" r="1.2" fill="#fff"/><circle cx="52" cy="40" r="1.3" fill="#fff"/><circle cx="18" cy="36" r="1.2" fill="#fff"/>
+        </svg>`),
+      };
+
+      // Photographic reference swatch rendered offline via SVG, filtered per LUT CSS filter
+      const LUT_PREVIEW_SVG =
+        svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 80">
+        <defs>
+          <linearGradient id="lsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b6cb0"/><stop offset="0.58" stop-color="#8ec5e8"/><stop offset="1" stop-color="#f7dfb8"/></linearGradient>
+          <linearGradient id="lsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c8db3"/><stop offset="1" stop-color="#193b52"/></linearGradient>
+          <linearGradient id="lcliff" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4955a"/><stop offset="1" stop-color="#6b4226"/></linearGradient>
+        </defs>
+        <rect width="128" height="80" fill="url(#lsky)"/>
+        <circle cx="98" cy="22" r="10" fill="#fff3cc"/>
+        <ellipse cx="32" cy="18" rx="18" ry="5" fill="#ffffff" opacity="0.88"/>
+        <path d="M0 48 Q26 26 56 42 T102 36 L128 46 L128 56 L0 56 Z" fill="#3a6b4c"/>
+        <rect y="50" width="128" height="30" fill="url(#lsea)"/>
+        <path d="M0 80 L0 44 L28 52 L54 80 Z" fill="url(#lcliff)"/>
+        <circle cx="24" cy="40" r="12" fill="#e86f5a" opacity="0.88"/>
+        <circle cx="14" cy="44" r="9" fill="#2f855a"/>
+        <path d="M68 62 H112 M78 69 H104" stroke="#fff4d6" stroke-width="1.6" opacity="0.65"/>
+      </svg>`);
+
       const LUTS = [
-        { id: 0, code: "NAT", name: "ZEISS Natural", sub: "Trung thực" },
-        { id: 1, code: "CC", name: "Classic Chrome", sub: "Fuji Film" },
-        { id: 2, code: "CN", name: "Classic Neg", sub: "Hoài cổ" },
-        { id: 3, code: "VIV", name: "Vivo Vivid", sub: "Rực rỡ" },
-        { id: 4, code: "FL", name: "Sony FL", sub: "Điện ảnh" },
-        { id: 5, code: "PRT", name: "Soft Portrait", sub: "Tông da" },
-        { id: 6, code: "GLD", name: "Kodak Gold", sub: "Nắng ấm" },
-        { id: 7, code: "BW", name: "Monochrome", sub: "Đen trắng" },
+        {
+          id: 0,
+          code: "NAT",
+          name: "ZEISS Natural",
+          sub: "Trung thực",
+          cssFilter: "contrast(1.06) saturate(1.05)",
+        },
+        {
+          id: 1,
+          code: "CC",
+          name: "Classic Chrome",
+          sub: "Fuji Film",
+          cssFilter:
+            "saturate(0.76) contrast(1.14) sepia(0.12) hue-rotate(-6deg)",
+        },
+        {
+          id: 2,
+          code: "CN",
+          name: "Classic Neg",
+          sub: "Hoài cổ",
+          cssFilter:
+            "contrast(1.2) saturate(0.95) sepia(0.18) brightness(0.96)",
+        },
+        {
+          id: 3,
+          code: "VIV",
+          name: "Vivo Vivid",
+          sub: "Rực rỡ",
+          cssFilter: "saturate(1.38) contrast(1.12) brightness(1.02)",
+        },
+        {
+          id: 4,
+          code: "FL",
+          name: "Sony FL",
+          sub: "Điện ảnh",
+          cssFilter:
+            "saturate(0.86) contrast(1.18) hue-rotate(8deg) brightness(0.97)",
+        },
+        {
+          id: 5,
+          code: "PRT",
+          name: "Soft Portrait",
+          sub: "Tông da",
+          cssFilter:
+            "contrast(0.94) brightness(1.06) saturate(0.92) sepia(0.08)",
+        },
+        {
+          id: 6,
+          code: "GLD",
+          name: "Kodak Gold",
+          sub: "Nắng ấm",
+          cssFilter:
+            "saturate(1.18) sepia(0.28) contrast(1.06) hue-rotate(-8deg)",
+        },
+        {
+          id: 7,
+          code: "BW",
+          name: "Monochrome",
+          sub: "Đen trắng",
+          cssFilter: "grayscale(1) contrast(1.18) brightness(0.98)",
+        },
       ];
+
+      function detectRealDeviceModel() {
+        try {
+          if (
+            window.ZeissNative &&
+            typeof window.ZeissNative.getDeviceInfo === "function"
+          ) {
+            const info = JSON.parse(window.ZeissNative.getDeviceInfo() || "{}");
+            const name =
+              `${info.manufacturer || ""} ${info.model || ""}`.trim();
+            if (name) return name;
+          }
+        } catch (_) {}
+        if (
+          window.ZeissSensorProfile &&
+          window.ZeissSensorProfile.profile &&
+          window.ZeissSensorProfile.profile.label
+        ) {
+          return String(window.ZeissSensorProfile.profile.label).trim();
+        }
+        return "Zeiss Pro";
+      }
+
+      function formatDmsCoord(lat, lon) {
+        const toDms = (deg, pos, neg) => {
+          const hemi = deg >= 0 ? pos : neg;
+          const abs = Math.abs(deg);
+          const d = Math.floor(abs);
+          const mFloat = (abs - d) * 60;
+          const m = Math.floor(mFloat);
+          const s = Math.round((mFloat - m) * 60);
+          const adjS = s === 60 ? 0 : s;
+          const adjM = s === 60 ? m + 1 : m;
+          const fM = adjM === 60 ? 0 : adjM;
+          const fD = adjM === 60 ? d + 1 : d;
+          return `${fD}°${String(fM).padStart(2, "0")}'${String(adjS).padStart(2, "0")}"${hemi}`;
+        };
+        return `${toDms(lat, "N", "S")} ${toDms(lon, "E", "W")}`;
+      }
 
       const SONY_LOOKS = [
         { code: "ST", label: "Standard", lutId: 0 },
@@ -3083,9 +3251,10 @@
         watermark: {
           enabled: false,
           style: "zeiss",
-          deviceName: "vivo X100 Pro",
-          signature: "Nguyễn Bùi Linh",
-          location: "TP. Hồ Chí Minh",
+          deviceName: "",
+          signature: "",
+          location: "",
+          showGps: false,
           logoDataUrl: null,
           avatarDataUrl: null,
         },
@@ -3100,6 +3269,24 @@
           Object.assign(AppState.watermark, restWm);
         }
       } catch (_) {}
+
+      // Auto-replace old hardcoded placeholder strings with real device model
+      if (
+        !AppState.watermark.deviceName ||
+        AppState.watermark.deviceName === "vivo X100 Pro"
+      ) {
+        AppState.watermark.deviceName = detectRealDeviceModel();
+      }
+      if (
+        !AppState.watermark.signature ||
+        AppState.watermark.signature === "Nguyễn Bùi Linh"
+      ) {
+        AppState.watermark.signature = detectRealDeviceModel() || "Zeiss Pro";
+      }
+      if (AppState.watermark.location === "TP. Hồ Chí Minh") {
+        AppState.watermark.location = "";
+      }
+
       AppState.watermark.enabled =
         window.ZeissWatermark &&
         typeof window.ZeissWatermark.isEnabled === "function"
@@ -3155,13 +3342,11 @@
       })();
 
       /* =========================================================================
-       4. SYSTEM PROFILER (RAM & 500MB-1GB STORAGE CHECK)
+       4. BACKGROUND SYSTEM PROFILER (RUNS SILENTLY UNDER THE HOOD)
     ========================================================================= */
       const SystemProfiler = (() => {
         let frames = 0;
         let lastFpsTime = performance.now();
-        let currentFps = 60;
-        const elFps = document.getElementById("sysFpsText");
 
         function getProfile() {
           return (
@@ -3170,51 +3355,25 @@
         }
 
         async function checkSystem() {
-          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-          const mem = navigator.deviceMemory
-            ? `${navigator.deviceMemory}GB`
-            : isIOS
-              ? "4–12GB (iOS)"
-              : "8–12GB";
-          let storageStr = "Không rõ";
-          let lowStorage = false;
-
+          // Silent background check so device optimization runs without cluttering Settings UI
           if (navigator.storage && navigator.storage.estimate) {
             try {
-              const est = await navigator.storage.estimate();
-              const availBytes = Math.max(
-                0,
-                (est.quota || 0) - (est.usage || 0),
-              );
-              const freeMB = Math.round(availBytes / (1024 * 1024));
-              storageStr =
-                freeMB >= 1024
-                  ? `${(freeMB / 1024).toFixed(1)} GB trống`
-                  : `${freeMB} MB trống`;
-              if (freeMB < 500) lowStorage = true;
+              await navigator.storage.estimate();
             } catch (_) {}
           }
-
-          const p = getProfile();
-          const hint = document.getElementById("launchSysHint");
-          if (hint) {
-            hint.textContent = `Hồ sơ: ${p.label} · RAM báo cáo: ${mem} · Lưu trữ: ${storageStr}`;
+          if (
+            !AppState.watermark.deviceName ||
+            AppState.watermark.deviceName === "Zeiss Pro"
+          ) {
+            AppState.watermark.deviceName = detectRealDeviceModel();
           }
-          const sysProfEl = document.getElementById("sysProfileText");
-          if (sysProfEl) sysProfEl.textContent = `${p.label} (${mem})`;
-          const sysStorEl = document.getElementById("sysStorageText");
-          if (sysStorEl) sysStorEl.textContent = storageStr;
-          const warnEl = document.getElementById("sysStorageWarn");
-          if (warnEl) warnEl.classList.toggle("hidden", !lowStorage);
         }
 
         function onFrame(now) {
           frames++;
           if (now - lastFpsTime >= 1000) {
-            currentFps = Math.round((frames * 1000) / (now - lastFpsTime));
             frames = 0;
             lastFpsTime = now;
-            if (elFps) elFps.textContent = `${currentFps} fps`;
           }
         }
 
@@ -3739,19 +3898,6 @@
             sensorInfo = null;
             sensorW = video.videoWidth || st.width || 1280;
             sensorH = video.videoHeight || st.height || 720;
-          }
-
-          const sensorEl = document.getElementById("sysSensorText");
-          if (sensorEl) {
-            const devLabel =
-              sensorInfo && sensorInfo.device && sensorInfo.device.label
-                ? `${sensorInfo.device.label} · `
-                : "";
-            const maxSharp =
-              sensorInfo && sensorInfo.maxSharpZoom
-                ? ` · Nét tối đa ${sensorInfo.maxSharpZoom.toFixed(1)}x`
-                : "";
-            sensorEl.textContent = `${devLabel}${sensorW}×${sensorH} · HW ${getMaxHwZoom().toFixed(1)}x${maxSharp}`;
           }
 
           document.getElementById("launchOverlay").classList.add("hidden");
@@ -4635,7 +4781,7 @@
             ctx.textAlign = "left";
             ctx.textBaseline = "middle";
             ctx.fillText(
-              AppState.watermark.deviceName || "vivo X100 Pro",
+              AppState.watermark.deviceName || detectRealDeviceModel(),
               padX,
               ph + barH * 0.37,
             );
@@ -4729,7 +4875,9 @@
             ctx.textAlign = "left";
             ctx.textBaseline = "middle";
             ctx.fillText(
-              AppState.watermark.signature || "Zeiss Pro",
+              AppState.watermark.signature ||
+                detectRealDeviceModel() ||
+                "Zeiss Pro",
               avCx + avR + Math.round(pw * 0.028),
               ph + barH * 0.52,
             );
@@ -4738,10 +4886,13 @@
             ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
             ctx.font = `600 ${Math.round(barH * 0.19)}px -apple-system, BlinkMacSystemFont, sans-serif`;
             ctx.fillText(exifLine, pw - padX, ph + barH * 0.4);
+            const locText = AppState.watermark.showGps
+              ? (AppState.watermark.location || "").trim()
+              : "";
             ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
-            ctx.font = `400 ${Math.round(barH * 0.145)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+            ctx.font = `400 ${Math.round(barH * 0.14)}px -apple-system, BlinkMacSystemFont, sans-serif`;
             ctx.fillText(
-              `${exif.dateStr}  ${AppState.watermark.location || ""}`.trim(),
+              locText ? `${exif.dateStr}  ·  ${locText}` : exif.dateStr,
               pw - padX,
               ph + barH * 0.66,
             );
@@ -4966,7 +5117,7 @@
           SEASONS.forEach((s) => {
             const btn = document.createElement("button");
             btn.className = `season-btn${item.seasonId === s.id ? " active" : ""}`;
-            btn.innerHTML = `<span class="s-dot" style="background:${s.color}"></span><span>${s.name}</span>`;
+            btn.innerHTML = `<img class="season-thumb" src="${SEASON_THUMBS[s.id] || SEASON_THUMBS[0]}" alt="${s.name}" /><span>${s.name}</span>`;
             btn.onclick = () => reprocessCurrent(s.id, item.wmStyle);
             gSeason.appendChild(btn);
           });
@@ -5557,7 +5708,7 @@
           SEASONS.forEach((s) => {
             const btn = document.createElement("button");
             btn.className = `season-btn${AppState.seasonId === s.id ? " active" : ""}`;
-            btn.innerHTML = `<span class="s-dot" style="background:${s.color}"></span><span>${s.name}</span>`;
+            btn.innerHTML = `<img class="season-thumb" src="${SEASON_THUMBS[s.id] || SEASON_THUMBS[0]}" alt="${s.name}" /><span>${s.name}</span>`;
             btn.onclick = () => {
               AppState.seasonId = s.id;
               SoundFX.tick(980);
@@ -5592,7 +5743,7 @@
           LUTS.forEach((l) => {
             const b = document.createElement("button");
             b.className = `opt-chip${AppState.lutId === l.id ? " active" : ""}`;
-            b.innerHTML = `<span>${l.name}</span><small>${l.sub}</small>`;
+            b.innerHTML = `<img class="lut-thumb" src="${LUT_PREVIEW_SVG}" alt="${l.name}" style="filter:${l.cssFilter}" /><span>${l.name}</span><small>${l.sub}</small>`;
             b.onclick = () => {
               AppState.lutId = l.id;
               const matchLook = SONY_LOOKS.find((lk) => lk.lutId === l.id);
@@ -6242,12 +6393,7 @@
           syncTog("qmenuWmBtn", wmEnabled);
           syncTog("qmenuZebraBtn", AppState.sony.zebra);
 
-          // Settings modal sync
-          document.querySelectorAll("#perfProfileBtns button").forEach((b) => {
-            const active = b.dataset.perf === AppState.perfProfile;
-            b.style.borderColor = active ? "var(--gold)" : "";
-            b.style.color = active ? "var(--gold)" : "";
-          });
+          // Settings modal sync (minimal photographer toggles only)
           syncTog("toggleEisBtn", AppState.eisEnabled);
           syncTog("toggleGridBtn", AppState.gridOn);
           syncTog("toggleSoundBtn", AppState.soundOn);
@@ -6256,6 +6402,12 @@
           if (wmModalBtn) {
             wmModalBtn.classList.toggle("on", wmEnabled);
             wmModalBtn.textContent = wmEnabled ? "ĐANG BẬT" : "ĐÃ TẮT";
+          }
+          const wmGpsBtn = document.getElementById("wmGpsToggleBtn");
+          if (wmGpsBtn) {
+            const gOn = !!AppState.watermark.showGps;
+            wmGpsBtn.classList.toggle("on", gOn);
+            wmGpsBtn.textContent = gOn ? "BẬT" : "TẮT";
           }
         }
 
@@ -6823,6 +6975,7 @@
           };
           document.getElementById("wmLocInput").oninput = (e) => {
             AppState.watermark.location = e.target.value;
+            if (e.target.value.trim()) AppState.watermark.showGps = true;
             syncWmUi();
           };
 
@@ -6842,31 +6995,73 @@
           handleFileUpload("wmLogoUpload", "logoDataUrl");
           handleFileUpload("wmAvatarUpload", "avatarDataUrl");
 
-          document.getElementById("btnWmGps").onclick = () => {
-            if (!navigator.geolocation)
-              return toast("Thiết bị không hỗ trợ GPS");
-            toast("Đang lấy tọa độ GPS...");
+          const fetchRealGpsLocation = () => {
+            if (!navigator.geolocation) {
+              toast("Thiết bị không hỗ trợ GPS");
+              return;
+            }
+            toast("Đang lấy tọa độ GPS thực tế...");
             navigator.geolocation.getCurrentPosition(
               (pos) => {
-                const loc = `${pos.coords.latitude.toFixed(3)}°N, ${pos.coords.longitude.toFixed(3)}°E`;
-                AppState.watermark.location = loc;
-                document.getElementById("wmLocInput").value = loc;
+                const lat = pos.coords.latitude;
+                const lon = pos.coords.longitude;
+                const dms = formatDmsCoord(lat, lon);
+                AppState.watermark.showGps = true;
+                AppState.watermark.location = dms;
+                document.getElementById("wmLocInput").value = dms;
                 syncWmUi();
+                toast("Đã cập nhật tọa độ GPS");
+
+                // Optional reverse-geocode when online; silently keeps DMS coords if offline
+                const ctrl =
+                  typeof AbortController !== "undefined"
+                    ? new AbortController()
+                    : null;
+                const to = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
+                fetch(
+                  `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=10&accept-language=vi`,
+                  ctrl ? { signal: ctrl.signal } : undefined,
+                )
+                  .then((r) => (r.ok ? r.json() : null))
+                  .then((data) => {
+                    if (to) clearTimeout(to);
+                    if (!data || !data.address) return;
+                    const a = data.address;
+                    const area =
+                      a.city ||
+                      a.town ||
+                      a.state ||
+                      a.province ||
+                      a.county ||
+                      "";
+                    if (area) {
+                      const combined = `${area} · ${dms}`;
+                      AppState.watermark.location = combined;
+                      document.getElementById("wmLocInput").value = combined;
+                      syncWmUi();
+                    }
+                  })
+                  .catch(() => {
+                    if (to) clearTimeout(to);
+                  });
               },
-              () => toast("Không lấy được vị trí GPS"),
+              () => toast("Không lấy được vị trí GPS (kiểm tra quyền định vị)"),
+              { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
             );
           };
+
+          document.getElementById("wmGpsToggleBtn").onclick = () => {
+            AppState.watermark.showGps = !AppState.watermark.showGps;
+            if (AppState.watermark.showGps && !AppState.watermark.location) {
+              fetchRealGpsLocation();
+            } else {
+              syncWmUi();
+            }
+          };
+          document.getElementById("btnWmGps").onclick = fetchRealGpsLocation;
           syncWmUi();
 
-          // Settings Modal
-          document.querySelectorAll("#perfProfileBtns button").forEach((b) => {
-            b.onclick = () => {
-              AppState.perfProfile = b.dataset.perf;
-              SystemProfiler.checkSystem();
-              syncAll();
-              toast(`Đã chuyển hồ sơ: ${SystemProfiler.getProfile().label}`);
-            };
-          });
+          // Settings Modal (minimal controls + Check Update)
           document.getElementById("toggleEisBtn").onclick = () => {
             AppState.eisEnabled = !AppState.eisEnabled;
             syncAll();
@@ -6880,6 +7075,17 @@
           document.getElementById("toggleSoundBtn").onclick = () => {
             AppState.soundOn = !AppState.soundOn;
             syncAll();
+          };
+          document.getElementById("btnCheckUpdate").onclick = () => {
+            if (
+              window.ZeissUpdater &&
+              typeof window.ZeissUpdater.check === "function"
+            ) {
+              toast("Đang kiểm tra cập nhật...");
+              window.ZeissUpdater.check(true);
+            } else {
+              toast("Không kết nối được trình cập nhật");
+            }
           };
 
           // Electronic Horizon Sensor (Sony Pro)
