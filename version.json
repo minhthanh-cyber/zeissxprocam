@@ -1,28 +1,28 @@
 {
-  "version": "1.0.2",
-  "versionCode": 3,
+  "version": "1.0.3",
+  "versionCode": 4,
   "forceUpdate": false,
   "apkUrl": "https://minhthanh-cyber.github.io/zeissxprocam/Zeiss-Pro.apk",
   "changelog": [
-    "\u0110\u1ed5i t\u00ean ch\u00ednh th\u1ee9c th\u00e0nh Zeiss Pro",
-    "N\u00e2ng c\u1ea5p bi\u1ec3u t\u01b0\u1ee3ng logo \u1ed1ng k\u00ednh s\u1eafc n\u00e9t cho Android & iOS",
-    "H\u1ed7 tr\u1ee3 t\u1ea3i tr\u1ef1c ti\u1ebfp kh\u00f4ng qua trang trung gian"
+    "Kh\u00f3a khung h\u00ecnh v\u00e0 ch\u1ec9 xoay icon m\u01b0\u1ee3t khi quay ngang \u0111i\u1ec7n tho\u1ea1i",
+    "B\u1ed9 zoom 0.6x / 1x / 2.9x / 4.4x \u0111\u1ed5i ti\u00eau c\u1ef1 24-135mm & b\u00e1nh r\u0103ng crop c\u1ea3m bi\u1ebfn",
+    "T\u01b0\u01a1ng th\u00edch c\u1ea3m bi\u1ebfn theo model m\u00e1y, l\u01b0u th\u1eb3ng Th\u01b0 vi\u1ec7n v\u00e0 t\u1eaft m\u1eb7c \u0111\u1ecbnh watermark"
   ],
   "changelogI18n": {
     "vi": [
-      "\u0110\u1ed5i t\u00ean ch\u00ednh th\u1ee9c th\u00e0nh Zeiss Pro",
-      "N\u00e2ng c\u1ea5p bi\u1ec3u t\u01b0\u1ee3ng logo \u1ed1ng k\u00ednh s\u1eafc n\u00e9t cho Android & iOS",
-      "H\u1ed7 tr\u1ee3 t\u1ea3i tr\u1ef1c ti\u1ebfp kh\u00f4ng qua trang trung gian"
+      "Kh\u00f3a khung h\u00ecnh v\u00e0 ch\u1ec9 xoay icon m\u01b0\u1ee3t khi quay ngang \u0111i\u1ec7n tho\u1ea1i",
+      "B\u1ed9 zoom 0.6x / 1x / 2.9x / 4.4x \u0111\u1ed5i ti\u00eau c\u1ef1 24-135mm & b\u00e1nh r\u0103ng crop c\u1ea3m bi\u1ebfn",
+      "T\u01b0\u01a1ng th\u00edch c\u1ea3m bi\u1ebfn theo model m\u00e1y, l\u01b0u th\u1eb3ng Th\u01b0 vi\u1ec7n v\u00e0 t\u1eaft m\u1eb7c \u0111\u1ecbnh watermark"
     ],
     "en": [
-      "Official rebrand to Zeiss Pro",
-      "Polished high-contrast optical lens app icon for Android & iOS",
-      "Direct instant download links enabled"
+      "Locked camera frame with smooth icon-only landscape rotation",
+      "Photo zoom 0.6x / 1x / 2.9x / 4.4x cycling 24-135mm & long-press sensor-crop wheel",
+      "Device sensor optimization, direct gallery save, and opt-in watermark toggle"
     ],
     "zh": [
-      "\u6b63\u5f0f\u66f4\u540d\u4e3a Zeiss Pro",
-      "\u5347\u7ea7 Android \u4e0e iOS \u9ad8\u6e05\u955c\u5934\u5e94\u7528\u56fe\u6807",
-      "\u652f\u6301\u76f4\u94fe\u4e00\u952e\u4e0b\u8f7d"
+      "\u9501\u5b9a\u53d6\u666f\u754c\u9762\uff0c\u6a2a\u5c4f\u65f6\u4ec5\u5e73\u6ed1\u65cb\u8f6c\u56fe\u6807",
+      "\u7167\u7247\u6a21\u5f0f 0.6x / 1x / 2.9x / 4.4x \u5207\u6362 24-135mm \u7126\u6bb5\u4e0e\u957f\u6309\u9f7f\u8f6e\u53d8\u7126",
+      "\u6309\u673a\u578b\u9002\u914d\u4f20\u611f\u5668\u3001\u76f4\u5b58\u76f8\u518c\u5e76\u9ed8\u8ba4\u5173\u95ed\u6c34\u5370"
     ]
   }
 }

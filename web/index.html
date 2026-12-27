@@ -794,6 +794,27 @@
         color: var(--gold);
       }
 
+      #photoFocalBadge {
+        position: absolute;
+        bottom: 62px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.58);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        color: var(--ios-yellow);
+        pointer-events: none;
+        white-space: nowrap;
+        transition: opacity 0.18s ease;
+      }
+      #overlayPhoto.ios-dial-open #photoFocalBadge {
+        opacity: 0;
+      }
+
       #photoZoomBar {
         position: absolute;
         bottom: 14px;
@@ -801,30 +822,32 @@
         transform: translateX(-50%);
         display: flex;
         align-items: center;
-        gap: 2px;
+        gap: 3px;
         padding: 4px 6px;
         border-radius: 999px;
         touch-action: none;
       }
       .zoom-pill {
-        min-width: 34px;
-        height: 30px;
-        padding: 0 7px;
+        min-width: 44px;
+        height: 32px;
+        padding: 0 8px;
         border-radius: 999px;
         font-size: 11px;
         font-weight: 600;
-        color: rgba(255, 255, 255, 0.8);
+        color: rgba(255, 255, 255, 0.85);
         display: flex;
         align-items: center;
         justify-content: center;
+        white-space: nowrap;
         transition:
           background 0.15s ease,
-          color 0.15s ease;
+          color 0.15s ease,
+          transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       }
       .zoom-pill.active {
-        background: rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.2);
         color: var(--ios-yellow);
-        font-weight: 700;
+        font-weight: 800;
       }
 
       #iosZoomDial {
@@ -1909,8 +1932,9 @@
         opacity: 1;
       }
     </style>
-      <script src="./system-adapt.js" defer></script>
-</head>
+    <script src="./system-adapt.js" defer></script>
+    <script src="./pro-camera-engine.js" defer></script>
+  </head>
   <body>
     <div id="appShell">
       <!-- ==================== TOP BAR ==================== -->
@@ -1920,6 +1944,7 @@
           <button
             id="btnFlash"
             class="top-icon-btn"
+            data-rotate-icon
             aria-label="Đèn Flash"
             title="Đèn Flash"
           >
@@ -1930,6 +1955,7 @@
           <button
             id="btnLivePhoto"
             class="top-icon-btn"
+            data-rotate-icon
             aria-label="Live Photo"
             title="Live Photo"
           >
@@ -1942,6 +1968,7 @@
           <button
             id="btnAiMenu"
             class="top-icon-btn active"
+            data-rotate-icon
             aria-label="AI 4 Mùa & Xử lý ảnh"
             title="AI 4 Mùa & ISP"
           >
@@ -1952,7 +1979,8 @@
           </button>
           <button
             id="btnWatermarkMenu"
-            class="top-icon-btn active"
+            class="top-icon-btn"
+            data-rotate-icon
             aria-label="Watermark Vivo"
             title="Khung Watermark"
           >
@@ -1965,6 +1993,7 @@
           <button
             id="btnSettings"
             class="top-icon-btn"
+            data-rotate-icon
             aria-label="Cài đặt"
             title="Cài đặt & Hệ thống"
           >
@@ -1981,6 +2010,7 @@
             <button
               id="btnSonyMode"
               class="sony-mode-badge"
+              data-rotate-icon
               aria-label="Chọn chế độ phơi sáng P S M"
             >
               <span id="sonyModeText">M</span>
@@ -1990,6 +2020,7 @@
             <button
               id="btnSonyTopFlash"
               class="sony-flash-btn"
+              data-rotate-icon
               aria-label="Đèn Flash Pro"
             >
               <svg class="ico" viewBox="0 0 24 24">
@@ -2014,7 +2045,9 @@
             </div>
           </div>
 
-          <button id="btnSonyMenu" class="sony-menu-btn">MENU</button>
+          <button id="btnSonyMenu" class="sony-menu-btn" data-rotate-icon>
+            MENU
+          </button>
         </div>
       </header>
 
@@ -2070,16 +2103,21 @@
           <button
             id="btnPhotoEv"
             class="corner-pill-btn liquid-glass tabular"
+            data-rotate-icon
             title="Kéo dọc để chỉnh ±EV"
           >
             <span>±</span><span id="photoEvVal">0.0</span>
           </button>
 
+          <div id="photoFocalBadge" class="tabular" data-rotate-icon>
+            24mm · 1.0×
+          </div>
           <div id="photoZoomBar" class="liquid-glass tabular"></div>
 
           <button
             id="btnPhotoLut"
             class="corner-pill-btn liquid-glass"
+            data-rotate-icon
             title="Bảng màu LUT"
           >
             <svg
@@ -2093,7 +2131,7 @@
           </button>
         </div>
 
-        <!-- iOS Semi-Circular Curved Zoom Dial (Photo Mode 1x - 100x) -->
+        <!-- iOS Semi-Circular Curved Zoom Dial (Photo Mode 0.6x - maxSharpZoom) -->
         <div id="iosZoomDial" class="dial-hidden">
           <canvas id="iosZoomCanvas"></canvas>
         </div>
@@ -2103,6 +2141,7 @@
           <button
             id="btnPortraitInfo"
             class="liquid-glass"
+            data-rotate-icon
             title="Thông số chân dung"
           >
             i
@@ -2111,6 +2150,7 @@
           <div class="vivo-side-stack">
             <button
               id="btnVivoAperture"
+              data-rotate-icon
               title="Chạm hoặc kéo dọc chỉnh khẩu độ"
             >
               <span id="vivoApText" class="vivo-ap-top tabular">ƒ2.8</span>
@@ -2120,6 +2160,7 @@
             <button
               id="btnPortraitBeauty"
               class="vivo-circle-btn liquid-glass"
+              data-rotate-icon
               title="Làm mịn da & Ánh sáng"
             >
               <span class="active-dot"></span>
@@ -2133,6 +2174,7 @@
             <button
               id="btnPortraitLut"
               class="vivo-circle-btn liquid-glass"
+              data-rotate-icon
               title="Bộ lọc phim LUT"
             >
               <span class="active-dot"></span>
@@ -2145,6 +2187,7 @@
             <button
               id="btnPortraitBokeh"
               class="vivo-circle-btn liquid-glass"
+              data-rotate-icon
               title="Phong cách Bokeh ZEISS"
             >
               <span class="active-dot"></span>
@@ -2388,7 +2431,7 @@
       <footer id="bottomDeck">
         <div class="shutter-row">
           <div class="shutter-left">
-            <button id="btnGallery" aria-label="Thư viện ảnh">
+            <button id="btnGallery" data-rotate-icon aria-label="Thư viện ảnh">
               <svg id="galleryEmptyIcon" class="ico" viewBox="0 0 24 24">
                 <rect x="3" y="5" width="18" height="14" rx="2.5" />
                 <circle cx="8.5" cy="10" r="1.5" />
@@ -2406,6 +2449,7 @@
           <div class="shutter-right">
             <button
               id="btnFlip"
+              data-rotate-icon
               aria-label="Đổi camera trước sau"
               title="Đổi camera"
             >
@@ -2417,15 +2461,33 @@
               </svg>
             </button>
 
-            <button id="btnSonyFn" class="sony-rect-btn hidden">Fn</button>
-            <button id="btnSonyDisp" class="sony-rect-btn hidden">DISP</button>
+            <button
+              id="btnSonyFn"
+              class="sony-rect-btn hidden"
+              data-rotate-icon
+            >
+              Fn
+            </button>
+            <button
+              id="btnSonyDisp"
+              class="sony-rect-btn hidden"
+              data-rotate-icon
+            >
+              DISP
+            </button>
           </div>
         </div>
 
         <nav id="modeBar" aria-label="Chế độ camera">
-          <button class="mode-tab" data-mode="portrait">Chân dung</button>
-          <button class="mode-tab active" data-mode="photo">Ảnh</button>
-          <button class="mode-tab" data-mode="pro">Chuyên nghiệp</button>
+          <button class="mode-tab" data-mode="portrait" data-rotate-icon>
+            Chân dung
+          </button>
+          <button class="mode-tab active" data-mode="photo" data-rotate-icon>
+            Ảnh
+          </button>
+          <button class="mode-tab" data-mode="pro" data-rotate-icon>
+            Chuyên nghiệp
+          </button>
         </nav>
       </footer>
 
@@ -2517,7 +2579,7 @@
           <div class="card">
             <div class="row-between">
               <span>Bật khung Watermark khi chụp</span>
-              <button id="wmToggleBtn" class="pill-toggle on">ĐANG BẬT</button>
+              <button id="wmToggleBtn" class="pill-toggle">ĐÃ TẮT</button>
             </div>
             <div
               style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"
@@ -2679,6 +2741,10 @@
               <span>Âm thanh màn trập & bánh xe</span>
               <button id="toggleSoundBtn" class="pill-toggle on">BẬT</button>
             </div>
+            <div class="row-between">
+              <span>Watermark khi chụp (mặc định tắt)</span>
+              <button id="toggleWatermarkBtn" class="pill-toggle">TẮT</button>
+            </div>
           </div>
 
           <div class="card">
@@ -2789,9 +2855,52 @@
       /* =========================================================================
        1. CONSTANTS & CONFIGURATION
     ========================================================================= */
+      const MIN_PHOTO_ZOOM = 0.6;
       const MAX_PHOTO_ZOOM = 100.0;
-      const PHOTO_ZOOM_BAR_STOPS = [1, 2, 5, 10, 30];
-      const IOS_DIAL_STOPS = [1, 2, 5, 10, 20, 30, 60, 100];
+      const DEFAULT_PHOTO_ZOOMS = [
+        { id: "0.6x", label: "0.6x", stops: [{ zoom: 0.6, mm: 14 }] },
+        {
+          id: "1x",
+          label: "1x",
+          stops: [
+            { zoom: 1.0, mm: 24 },
+            { zoom: 1.17, mm: 28 },
+            { zoom: 1.46, mm: 35 },
+          ],
+        },
+        {
+          id: "2.9x",
+          label: "2.9x",
+          stops: [
+            { zoom: 2.9, mm: 70 },
+            { zoom: 3.54, mm: 85 },
+          ],
+        },
+        {
+          id: "4.4x",
+          label: "4.4x",
+          stops: [
+            { zoom: 4.4, mm: 105 },
+            { zoom: 5.0, mm: 120 },
+            { zoom: 5.63, mm: 135 },
+          ],
+        },
+      ];
+      function getPhotoZoomGroups() {
+        return Array.isArray(window.ZEISS_PHOTO_ZOOMS) &&
+          window.ZEISS_PHOTO_ZOOMS.length > 0
+          ? window.ZEISS_PHOTO_ZOOMS
+          : DEFAULT_PHOTO_ZOOMS;
+      }
+      function isWatermarkEnabled() {
+        if (
+          window.ZeissWatermark &&
+          typeof window.ZeissWatermark.isEnabled === "function"
+        ) {
+          return window.ZeissWatermark.isEnabled();
+        }
+        return !!AppState.watermark.enabled;
+      }
 
       const PORTRAIT_CLUSTERS = [
         { id: "1x", label: "1x", baseZoom: 1.0, focals: [24, 28, 35] },
@@ -2967,12 +3076,12 @@
           zebra: false,
         },
         zoomState: {
-          photo: { zoom: 1.0 },
+          photo: { zoom: 1.0, groupIdx: 1, stopIdx: 0, customZoom: false },
           portrait: { clusterIdx: 0, focalIdx: 0 },
           pro: { clusterIdx: 0, focalIdx: 0 },
         },
         watermark: {
-          enabled: true,
+          enabled: false,
           style: "zeiss",
           deviceName: "vivo X100 Pro",
           signature: "Nguyễn Bùi Linh",
@@ -2987,15 +3096,24 @@
           localStorage.getItem("zeissx_wm_v2") || "null",
         );
         if (savedWm && typeof savedWm === "object") {
-          Object.assign(AppState.watermark, savedWm);
+          const { enabled: _ignoredEnabled, ...restWm } = savedWm;
+          Object.assign(AppState.watermark, restWm);
         }
       } catch (_) {}
+      AppState.watermark.enabled =
+        window.ZeissWatermark &&
+        typeof window.ZeissWatermark.isEnabled === "function"
+          ? window.ZeissWatermark.isEnabled()
+          : false;
 
       function saveWatermarkPrefs() {
         try {
           localStorage.setItem(
             "zeissx_wm_v2",
-            JSON.stringify(AppState.watermark),
+            JSON.stringify({
+              ...AppState.watermark,
+              enabled: isWatermarkEnabled(),
+            }),
           );
         } catch (_) {}
       }
@@ -3111,21 +3229,48 @@
           return mode === "pro" ? PRO_CLUSTERS : PORTRAIT_CLUSTERS;
         }
 
+        function getMaxPhotoZoom() {
+          const info = CameraHAL.getSensorInfo();
+          if (info && typeof info.maxSharpZoom === "number") {
+            return Math.max(5.63, Math.min(MAX_PHOTO_ZOOM, info.maxSharpZoom));
+          }
+          return 6.0;
+        }
+
         function getOpticalState(mode = AppState.mode) {
+          const info = CameraHAL.getSensorInfo();
+          const hwMin = info ? info.hwZoomMin : 1.0;
+          const hwMax = info ? info.hwZoomMax : CameraHAL.getMaxHwZoom();
+          const supportsHw = info ? info.supportsHardwareZoom : hwMax > hwMin;
+
           if (mode === "photo") {
+            const maxZ = getMaxPhotoZoom();
             const z = Math.max(
-              1.0,
-              Math.min(MAX_PHOTO_ZOOM, AppState.zoomState.photo.zoom),
+              MIN_PHOTO_ZOOM,
+              Math.min(maxZ, AppState.zoomState.photo.zoom),
             );
-            const hwMax = CameraHAL.getMaxHwZoom();
-            const hwZoom = Math.min(z, hwMax);
-            const digitalZoom = Math.max(1.0, z / hwZoom);
+            const hwZoom = supportsHw
+              ? Math.min(Math.max(z, hwMin), hwMax)
+              : 1.0;
+            const digitalZoom = supportsHw
+              ? z > hwMax
+                ? z / hwMax
+                : 1.0
+              : z > 1.0
+                ? z
+                : 1.0;
+            const groups = getPhotoZoomGroups();
+            const g = groups[AppState.zoomState.photo.groupIdx];
+            const stop =
+              !AppState.zoomState.photo.customZoom && g
+                ? g.stops[AppState.zoomState.photo.stopIdx]
+                : null;
             return {
               totalZoom: z,
               hwZoom,
               digitalZoom,
-              eqFocalMm: Math.round(z * 24),
-              cluster: null,
+              eqFocalMm: stop ? stop.mm : Math.round(z * 24),
+              cluster: g || null,
             };
           }
           const clusters = getClusters(mode);
@@ -3133,9 +3278,10 @@
           const cluster = clusters[st.clusterIdx] || clusters[0];
           const focal = cluster.focals[st.focalIdx] || cluster.focals[0];
           const totalZoom = Math.max(1.0, focal / 24);
-          const hwMax = CameraHAL.getMaxHwZoom();
-          const hwZoom = Math.min(totalZoom, hwMax);
-          const digitalZoom = Math.max(1.0, totalZoom / hwZoom);
+          const hwZoom = supportsHw
+            ? Math.min(Math.max(totalZoom, hwMin), hwMax)
+            : 1.0;
+          const digitalZoom = Math.max(1.0, totalZoom / Math.max(1.0, hwZoom));
           return {
             totalZoom,
             hwZoom,
@@ -3145,10 +3291,52 @@
           };
         }
 
-        function setPhotoZoom(z) {
-          AppState.zoomState.photo.zoom = Math.max(
-            1.0,
-            Math.min(MAX_PHOTO_ZOOM, z),
+        function setPhotoZoom(z, isCustom = true) {
+          const maxZ = getMaxPhotoZoom();
+          const clamped = Math.max(MIN_PHOTO_ZOOM, Math.min(maxZ, z));
+          AppState.zoomState.photo.zoom = clamped;
+          AppState.zoomState.photo.customZoom = isCustom;
+          if (isCustom) {
+            const groups = getPhotoZoomGroups();
+            let bestG = 0,
+              bestS = 0,
+              bestD = Infinity;
+            groups.forEach((g, gi) => {
+              g.stops.forEach((s, si) => {
+                const d = Math.abs(Math.log(s.zoom) - Math.log(clamped));
+                if (d < bestD) {
+                  bestD = d;
+                  bestG = gi;
+                  bestS = si;
+                }
+              });
+            });
+            AppState.zoomState.photo.groupIdx = bestG;
+            AppState.zoomState.photo.stopIdx = bestS;
+          }
+          return getOpticalState("photo");
+        }
+
+        function tapPhotoGroup(idx) {
+          const groups = getPhotoZoomGroups();
+          const st = AppState.zoomState.photo;
+          const targetIdx = Math.max(0, Math.min(groups.length - 1, idx));
+          const group = groups[targetIdx];
+          if (!group || !group.stops.length) return getOpticalState("photo");
+
+          if (st.groupIdx === targetIdx && !st.customZoom) {
+            st.stopIdx =
+              group.stops.length > 1
+                ? (st.stopIdx + 1) % group.stops.length
+                : 0;
+          } else {
+            st.groupIdx = targetIdx;
+            st.stopIdx = 0;
+          }
+          st.customZoom = false;
+          st.zoom = Math.max(
+            MIN_PHOTO_ZOOM,
+            Math.min(getMaxPhotoZoom(), group.stops[st.stopIdx].zoom),
           );
           return getOpticalState("photo");
         }
@@ -3166,7 +3354,7 @@
         }
 
         function applyPinch(mode, targetZ) {
-          if (mode === "photo") return setPhotoZoom(targetZ);
+          if (mode === "photo") return setPhotoZoom(targetZ, true);
           const clusters = getClusters(mode);
           const targetMm = targetZ * 24;
           let bestC = 0,
@@ -3189,8 +3377,10 @@
 
         return {
           getClusters,
+          getMaxPhotoZoom,
           getOpticalState,
           setPhotoZoom,
+          tapPhotoGroup,
           tapCluster,
           applyPinch,
         };
@@ -3376,6 +3566,7 @@
         let stream = null;
         let track = null;
         let caps = {};
+        let sensorInfo = null;
         let sensorW = 1920,
           sensorH = 1080;
         let hwApplyTimer = null;
@@ -3398,9 +3589,13 @@
           stream = null;
           track = null;
           caps = {};
+          sensorInfo = null;
         }
 
         function getMaxHwZoom() {
+          if (sensorInfo && typeof sensorInfo.hwZoomMax === "number") {
+            return Math.max(1.0, sensorInfo.hwZoomMax);
+          }
           return caps.zoom && typeof caps.zoom.max === "number"
             ? Math.max(1.0, caps.zoom.max)
             : 1.0;
@@ -3435,7 +3630,25 @@
             ? { deviceId: { exact: AppState.selectedDeviceId } }
             : { facingMode: { ideal: AppState.facingMode } };
 
-          const attempts = [
+          const attempts = [];
+          if (
+            window.ZeissSensorProfile &&
+            typeof window.ZeissSensorProfile.getOptimalConstraints ===
+              "function"
+          ) {
+            const optC = window.ZeissSensorProfile.getOptimalConstraints(
+              AppState.facingMode,
+            );
+            if (AppState.selectedDeviceId && optC && optC.video) {
+              optC.video = {
+                ...optC.video,
+                deviceId: { exact: AppState.selectedDeviceId },
+              };
+              delete optC.video.facingMode;
+            }
+            attempts.push(optC);
+          }
+          attempts.push(
             {
               video: {
                 ...baseFacing,
@@ -3456,7 +3669,7 @@
             },
             { video: { facingMode: AppState.facingMode }, audio: false },
             { video: true, audio: false },
-          ];
+          );
 
           let lastErr = null;
           for (let i = 0; i < attempts.length; i++) {
@@ -3514,13 +3727,31 @@
           });
 
           const st = track.getSettings ? track.getSettings() : {};
-          sensorW = video.videoWidth || st.width || 1280;
-          sensorH = video.videoHeight || st.height || 720;
           caps = track.getCapabilities ? track.getCapabilities() || {} : {};
+          if (
+            window.ZeissSensorProfile &&
+            typeof window.ZeissSensorProfile.inspectTrack === "function"
+          ) {
+            sensorInfo = window.ZeissSensorProfile.inspectTrack(track);
+            sensorW = video.videoWidth || sensorInfo.nativeWidth || 1280;
+            sensorH = video.videoHeight || sensorInfo.nativeHeight || 720;
+          } else {
+            sensorInfo = null;
+            sensorW = video.videoWidth || st.width || 1280;
+            sensorH = video.videoHeight || st.height || 720;
+          }
 
           const sensorEl = document.getElementById("sysSensorText");
           if (sensorEl) {
-            sensorEl.textContent = `${sensorW}×${sensorH} · HW Zoom ${getMaxHwZoom().toFixed(1)}x`;
+            const devLabel =
+              sensorInfo && sensorInfo.device && sensorInfo.device.label
+                ? `${sensorInfo.device.label} · `
+                : "";
+            const maxSharp =
+              sensorInfo && sensorInfo.maxSharpZoom
+                ? ` · Nét tối đa ${sensorInfo.maxSharpZoom.toFixed(1)}x`
+                : "";
+            sensorEl.textContent = `${devLabel}${sensorW}×${sensorH} · HW ${getMaxHwZoom().toFixed(1)}x${maxSharp}`;
           }
 
           document.getElementById("launchOverlay").classList.add("hidden");
@@ -3536,9 +3767,28 @@
           clearTimeout(hwApplyTimer);
           hwApplyTimer = setTimeout(() => {
             if (!track || track.readyState !== "live") return;
-            const adv = {};
             const opt = ZoomEngine.getOpticalState(AppState.mode);
-            if (caps.zoom) {
+
+            // Smart sensor zoom: prioritize hardware optical zoom before residual center crop
+            if (
+              window.ZeissSensorProfile &&
+              typeof window.ZeissSensorProfile.applySmartZoom === "function"
+            ) {
+              const smart = window.ZeissSensorProfile.applySmartZoom(
+                track,
+                opt.totalZoom,
+              );
+              if (smart && smart.sensorInfo) sensorInfo = smart.sensorInfo;
+            }
+
+            const adv = {};
+            if (
+              caps.zoom &&
+              !(
+                window.ZeissSensorProfile &&
+                typeof window.ZeissSensorProfile.applySmartZoom === "function"
+              )
+            ) {
               adv.zoom = Math.max(
                 caps.zoom.min || 1,
                 Math.min(caps.zoom.max || 1, opt.hwZoom),
@@ -3559,7 +3809,7 @@
             if (Object.keys(adv).length > 0) {
               track.applyConstraints({ advanced: [adv] }).catch(() => {});
             }
-          }, 55);
+          }, 45);
         }
 
         async function enumerateLenses() {
@@ -3607,6 +3857,8 @@
           stop,
           applyHardwareConstraints,
           getMaxHwZoom,
+          getSensorInfo: () => sensorInfo,
+          getTrack: () => track,
           isRunning: () => !!track && track.readyState === "live",
         };
       })();
@@ -4121,13 +4373,21 @@
             }
           }
 
+          // Never upscale beyond native sensor/rendered crop pixels to prevent blur
+          const info = CameraHAL.getSensorInfo();
+          const sensorCap = info
+            ? Math.max(info.nativeWidth || sw, info.nativeHeight || sh)
+            : maxDim;
+          const safeLimit = Math.min(maxDim, sensorCap);
+          const scale = Math.min(1, safeLimit / Math.max(sw, sh));
+
           const out = document.createElement("canvas");
-          const scale = Math.min(1, maxDim / Math.max(sw, sh));
           out.width = Math.max(1, Math.round(sw * scale));
           out.height = Math.max(1, Math.round(sh * scale));
-          out
-            .getContext("2d")
-            .drawImage(canvas, sx, sy, sw, sh, 0, 0, out.width, out.height);
+          const ctx = out.getContext("2d");
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(canvas, sx, sy, sw, sh, 0, 0, out.width, out.height);
           return out;
         }
 
@@ -4345,9 +4605,10 @@
         }
 
         async function compose(photoCanvas, exif, styleOverride = null) {
+          const wmOn = isWatermarkEnabled();
           const style =
             styleOverride === null
-              ? AppState.watermark.enabled
+              ? wmOn
                 ? AppState.watermark.style
                 : "off"
               : styleOverride;
@@ -4596,12 +4857,15 @@
 
         async function addPhoto(
           rawCanvas,
-          processedCanvas,
+          finalCanvas,
           exif,
           liveBlob = null,
           format = "PNG",
+          alreadyComposed = false,
         ) {
-          const wmCanvas = await WatermarkEngine.compose(processedCanvas, exif);
+          const wmCanvas = alreadyComposed
+            ? finalCanvas
+            : await WatermarkEngine.compose(finalCanvas, exif);
           const rawBlob = await canvasToBlob(rawCanvas, "image/jpeg", 0.9);
           const exportMime = format === "JPEG" ? "image/jpeg" : "image/png";
           const finalBlob = await canvasToBlob(
@@ -4609,8 +4873,9 @@
             exportMime,
             exportMime === "image/jpeg" ? 0.94 : 1.0,
           );
-          if (wmCanvas !== processedCanvas) freeCanvas(wmCanvas);
-          if (processedCanvas !== rawCanvas) freeCanvas(processedCanvas);
+          if (wmCanvas !== finalCanvas) freeCanvas(wmCanvas);
+          if (finalCanvas !== rawCanvas && !alreadyComposed)
+            freeCanvas(finalCanvas);
 
           const item = {
             id: Date.now(),
@@ -4622,9 +4887,7 @@
             ext: exportMime === "image/jpeg" ? "jpg" : "png",
             liveUrl: liveBlob ? URL.createObjectURL(liveBlob) : null,
             seasonId: AppState.seasonId,
-            wmStyle: AppState.watermark.enabled
-              ? AppState.watermark.style
-              : "off",
+            wmStyle: isWatermarkEnabled() ? AppState.watermark.style : "off",
           };
 
           items.unshift(item);
@@ -4831,7 +5094,7 @@
       })();
 
       /* =========================================================================
-       12. iOS CURVED SEMI-CIRCULAR ZOOM DIAL (1.0x - 100.0x)
+       12. PRECISION ARC ZOOM DIAL (0.6x - maxSharpZoom)
     ========================================================================= */
       const IosZoomDial = (() => {
         const container = document.getElementById("iosZoomDial");
@@ -4840,6 +5103,23 @@
         let visible = false;
         let hideTimer = null;
         let lastTick = -1;
+
+        function getRange() {
+          const minZ = MIN_PHOTO_ZOOM;
+          const maxZ = ZoomEngine.getMaxPhotoZoom();
+          const logSpan = Math.log(maxZ / minZ);
+          return { minZ, maxZ, logSpan: Math.max(0.01, logSpan) };
+        }
+
+        function getStops(minZ, maxZ) {
+          const base = [0.6, 1, 1.46, 2, 2.9, 3.54, 4.4, 5, 5.63];
+          const extra = [6, 8, 10, 15, 20, 30, 50, 100];
+          const all = base.concat(extra).filter((s) => s >= minZ && s <= maxZ);
+          if (all.length === 0 || all[all.length - 1] < maxZ - 0.15) {
+            all.push(Number(maxZ.toFixed(1)));
+          }
+          return all;
+        }
 
         function formatZoom(z) {
           const r = z >= 10 ? Math.round(z) : Math.round(z * 10) / 10;
@@ -4864,16 +5144,25 @@
           return { w, h, dpr, topPad, R, cx: halfW, cy: topPad + R };
         }
 
+        function toLogNorm(z) {
+          const { minZ, maxZ, logSpan } = getRange();
+          return Math.log(Math.max(minZ, Math.min(maxZ, z)) / minZ) / logSpan;
+        }
+
         function draw() {
           const ctx = canvas.getContext("2d");
           const { w, h, dpr, topPad, R, cx, cy } = getMetrics();
           ctx.clearRect(0, 0, w, h);
 
-          const z = AppState.zoomState.photo.zoom;
+          const { minZ, maxZ, logSpan } = getRange();
+          const z = Math.max(
+            minZ,
+            Math.min(maxZ, AppState.zoomState.photo.zoom),
+          );
           const opt = ZoomEngine.getOpticalState("photo");
           const tier = TeleStabilizer.getTier(z, "photo");
-          const logMax = Math.log(MAX_PHOTO_ZOOM);
-          const curLog = Math.log(z) / logMax;
+          const curLog = Math.log(z / minZ) / logSpan;
+          const stops = getStops(minZ, maxZ);
 
           ctx.save();
           ctx.beginPath();
@@ -4890,38 +5179,40 @@
             cy,
             R,
           );
-          bg.addColorStop(0, "rgba(0,0,0,0.40)");
-          bg.addColorStop(0.8, "rgba(0,0,0,0.62)");
-          bg.addColorStop(1, "rgba(0,0,0,0.74)");
+          bg.addColorStop(0, "rgba(0,0,0,0.44)");
+          bg.addColorStop(0.8, "rgba(0,0,0,0.68)");
+          bg.addColorStop(1, "rgba(0,0,0,0.82)");
           ctx.fillStyle = bg;
           ctx.fill();
           ctx.clip();
 
           ctx.beginPath();
           ctx.arc(cx, cy, R - 0.5 * dpr, Math.PI, Math.PI * 2, false);
-          ctx.strokeStyle = "rgba(255,255,255,0.16)";
+          ctx.strokeStyle = "rgba(255,255,255,0.2)";
           ctx.lineWidth = 1 * dpr;
           ctx.stroke();
 
-          for (let i = 0; i <= 72; i++) {
-            const ang = (i / 72 - curLog) * RAD_PER_LOG;
+          const totalTicks = 60;
+          for (let i = 0; i <= totalTicks; i++) {
+            const ang = (i / totalTicks - curLog) * RAD_PER_LOG;
             if (Math.abs(ang) > 1.05) continue;
             const a = Math.max(0, 1 - Math.pow(Math.abs(ang) / 1.04, 2.2));
             ctx.save();
             ctx.translate(cx, cy);
             ctx.rotate(ang);
-            ctx.strokeStyle = `rgba(255,255,255,${(0.36 * a).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(255,255,255,${(0.38 * a).toFixed(3)})`;
             ctx.lineWidth = 1.15 * dpr;
             ctx.beginPath();
             ctx.moveTo(0, -(R - 5 * dpr));
-            ctx.lineTo(0, -(R - 18 * dpr));
+            ctx.lineTo(0, -(R - 17 * dpr));
             ctx.stroke();
             ctx.restore();
           }
 
-          for (let s = 0; s < IOS_DIAL_STOPS.length; s++) {
-            const stop = IOS_DIAL_STOPS[s];
-            const ang = (Math.log(stop) / logMax - curLog) * RAD_PER_LOG;
+          for (let s = 0; s < stops.length; s++) {
+            const stop = stops[s];
+            const ang =
+              (Math.log(stop / minZ) / logSpan - curLog) * RAD_PER_LOG;
             if (Math.abs(ang) > 1.04) continue;
             const edgeA = Math.max(0, 1 - Math.pow(Math.abs(ang) / 1.02, 2.2));
             const centerFade = Math.min(
@@ -4943,11 +5234,15 @@
               ctx.textAlign = "center";
               ctx.textBaseline = "middle";
               ctx.fillStyle = `rgba(255,255,255,${(0.95 * lblA).toFixed(3)})`;
-              ctx.font = `600 ${Math.round(13 * dpr)}px -apple-system, BlinkMacSystemFont, sans-serif`;
-              ctx.fillText(String(stop), 0, -(R - 36 * dpr));
-              ctx.fillStyle = `rgba(255,255,255,${(0.45 * lblA).toFixed(3)})`;
-              ctx.font = `500 ${Math.round(9 * dpr)}px -apple-system, BlinkMacSystemFont, sans-serif`;
-              ctx.fillText(`${stop * 24} MM`, 0, -(R - 51 * dpr));
+              ctx.font = `600 ${Math.round(12.5 * dpr)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+              const stopTxt =
+                stop < 1 || stop % 1 !== 0
+                  ? `${stop.toFixed(1).replace(/\.0$/, "")}x`
+                  : `${stop}x`;
+              ctx.fillText(stopTxt, 0, -(R - 36 * dpr));
+              ctx.fillStyle = `rgba(255,255,255,${(0.48 * lblA).toFixed(3)})`;
+              ctx.font = `500 ${Math.round(8.5 * dpr)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+              ctx.fillText(`${Math.round(stop * 24)}mm`, 0, -(R - 50 * dpr));
             }
             ctx.restore();
           }
@@ -4963,17 +5258,17 @@
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillStyle = "#ffd60a";
-          ctx.font = `600 ${Math.round(16.5 * dpr)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.font = `700 ${Math.round(17 * dpr)}px -apple-system, BlinkMacSystemFont, sans-serif`;
           ctx.fillText(formatZoom(z), cx, topPad + 36 * dpr);
 
           const sub =
             tier && AppState.eisEnabled
-              ? `${opt.eqFocalMm} MM · ${tier.label}`
-              : `${opt.eqFocalMm} MM`;
+              ? `${opt.eqFocalMm} mm · ${tier.label}`
+              : `${opt.eqFocalMm} mm · Cảm biến`;
           ctx.fillStyle =
             tier && AppState.eisEnabled
-              ? "rgba(255,214,10,0.78)"
-              : "rgba(255,255,255,0.58)";
+              ? "rgba(255,214,10,0.82)"
+              : "rgba(255,255,255,0.62)";
           ctx.font = `500 ${Math.round(10 * dpr)}px -apple-system, BlinkMacSystemFont, sans-serif`;
           ctx.fillText(sub, cx, topPad + 55 * dpr);
           ctx.restore();
@@ -4988,7 +5283,7 @@
             .getElementById("overlayPhoto")
             .classList.add("ios-dial-open");
           draw();
-          if (autoHide) scheduleHide(2000);
+          if (autoHide) scheduleHide(1500);
         }
 
         function close() {
@@ -5000,28 +5295,24 @@
             .classList.remove("ios-dial-open");
         }
 
-        function scheduleHide(ms = 2000) {
+        function scheduleHide(ms = 1500) {
           clearTimeout(hideTimer);
           hideTimer = setTimeout(close, ms);
         }
 
         function scrub(startLog, dx) {
           const { dpr, R } = getMetrics();
+          const { minZ, logSpan } = getRange();
           const pxPerLog = (R / Math.max(1, dpr)) * RAD_PER_LOG;
           const nextLog = Math.max(
             0,
-            Math.min(1, startLog - dx / Math.max(120, pxPerLog)),
+            Math.min(1, startLog - dx / Math.max(110, pxPerLog)),
           );
-          const nextZ = Math.pow(MAX_PHOTO_ZOOM, nextLog);
-          const tickIdx = Math.round(nextLog * 72);
+          const nextZ = minZ * Math.exp(nextLog * logSpan);
+          const tickIdx = Math.round(nextLog * 60);
           if (tickIdx !== lastTick) {
             lastTick = tickIdx;
-            const near = IOS_DIAL_STOPS.some(
-              (s) =>
-                Math.abs(Math.log(s) / Math.log(MAX_PHOTO_ZOOM) - nextLog) <
-                0.01,
-            );
-            SoundFX.tick(near ? 1060 : 840);
+            SoundFX.tick(tickIdx % 10 === 0 ? 1060 : 840);
           }
           UI.setPhotoZoom(nextZ, true);
         }
@@ -5037,9 +5328,7 @@
             dragging = true;
             moved = false;
             startX = e.clientX;
-            startLog =
-              Math.log(AppState.zoomState.photo.zoom) /
-              Math.log(MAX_PHOTO_ZOOM);
+            startLog = toLogNorm(AppState.zoomState.photo.zoom);
             canvas.setPointerCapture(e.pointerId);
           });
           canvas.addEventListener("pointermove", (e) => {
@@ -5057,13 +5346,15 @@
               const tx = (e.clientX - rect.left) * dpr;
               const ty = (e.clientY - rect.top) * dpr;
               if (Math.hypot(tx - cx, ty - cy) <= R + 12 * dpr) {
+                const { minZ, maxZ, logSpan } = getRange();
                 const tapAng = Math.atan2(tx - cx, cy - ty);
-                const logMax = Math.log(MAX_PHOTO_ZOOM);
-                const curLog = Math.log(AppState.zoomState.photo.zoom) / logMax;
+                const curLog = toLogNorm(AppState.zoomState.photo.zoom);
+                const stops = getStops(minZ, maxZ);
                 let best = null,
                   bestDiff = 0.24;
-                IOS_DIAL_STOPS.forEach((st) => {
-                  const a = (Math.log(st) / logMax - curLog) * RAD_PER_LOG;
+                stops.forEach((st) => {
+                  const a =
+                    (Math.log(st / minZ) / logSpan - curLog) * RAD_PER_LOG;
                   const d = Math.abs(tapAng - a);
                   if (d < bestDiff) {
                     bestDiff = d;
@@ -5076,7 +5367,7 @@
                 }
               }
             }
-            scheduleHide(2000);
+            scheduleHide(1500);
           };
           canvas.addEventListener("pointerup", end);
           canvas.addEventListener("pointercancel", end);
@@ -5087,6 +5378,7 @@
           close,
           draw,
           scrub,
+          toLogNorm,
           scheduleHide,
           bindEvents,
           isOpen: () => visible,
@@ -5180,36 +5472,58 @@
           }
         }
 
+        let photoZoomLongPressTimer = null;
+        let photoZoomLongPressed = false;
+
         function buildBars() {
+          // Photo Mode: strictly 4 zoom buttons from window.ZEISS_PHOTO_ZOOMS
           const zBar = document.getElementById("photoZoomBar");
           zBar.innerHTML = "";
-          const curZ = AppState.zoomState.photo.zoom;
-          let closestIdx = 0,
-            minDiff = Infinity;
-          PHOTO_ZOOM_BAR_STOPS.forEach((z, idx) => {
-            const d = Math.abs(z - curZ);
-            if (d < minDiff) {
-              minDiff = d;
-              closestIdx = idx;
-            }
-          });
-          PHOTO_ZOOM_BAR_STOPS.forEach((z, idx) => {
+          const groups = getPhotoZoomGroups();
+          const pState = AppState.zoomState.photo;
+          const optPhoto = ZoomEngine.getOpticalState("photo");
+
+          groups.forEach((g, idx) => {
             const btn = document.createElement("button");
-            const active = idx === closestIdx;
+            const active = pState.groupIdx === idx;
             btn.className = `zoom-pill${active ? " active" : ""}`;
-            btn.textContent =
-              active && Math.abs(curZ - z) > 0.15
-                ? `${curZ >= 10 ? Math.round(curZ) : curZ.toFixed(1)}x`
-                : `${z}x`;
-            btn.onclick = () => {
-              if (active && Math.abs(curZ - z) < 0.2) IosZoomDial.open(true);
-              else {
-                SoundFX.tick(980);
-                setPhotoZoom(z);
+            btn.setAttribute("data-rotate-icon", "");
+            btn.dataset.zoomGroupIdx = String(idx);
+
+            if (active) {
+              if (pState.customZoom) {
+                btn.textContent = `${optPhoto.totalZoom.toFixed(1).replace(/\.0$/, "")}x`;
+              } else {
+                const st = g.stops[pState.stopIdx] || g.stops[0];
+                btn.textContent = g.stops.length > 1 ? `${st.mm}mm` : g.label;
               }
+            } else {
+              btn.textContent = g.label;
+            }
+
+            btn.onclick = (e) => {
+              if (photoZoomLongPressed) {
+                photoZoomLongPressed = false;
+                e.preventDefault();
+                return;
+              }
+              SoundFX.tick(980);
+              const opt = ZoomEngine.tapPhotoGroup(idx);
+              CameraHAL.applyHardwareConstraints();
+              buildBars();
+              syncAll();
+              hud(
+                g.label,
+                `${opt.eqFocalMm}mm · ${opt.totalZoom.toFixed(opt.totalZoom < 10 ? 1 : 0)}x`,
+              );
             };
             zBar.appendChild(btn);
           });
+
+          const focalBadge = document.getElementById("photoFocalBadge");
+          if (focalBadge) {
+            focalBadge.textContent = `${optPhoto.eqFocalMm}mm · ${optPhoto.totalZoom.toFixed(optPhoto.totalZoom < 10 ? 1 : 0).replace(/\.0$/, "")}×`;
+          }
 
           ["portrait", "pro"].forEach((m) => {
             const bar = document.getElementById(
@@ -5222,6 +5536,7 @@
               const btn = document.createElement("button");
               const active = st.clusterIdx === idx;
               btn.className = `focal-pill${active ? " active" : ""}`;
+              btn.setAttribute("data-rotate-icon", "");
               btn.textContent = active ? `${c.focals[st.focalIdx]}mm` : c.label;
               btn.onclick = () => {
                 SoundFX.tick(1020);
@@ -5715,6 +6030,8 @@
         function syncAll() {
           const opt = ZoomEngine.getOpticalState(AppState.mode);
           const evTxt = `${AppState.ev > 0 ? "+" : ""}${AppState.ev.toFixed(1)}`;
+          const wmEnabled = isWatermarkEnabled();
+          AppState.watermark.enabled = wmEnabled;
 
           // Standard Top Bar
           document
@@ -5731,7 +6048,7 @@
             );
           document
             .getElementById("btnWatermarkMenu")
-            .classList.toggle("active", AppState.watermark.enabled);
+            .classList.toggle("active", wmEnabled);
 
           // Grid style
           const gridEl = document.getElementById("gridOverlay");
@@ -5922,7 +6239,7 @@
           };
           syncTog("qmenuLevelBtn", AppState.sony.levelOn);
           syncTog("qmenuSoundBtn", AppState.soundOn);
-          syncTog("qmenuWmBtn", AppState.watermark.enabled);
+          syncTog("qmenuWmBtn", wmEnabled);
           syncTog("qmenuZebraBtn", AppState.sony.zebra);
 
           // Settings modal sync
@@ -5934,6 +6251,12 @@
           syncTog("toggleEisBtn", AppState.eisEnabled);
           syncTog("toggleGridBtn", AppState.gridOn);
           syncTog("toggleSoundBtn", AppState.soundOn);
+          syncTog("toggleWatermarkBtn", wmEnabled);
+          const wmModalBtn = document.getElementById("wmToggleBtn");
+          if (wmModalBtn) {
+            wmModalBtn.classList.toggle("on", wmEnabled);
+            wmModalBtn.textContent = wmEnabled ? "ĐANG BẬT" : "ĐÃ TẮT";
+          }
         }
 
         function showFocusReticle(px, py, locked = false) {
@@ -6028,22 +6351,43 @@
           };
 
           const liveBlob = await livePromise;
+          // Only attach watermark when user explicitly enables ZeissWatermark.isEnabled()
+          const wmEnabled = isWatermarkEnabled();
+          const finalCanvas = wmEnabled
+            ? await WatermarkEngine.compose(processed, exif)
+            : processed;
+
+          // Auto-save directly to device gallery (Android DCIM/Zeiss Pro or Web/iOS download)
+          let saveRes = { ok: false };
+          if (
+            window.ZeissGallery &&
+            typeof window.ZeissGallery.saveImage === "function"
+          ) {
+            saveRes = window.ZeissGallery.saveImage(finalCanvas);
+          }
+
           await GalleryStore.addPhoto(
             bestCanvas,
-            processed,
+            finalCanvas,
             exif,
             liveBlob,
             formatLabel === "RAW+J" ? "PNG" : "JPEG",
+            true,
           );
+          if (finalCanvas !== processed && finalCanvas !== bestCanvas) {
+            finalCanvas.width = 0;
+            finalCanvas.height = 0;
+          }
+          if (processed !== bestCanvas) {
+            processed.width = 0;
+            processed.height = 0;
+          }
+
           btn.classList.remove("busy");
           toast(
-            isTele
-              ? `Đã chụp & AI Siêu Nét ${opt.totalZoom.toFixed(0)}x`
-              : liveBlob
-                ? "Đã lưu Live Photo"
-                : formatLabel === "RAW+J"
-                  ? "Đã lưu RAW+J (PNG không nén)"
-                  : "Đã lưu ảnh",
+            saveRes && saveRes.ok === false
+              ? "Đã chụp (lưu máy chưa thành công)"
+              : "Đã lưu vào Thư viện",
           );
         }
 
@@ -6202,7 +6546,14 @@
             syncAll();
           };
           document.getElementById("qmenuWmBtn").onclick = () => {
-            AppState.watermark.enabled = !AppState.watermark.enabled;
+            if (
+              window.ZeissWatermark &&
+              typeof window.ZeissWatermark.toggle === "function"
+            ) {
+              AppState.watermark.enabled = window.ZeissWatermark.toggle();
+            } else {
+              AppState.watermark.enabled = !AppState.watermark.enabled;
+            }
             saveWatermarkPrefs();
             syncAll();
           };
@@ -6393,11 +6744,10 @@
           // Watermark Studio
           const syncWmUi = () => {
             const isZ = AppState.watermark.style === "zeiss";
-            document
-              .getElementById("wmToggleBtn")
-              .classList.toggle("on", AppState.watermark.enabled);
-            document.getElementById("wmToggleBtn").textContent = AppState
-              .watermark.enabled
+            const wmOn = isWatermarkEnabled();
+            AppState.watermark.enabled = wmOn;
+            document.getElementById("wmToggleBtn").classList.toggle("on", wmOn);
+            document.getElementById("wmToggleBtn").textContent = wmOn
               ? "ĐANG BẬT"
               : "ĐÃ TẮT";
             document.getElementById("wmStyleZeiss").style.borderColor = isZ
@@ -6422,6 +6772,17 @@
             WatermarkEngine.renderPreview();
             syncAll();
           };
+          const toggleWatermarkState = () => {
+            if (
+              window.ZeissWatermark &&
+              typeof window.ZeissWatermark.toggle === "function"
+            ) {
+              AppState.watermark.enabled = window.ZeissWatermark.toggle();
+            } else {
+              AppState.watermark.enabled = !AppState.watermark.enabled;
+            }
+            syncWmUi();
+          };
           document.getElementById("wmDeviceInput").value =
             AppState.watermark.deviceName;
           document.getElementById("wmSigInput").value =
@@ -6429,10 +6790,21 @@
           document.getElementById("wmLocInput").value =
             AppState.watermark.location;
 
-          document.getElementById("wmToggleBtn").onclick = () => {
-            AppState.watermark.enabled = !AppState.watermark.enabled;
-            syncWmUi();
+          document.getElementById("wmToggleBtn").onclick = toggleWatermarkState;
+          document.getElementById("toggleWatermarkBtn").onclick = () => {
+            toggleWatermarkState();
+            toast(
+              isWatermarkEnabled()
+                ? "Đã bật Watermark khi chụp"
+                : "Đã tắt Watermark khi chụp",
+            );
           };
+          window.addEventListener("zeiss:watermarkchange", (ev) => {
+            if (ev && ev.detail && typeof ev.detail.enabled === "boolean") {
+              AppState.watermark.enabled = ev.detail.enabled;
+              syncAll();
+            }
+          });
           document.getElementById("wmStyleZeiss").onclick = () => {
             AppState.watermark.style = "zeiss";
             syncWmUi();
@@ -6679,6 +7051,7 @@
             { passive: false },
           );
 
+          // Photo Zoom Bar: tap cycles focal length, ~260ms long-press opens precision arc wheel dial
           const zBar = document.getElementById("photoZoomBar");
           let zbDown = false,
             zbSlide = false,
@@ -6688,16 +7061,26 @@
             if (AppState.mode !== "photo") return;
             zbDown = true;
             zbSlide = false;
+            photoZoomLongPressed = false;
             zbX = e.clientX;
-            zbLog =
-              Math.log(AppState.zoomState.photo.zoom) /
-              Math.log(MAX_PHOTO_ZOOM);
+            zbLog = IosZoomDial.toLogNorm(AppState.zoomState.photo.zoom);
+            clearTimeout(photoZoomLongPressTimer);
+            photoZoomLongPressTimer = setTimeout(() => {
+              if (zbDown) {
+                photoZoomLongPressed = true;
+                zbSlide = true;
+                SoundFX.tick(1060, 0.02, 0.045);
+                IosZoomDial.open(false);
+              }
+            }, 260);
           });
           zBar.addEventListener("pointermove", (e) => {
             if (!zbDown) return;
             const dx = e.clientX - zbX;
-            if (!zbSlide && Math.abs(dx) > 12) {
+            if (!zbSlide && Math.abs(dx) > 10) {
+              clearTimeout(photoZoomLongPressTimer);
               zbSlide = true;
+              photoZoomLongPressed = true;
               try {
                 zBar.setPointerCapture(e.pointerId);
               } catch (_) {}
@@ -6706,12 +7089,19 @@
             if (zbSlide) IosZoomDial.scrub(zbLog, dx);
           });
           const endZb = () => {
-            if (zbSlide) IosZoomDial.scheduleHide(2000);
+            clearTimeout(photoZoomLongPressTimer);
+            if (zbSlide || IosZoomDial.isOpen()) IosZoomDial.scheduleHide(1500);
             zbDown = false;
             zbSlide = false;
           };
           zBar.addEventListener("pointerup", endZb);
           zBar.addEventListener("pointercancel", endZb);
+          zBar.addEventListener("pointerleave", () => {
+            if (zbDown && !zbSlide) {
+              clearTimeout(photoZoomLongPressTimer);
+              zbDown = false;
+            }
+          });
         }
 
         function init() {
@@ -6738,6 +7128,13 @@
 
       window.addEventListener("DOMContentLoaded", () => UI.init());
     </script>
-  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));}</script><script src="updater.js" defer></script>
-</body>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () =>
+          navigator.serviceWorker.register("./sw.js"),
+        );
+      }
+    </script>
+    <script src="updater.js" defer></script>
+  </body>
 </html>
