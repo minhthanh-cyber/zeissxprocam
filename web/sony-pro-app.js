@@ -476,7 +476,25 @@
         const pl = State.physicalLenses;
         if (!pl || !pl.tele) dz = stop.zoom;
       }
-      video.style.transform = `translate3d(0,0,0) scale(${dz.toFixed(3)})`;
+      window.__zeissReapplyZoom = applyZoomTransform;
+      const isPortRot = window.innerHeight > window.innerWidth;
+      const isPortStream = isPortRot && video.videoHeight > video.videoWidth;
+      const vSlot = video.parentElement;
+      if (isPortStream && vSlot && vSlot.clientWidth > 0 && vSlot.clientHeight > 0) {
+        video.style.position = "absolute";
+        video.style.top = "50%";
+        video.style.left = "50%";
+        video.style.width = vSlot.clientHeight + "px";
+        video.style.height = vSlot.clientWidth + "px";
+        video.style.transform = `translate3d(-50%,-50%,0) rotate(-90deg) scale(${dz.toFixed(3)})`;
+      } else {
+        video.style.position = "";
+        video.style.top = "";
+        video.style.left = "";
+        video.style.width = "100%";
+        video.style.height = "100%";
+        video.style.transform = `translate3d(0,0,0) scale(${dz.toFixed(3)})`;
+      }
       video.style.filter = composeVideoFilter();
     }
 
@@ -2184,3 +2202,46 @@
   }
 })();
 /* === ZEISS_ASPECT_OPTIMIZER_END === */
+/* === ZEISS_DEVICE_ORIENT_JS_START === */
+(function () {
+  function mountDeviceOverlays() {
+    var toast = document.getElementById("toastBar");
+    if (toast && toast.parentElement !== document.body) {
+      document.body.appendChild(toast);
+    }
+  }
+
+  function syncVideoOrient() {
+    if (typeof window.__zeissReapplyZoom === "function") {
+      try { window.__zeissReapplyZoom(); } catch (e) {}
+    }
+  }
+
+  function bindOrientSync() {
+    mountDeviceOverlays();
+    var vid = document.getElementById("camVideo");
+    if (vid && !vid.__zeissOrientBound) {
+      vid.__zeissOrientBound = true;
+      vid.addEventListener("loadedmetadata", syncVideoOrient);
+      vid.addEventListener("resize", syncVideoOrient);
+    }
+    syncVideoOrient();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindOrientSync);
+  } else {
+    bindOrientSync();
+  }
+
+  window.addEventListener("resize", function () {
+    syncVideoOrient();
+    setTimeout(syncVideoOrient, 140);
+  }, { passive: true });
+
+  window.addEventListener("orientationchange", function () {
+    setTimeout(syncVideoOrient, 120);
+    setTimeout(syncVideoOrient, 380);
+  }, { passive: true });
+})();
+/* === ZEISS_DEVICE_ORIENT_JS_END === */

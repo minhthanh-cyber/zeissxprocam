@@ -38,7 +38,7 @@ if (fs.existsSync(mPath)) {
     m = m.replace("<application", `${missing.join("\n    ")}\n    <application`);
   }
   if (!m.includes("android:screenOrientation")) {
-    m = m.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="sensorLandscape"');
+    m = m.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="sensor"');
   }
   fs.writeFileSync(mPath, m, "utf8");
 }

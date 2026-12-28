@@ -1,29 +1,26 @@
 {
-  "version": "1.2.2",
-  "versionCode": 15,
+  "version": "1.2.3",
+  "versionCode": 16,
   "forceUpdate": false,
   "requiresApk": true,
-  "minNativeVersionCode": 15,
+  "minNativeVersionCode": 16,
   "otaUrl": "https://minhthanh-cyber.github.io/zeissxprocam/zeiss-pro-ota.zip",
   "apkUrl": "https://minhthanh-cyber.github.io/zeissxprocam/Zeiss-Pro.apk",
   "changelog": [
-    "Chỉnh tay ISO, Màn trập (SS), EV, Cân bằng trắng (WB) và Lấy nét hoạt động đồng bộ trên cả Photo Pro & Cinema Pro",
-    "Mặc định camera chính 1x (24 mm), tự nhớ chế độ & thông số cuối cùng khi thoát và mở lại ứng dụng",
-    "Tách biệt ống kính Ultrawide / Wide 1x / Telephoto kèm đọc thông số cảm biến thực tế qua Camera2",
-    "Tối ưu ảnh 12MP siêu nét mặc định và tự động nâng lên 50MP / 200MP khi đủ sáng theo model cảm biến"
+    "Điều hướng giao diện theo thiết bị (tự xoay thanh điều hướng, thông báo và bảng cập nhật)",
+    "Giữ nguyên toàn bộ phím chức năng camera ở bố cục ngang chuẩn Sony và tự cân vùng an toàn",
+    "Tự động bù góc kính ngắm khi cầm dọc để hình ảnh xem trước luôn đúng chiều"
   ],
   "changelogI18n": {
     "vi": [
-      "Chỉnh tay ISO, Màn trập (SS), EV, Cân bằng trắng (WB) và Lấy nét hoạt động đồng bộ trên cả Photo Pro & Cinema Pro",
-      "Mặc định camera chính 1x (24 mm), tự nhớ chế độ & thông số cuối cùng khi thoát và mở lại ứng dụng",
-      "Tách biệt ống kính Ultrawide / Wide 1x / Telephoto kèm đọc thông số cảm biến thực tế qua Camera2",
-      "Tối ưu ảnh 12MP siêu nét mặc định và tự động nâng lên 50MP / 200MP khi đủ sáng theo model cảm biến"
+      "Điều hướng giao diện theo thiết bị (tự xoay thanh điều hướng, thông báo và bảng cập nhật)",
+      "Giữ nguyên toàn bộ phím chức năng camera ở bố cục ngang chuẩn Sony và tự cân vùng an toàn",
+      "Tự động bù góc kính ngắm khi cầm dọc để hình ảnh xem trước luôn đúng chiều"
     ],
     "en": [
-      "Functional manual ISO, Shutter Speed (SS), EV, White Balance, and Focus controls across Photo Pro & Cinema Pro",
-      "Defaults strictly to 1x Wide (24 mm) and restores the last used mode, lens, and settings on relaunch",
-      "Per-sensor Camera2 lens separation (Ultrawide / Wide 1x / Telephoto) reading real megapixel capabilities",
-      "Super-sharp 12MP default pipeline with automatic 50MP / 200MP boost in bright light based on sensor model"
+      "Enabled device-driven orientation for system navigation, notifications, and update dialogs",
+      "Kept all Sony Pro camera function keys locked to the horizontal layout with safe-area padding",
+      "Added automatic viewfinder angle compensation in portrait hold"
     ]
   }
 }

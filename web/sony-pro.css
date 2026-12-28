@@ -2246,3 +2246,57 @@ html[data-aspect-tier="compact"] #cpTimecode {
   #cpBottomBar { min-height: 64px !important; padding: 3px 6px !important; }
 }
 /* === ZEISS_ASPECT_CSS_END === */
+/* === ZEISS_DEVICE_ORIENT_CSS_START === */
+.video-slot {
+  position: relative;
+  overflow: hidden;
+}
+
+@media (orientation: portrait) {
+  #appRoot {
+    width: var(--app-long, 100dvh);
+    height: var(--app-short, 100dvw);
+  }
+  #photoProView,
+  #cinemaProView {
+    padding-left: var(--safe-t, 0px);
+    padding-right: var(--safe-b, 0px);
+    padding-top: var(--safe-r, 0px);
+    padding-bottom: var(--safe-l, 0px);
+  }
+}
+
+/* Thong bao & Bang cap nhat nam truc tiep tren body -> tu xoay thang theo chieu cam thiet bi */
+body > #toastBar {
+  position: fixed !important;
+  top: calc(var(--safe-t, 0px) + 14px) !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translateX(-50%) !important;
+  z-index: 99990 !important;
+  max-width: min(88vw, 380px) !important;
+  text-align: center;
+  pointer-events: none;
+}
+
+body > [id*="zeiss-update"],
+body > [id*="updater"],
+body > .zeiss-update-overlay,
+body > .zeiss-update-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 100000 !important;
+  transform: none !important;
+  padding: calc(var(--safe-t, 0px) + 12px) calc(var(--safe-r, 0px) + 12px) calc(var(--safe-b, 0px) + 12px) calc(var(--safe-l, 0px) + 12px) !important;
+  box-sizing: border-box !important;
+}
+
+body > [id*="zeiss-update"] > div,
+body > .zeiss-update-overlay > div,
+body > .zeiss-update-backdrop > div {
+  max-width: min(92vw, 420px) !important;
+  max-height: 84dvh !important;
+  overflow-y: auto !important;
+}
+/* === ZEISS_DEVICE_ORIENT_CSS_END === */
