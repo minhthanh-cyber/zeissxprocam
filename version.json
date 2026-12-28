@@ -1,31 +1,35 @@
 {
-  "version": "1.1.1",
-  "versionCode": 10,
+  "version": "1.1.2",
+  "versionCode": 11,
   "forceUpdate": false,
   "requiresApk": false,
   "minNativeVersionCode": 9,
   "otaUrl": "https://minhthanh-cyber.github.io/zeissxprocam/zeiss-pro-ota.zip",
   "apkUrl": "https://minhthanh-cyber.github.io/zeissxprocam/Zeiss-Pro.apk",
   "changelog": [
-    "Thiết kế lại giao diện chế độ Ảnh phong cách Vivo ZEISS Flagship nền đen tối giản",
-    "Nút chụp 2 vòng trắng–vàng đặc trưng, thanh zoom chấm bi 0.6x–4.4x hiển thị tiêu cự mm vàng",
-    "Cụm 3 phím nổi nhanh bên phải kính ngắm (EV, Bảng màu LUT, Cài đặt nhanh 9 chấm) và xoay mượt icon khi quay ngang"
+    "Giao diện mới lai Sony × Vivo: Ảnh pha trộn mới/cũ (tách cụm Zoom bo tròn lên trên), Chân dung thuần Vivo, Chuyên nghiệp thuần Sony Pro",
+    "Thêm popup tùy chọn Khác chuẩn Vivo (tỉ lệ, hẹn giờ, đường lưới, thước cân bằng, Live Photo, dấu chìm, HDR)",
+    "Live Photo mới ghi trước 1,5 giây chuyển động mượt mà & Watermark Studio khung trắng Vivo ZEISS kèm model thật và tọa độ GPS chính xác",
+    "Tạm ẩn AI 4 Mùa & LUTs màu (hiện thông báo đang cập nhật) và làm rõ phông chữ, màu nền trang Cài đặt"
   ],
   "changelogI18n": {
     "vi": [
-      "Thiết kế lại giao diện chế độ Ảnh phong cách Vivo ZEISS Flagship nền đen tối giản",
-      "Nút chụp 2 vòng trắng–vàng đặc trưng, thanh zoom chấm bi 0.6x–4.4x hiển thị tiêu cự mm vàng",
-      "Cụm 3 phím nổi nhanh bên phải kính ngắm (EV, Bảng màu LUT, Cài đặt nhanh 9 chấm) và xoay mượt icon khi quay ngang"
+      "Giao diện mới lai Sony × Vivo: Ảnh pha trộn mới/cũ (tách cụm Zoom bo tròn lên trên), Chân dung thuần Vivo, Chuyên nghiệp thuần Sony Pro",
+      "Thêm popup tùy chọn Khác chuẩn Vivo (tỉ lệ, hẹn giờ, đường lưới, thước cân bằng, Live Photo, dấu chìm, HDR)",
+      "Live Photo mới ghi trước 1,5 giây chuyển động mượt mà & Watermark Studio khung trắng Vivo ZEISS kèm model thật và tọa độ GPS chính xác",
+      "Tạm ẩn AI 4 Mùa & LUTs màu (hiện thông báo đang cập nhật) và làm rõ phông chữ, màu nền trang Cài đặt"
     ],
     "en": [
-      "Redesigned Photo mode UI inspired by Vivo ZEISS Flagship minimalist dark layout",
-      "Signature dual-ring white/gold shutter button & dotted 0.6x–4.4x zoom bar with focal mm badge",
-      "3 floating right-edge quick controls (EV, Film LUT, 9-dot Quick Menu) with smooth landscape icon rotation"
+      "New Sony × Vivo hybrid UI: Photo mode with detached circular top zoom bar, pure Vivo Portrait mode, pure Sony Pro mode",
+      "Added Vivo-style More popup drawer (aspect ratio, timer, grid, level, Live Photo, watermark, HDR)",
+      "Upgraded Live Photo with 1.5s pre-capture motion buffer & Vivo ZEISS white-frame Watermark Studio with real model and accurate GPS",
+      "Paused AI 4 Seasons & LUT filters with update notice, hid physical lens list and sharpened Settings typography"
     ],
     "zh": [
-      "全新 Vivo ZEISS 旗舰极简深色拍照模式界面设计",
-      "标志性白金双环快门键，0.6x–4.4x 圆点变焦条支持金色焦段毫米显示",
-      "取景框右侧 3 枚悬浮快捷按钮（曝光、胶片 LUT、九点快捷菜单），横屏图标平滑旋转"
+      "全新索尼 × Vivo 融合界面：拍照模式独立顶部圆形变焦，人像纯 Vivo 风格，专业模式纯索尼 Pro 风格",
+      "新增 Vivo 风格“更多”快捷弹窗（画幅比例、定时、网格、水平仪、动态照片、水印、HDR）",
+      "动态照片新增快门前 1.5 秒预录缓冲，全新 Vivo ZEISS 白框水印工作室支持真实机型与高精度 GPS 坐标",
+      "暂下线 AI 四季与 LUT 滤镜（点击提示更新中），隐藏物理镜头列表并优化设置页字体对比度"
     ]
   }
 }

@@ -3436,6 +3436,476 @@
         color: #111216;
         border-color: rgba(15, 23, 42, 0.16);
       }
+      /* ==================== #1-#4 HYBRID SONY x VIVO + TOP CIRCULAR ZOOM + SETTINGS + KHAC + WM ==================== */
+      /* Top Bar (Photo/Night/Video/Portrait) */
+      #stdTopBar {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 2px 0;
+      }
+      .top-hybrid-left,
+      .top-hybrid-right {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .top-khac-btn {
+        height: 32px;
+        padding: 0 11px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+      }
+      .top-khac-btn.open {
+        background: #f5c518;
+        border-color: #f5c518;
+        color: #111216;
+      }
+      #btnLivePhoto .live-ring-ico {
+        width: 17px;
+        height: 17px;
+        border-radius: 50%;
+        border: 1.8px dashed currentColor;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #btnLivePhoto .live-ring-ico::after {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      #btnLivePhoto.active {
+        background: rgba(245, 197, 24, 0.2);
+        border-color: #f5c518;
+        color: #f5c518;
+      }
+
+      /* #2: SEPARATE TOP CIRCULAR ZOOM STRIP ABOVE VIEWFINDER */
+      #photoTopZoomStrip {
+        background: #000000;
+        padding: 6px 12px 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        flex-shrink: 0;
+        z-index: 22;
+      }
+      #photoTopZoomStrip #photoZoomBar {
+        position: static;
+        transform: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0;
+        border: none;
+        background: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        border-radius: 0;
+      }
+      #photoTopZoomStrip .zoom-pill {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+        padding: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        color: rgba(255, 255, 255, 0.88);
+        font-size: 11px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: none;
+      }
+      #photoTopZoomStrip .zoom-pill.active {
+        background: rgba(245, 197, 24, 0.16);
+        border: 1.5px solid #f5c518;
+        color: #f5c518;
+        font-weight: 800;
+      }
+      #photoTopZoomStrip #photoFocalBadge {
+        padding: 4px 10px;
+        border-radius: 4px;
+        background: #14161c;
+        border: 1px solid rgba(245, 197, 24, 0.5);
+        color: #f5c518;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+      }
+
+      /* Live Photo capturing ring pill */
+      #liveCapturePill {
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 34;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.72);
+        border: 1.5px solid #f5c518;
+        color: #f5c518;
+        font-size: 10.5px;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        pointer-events: none;
+      }
+      #liveCapturePill .lp-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #f5c518;
+        animation: recBlink 0.7s infinite;
+      }
+
+      /* Mode-specific personality styling (#2) */
+      #appShell.mode-portrait .vivo-circle-btn,
+      #appShell.mode-portrait #btnPortraitInfo,
+      #appShell.mode-portrait #btnVivoAperture {
+        border-radius: 50%;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+      #appShell.mode-portrait .focal-cluster-bar,
+      #appShell.mode-portrait .focal-pill {
+        border-radius: 999px;
+      }
+      #appShell.mode-portrait .focal-pill.active {
+        background: #f5c518;
+        border-color: #f5c518;
+        color: #111216;
+      }
+      #appShell.mode-pro #btnGallery,
+      #appShell.mode-pro #btnFlip {
+        border-radius: 3px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        background: #141519;
+      }
+      #appShell.mode-pro .sony-fn-cell.active,
+      #appShell.mode-pro .sony-tag-pill.green {
+        border-color: #f5a623;
+      }
+
+      /* #4: Vivo "Khác" Popup sliding cleanly from top */
+      #vivoQuickPanel {
+        position: absolute;
+        top: 6px;
+        left: 8px;
+        right: 8px;
+        z-index: 44;
+        border-radius: 16px;
+        padding: 12px;
+        background: #0b0c10;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+        gap: 11px;
+      }
+      .vq-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 6px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .vq-close-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: #1c1d22;
+        color: #fff;
+        font-size: 16px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .vq-more-settings-btn {
+        padding: 6px 10px;
+        border-radius: 8px;
+        background: #1c1d22;
+        color: #f5c518;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      #vivoQuickPanel .vq-seg {
+        border-radius: 10px;
+        padding: 3px;
+        gap: 4px;
+        background: #14151a;
+      }
+      #vivoQuickPanel .vq-seg-btn {
+        border-radius: 8px;
+        height: 36px;
+        background: #1c1d22;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      #vivoQuickPanel .vq-seg-btn.active {
+        background: #f5c518;
+        color: #111216;
+      }
+      #vivoQuickPanel .vq-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      #vivoQuickPanel .vq-tile {
+        border-radius: 8px;
+        min-height: 68px;
+        height: auto;
+        padding: 9px 9px 8px;
+        background: #1c1d22;
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      #vivoQuickPanel .vq-tile .vq-lbl {
+        font-size: 11px;
+        line-height: 1.25;
+        white-space: normal;
+        word-break: break-word;
+      }
+      #vivoQuickPanel .vq-tile.active {
+        background: #f5c518;
+        border-color: #f5c518;
+        color: #111216;
+      }
+      #vivoQuickPanel .vq-tile.active-white {
+        background: #ffffff;
+        border-color: #ffffff;
+        color: #111216;
+      }
+      .vq-arrow-corner {
+        position: absolute;
+        bottom: 6px;
+        right: 7px;
+        font-size: 11px;
+        font-weight: 900;
+        opacity: 0.72;
+      }
+
+      /* #3: Upgraded High-Contrast Settings Modal */
+      #settingsModal {
+        background: #0a0b0e;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        font-family: -apple-system, "SF Pro Display", Inter, Roboto, sans-serif;
+      }
+      #settingsModal .modal-header {
+        background: #0a0b0e;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      #settingsModal .modal-header h2 {
+        font-size: 18px;
+        font-weight: 700;
+        color: #ffffff;
+      }
+      #settingsModal .card {
+        background: #16181e;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 10px;
+        padding: 14px 16px;
+        gap: 0;
+      }
+      #settingsModal .card-title {
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #f5c518;
+        margin-bottom: 10px;
+      }
+      .set-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .set-row:last-child {
+        border-bottom: none;
+        padding-bottom: 2px;
+      }
+      .set-text {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+      }
+      .set-title {
+        font-size: 15.5px;
+        font-weight: 600;
+        color: #ffffff;
+        line-height: 1.25;
+      }
+      .set-desc {
+        font-size: 12.5px;
+        font-weight: 400;
+        color: #b4b7c2;
+        line-height: 1.4;
+      }
+      html[data-theme="light"] #settingsModal {
+        background: #f4f5f7;
+        color: #111216;
+      }
+      html[data-theme="light"] #settingsModal .modal-header {
+        background: #f4f5f7;
+        border-bottom-color: rgba(15, 23, 42, 0.12);
+      }
+      html[data-theme="light"] #settingsModal .modal-header h2,
+      html[data-theme="light"] .set-title {
+        color: #111216;
+      }
+      html[data-theme="light"] #settingsModal .card {
+        background: #ffffff;
+        border-color: rgba(15, 23, 42, 0.14);
+      }
+      html[data-theme="light"] #settingsModal .card-title {
+        color: #0050b3;
+      }
+      html[data-theme="light"] .set-desc {
+        color: #4b5563;
+      }
+      html[data-theme="light"] .set-row {
+        border-bottom-color: rgba(15, 23, 42, 0.08);
+      }
+
+      /* #1: "Hiện đang được cập nhật!" Modal */
+      #updatingNoticeModal {
+        position: absolute;
+        inset: 0;
+        z-index: 90;
+        background: rgba(0, 0, 0, 0.65);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .updating-card {
+        width: min(88vw, 310px);
+        background: #16181e;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 12px;
+        padding: 22px 20px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        color: #ffffff;
+      }
+      .updating-card h3 {
+        font-size: 16px;
+        font-weight: 700;
+        color: #f5c518;
+      }
+      .updating-card p {
+        font-size: 14px;
+        font-weight: 500;
+        color: #e5e7eb;
+      }
+      html[data-theme="light"] .updating-card {
+        background: #ffffff;
+        border-color: rgba(15, 23, 42, 0.16);
+        color: #111216;
+      }
+      html[data-theme="light"] .updating-card h3 {
+        color: #0050b3;
+      }
+      html[data-theme="light"] .updating-card p {
+        color: #374151;
+      }
+
+      /* Gallery Live Photo badge & Play button */
+      #galleryLiveBadgeBtn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.72);
+        border: 1px solid #f5c518;
+        color: #f5c518;
+        font-size: 11px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      #gpsVerifyLine {
+        font-family: ui-monospace, Menlo, monospace;
+        font-size: 12px;
+        color: #f5c518;
+        background: rgba(245, 197, 24, 0.1);
+        border: 1px solid rgba(245, 197, 24, 0.28);
+        border-radius: 6px;
+        padding: 8px 10px;
+      }
+      html[data-theme="light"] #photoTopZoomStrip {
+        background: #f4f5f8;
+      }
+      html[data-theme="light"] #photoTopZoomStrip .zoom-pill {
+        background: rgba(15, 23, 42, 0.08);
+        border-color: rgba(15, 23, 42, 0.18);
+        color: #111216;
+      }
+      html[data-theme="light"] #photoTopZoomStrip .zoom-pill.active {
+        background: rgba(245, 197, 24, 0.26);
+        border-color: #d99100;
+        color: #111216;
+      }
+      html[data-theme="light"] .top-khac-btn {
+        background: rgba(15, 23, 42, 0.08);
+        border-color: rgba(15, 23, 42, 0.18);
+        color: #111216;
+      }
+      html[data-theme="light"] #vivoQuickPanel {
+        background: #f9fafb;
+        border-color: rgba(15, 23, 42, 0.14);
+        color: #111216;
+      }
+      html[data-theme="light"] .vq-close-btn,
+      html[data-theme="light"] .vq-more-settings-btn {
+        background: #e5e7eb;
+        color: #111216;
+      }
+      html[data-theme="light"] #vivoQuickPanel .vq-tile {
+        background: #e5e7eb;
+        color: #111216;
+      }
+      html[data-theme="light"] #vivoQuickPanel .vq-tile.active {
+        background: #f5c518;
+        color: #111216;
+      }
+      html[data-theme="light"] #gpsVerifyLine {
+        color: #0050b3;
+        background: rgba(0, 80, 179, 0.08);
+        border-color: rgba(0, 80, 179, 0.25);
+      }
     </style>
     <script src="./system-adapt.js" defer></script>
     <script src="./pro-camera-engine.js" defer></script>
@@ -3444,9 +3914,44 @@
     <div id="appShell" class="mode-photo">
       <!-- ==================== TOP BAR ==================== -->
       <header id="topBar">
-        <!-- Vivo ZEISS Flagship Top Bar (4 Left Circles + 1 Right Settings Hex) -->
+        <!-- Hybrid Sony x Vivo Top Bar -->
         <div id="stdTopBar">
-          <div class="vivo-top-left">
+          <div class="top-hybrid-left">
+            <button
+              id="btnVivoQuickToggle"
+              class="top-khac-btn"
+              data-rotate-icon
+              aria-label="Khác"
+            >
+              <span>Khác</span>
+              <span style="font-size: 9px">▾</span>
+            </button>
+
+            <button
+              id="btnLivePhoto"
+              class="vivo-top-circle"
+              data-rotate-icon
+              aria-label="Live Photo"
+              title="Live Photo (thu trước 1.5s)"
+            >
+              <span class="live-ring-ico"></span>
+            </button>
+
+            <button
+              id="btnFlash"
+              class="vivo-top-circle"
+              data-rotate-icon
+              aria-label="Đèn Flash"
+              title="Đèn Flash (Tắt / Bật / Tự động)"
+            >
+              <svg class="ico" viewBox="0 0 24 24">
+                <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+              </svg>
+              <span class="flash-auto-tag">A</span>
+            </button>
+          </div>
+
+          <div class="top-hybrid-right">
             <button
               id="btnAiMenu"
               class="vivo-top-circle"
@@ -3463,58 +3968,18 @@
             </button>
 
             <button
-              id="btnFlash"
+              id="btnSettings"
               class="vivo-top-circle"
               data-rotate-icon
-              aria-label="Đèn Flash"
-              title="Đèn Flash (Tắt / Bật / Tự động)"
+              aria-label="Cài đặt"
+              title="Cài đặt"
             >
               <svg class="ico" viewBox="0 0 24 24">
-                <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
-              </svg>
-              <span class="flash-auto-tag">A</span>
-            </button>
-
-            <button
-              id="btnMotionEis"
-              class="vivo-top-circle active"
-              data-rotate-icon
-              aria-label="Chống rung EIS"
-              title="Chống rung / Chụp nhanh chuyển động"
-            >
-              <svg class="ico" viewBox="0 0 24 24">
-                <path d="M4 8l2 4-2 4M20 8l-2 4 2 4" />
-                <rect x="8.5" y="6" width="7" height="12" rx="1.5" />
-              </svg>
-            </button>
-
-            <button
-              id="btnWatermarkMenu"
-              class="vivo-top-circle"
-              data-rotate-icon
-              aria-label="Watermark nhanh"
-              title="Chạm: Bật/Tắt · Giữ: Watermark Studio"
-            >
-              <svg class="ico" viewBox="0 0 24 24">
-                <rect x="3.5" y="5" width="17" height="14" rx="2" />
-                <path d="M3.5 15h17" />
-                <path class="wm-slash" d="M4 20L20 4" stroke-width="2" />
+                <path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9L12 3z" />
+                <circle cx="12" cy="12" r="3" />
               </svg>
             </button>
           </div>
-
-          <button
-            id="btnSettings"
-            class="vivo-top-circle"
-            data-rotate-icon
-            aria-label="Cài đặt"
-            title="Cài đặt"
-          >
-            <svg class="ico" viewBox="0 0 24 24">
-              <path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9L12 3z" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
-          </button>
         </div>
 
         <!-- Sony Photography Pro Top Bar -->
@@ -3564,6 +4029,14 @@
         </div>
       </header>
 
+      <!-- #2: SEPARATE TOP CIRCULAR ZOOM STRIP (0.6x | 1x | 2.9x | 4.4x) ABOVE VIEWFINDER -->
+      <div id="photoTopZoomStrip">
+        <div id="photoZoomBar" class="tabular"></div>
+        <div id="photoFocalBadge" class="tabular hidden" data-rotate-icon>
+          24mm
+        </div>
+      </div>
+
       <!-- ==================== VIEWFINDER ==================== -->
       <main id="viewfinderWrap" class="touch-none">
         <video
@@ -3612,14 +4085,19 @@
           </div>
         </div>
 
-        <!-- ========== VIVO ZEISS FLAGSHIP VIEWFINDER OVERLAY (PHOTO / NIGHT / VIDEO) ========== -->
+        <!-- ========== HYBRID SONY x VIVO VIEWFINDER OVERLAY (PHOTO / NIGHT / VIDEO) ========== -->
         <div id="overlayPhoto">
           <div id="videoRecBadge" class="hidden tabular">
             <span class="rec-dot"></span>
             <span id="videoRecTime">00:00</span>
           </div>
 
-          <!-- 3 right-edge floating glass circles -->
+          <div id="liveCapturePill" class="hidden">
+            <span class="lp-dot"></span>
+            <span>LIVE</span>
+          </div>
+
+          <!-- 2 clean right-edge floating circles (EV ±, Bảng màu LUT -> #1 popup) -->
           <div id="vivoRightDock">
             <button
               id="btnVivoEvFloat"
@@ -3640,38 +4118,6 @@
             >
               <span class="lut-ring-ico"></span>
             </button>
-
-            <button
-              id="btnVivoQuickToggle"
-              class="vivo-vf-circle"
-              data-rotate-icon
-              aria-label="Cài đặt nhanh"
-              title="Cài đặt nhanh"
-            >
-              <svg
-                class="ico"
-                viewBox="0 0 24 24"
-                style="fill: currentColor; stroke: none"
-              >
-                <circle cx="6" cy="6" r="1.7" />
-                <circle cx="12" cy="6" r="1.7" />
-                <circle cx="18" cy="6" r="1.7" />
-                <circle cx="6" cy="12" r="1.7" />
-                <circle cx="12" cy="12" r="1.7" />
-                <circle cx="18" cy="12" r="1.7" />
-                <circle cx="6" cy="18" r="1.7" />
-                <circle cx="12" cy="18" r="1.7" />
-                <circle cx="18" cy="18" r="1.7" />
-              </svg>
-            </button>
-          </div>
-
-          <!-- Centered dotted zoom bar: 0.6 • 1x • 2.9 • 4.4 -->
-          <div id="vivoZoomWrap">
-            <div id="photoFocalBadge" class="tabular hidden" data-rotate-icon>
-              24mm
-            </div>
-            <div id="photoZoomBar" class="tabular"></div>
           </div>
 
           <!-- Compact EV slider drawer -->
@@ -3822,13 +4268,23 @@
           <div id="photoHorizonBar"></div>
         </div>
 
-        <!-- Vivo OriginOS Pull-Down Quick Settings Panel (Photo Mode) -->
+        <!-- #4: Vivo "Khác" Popup Panel -->
         <div
           id="vivoQuickPanel"
           class="panel-closed hidden"
           role="region"
-          aria-label="Cài đặt nhanh"
+          aria-label="Khác"
         >
+          <div class="vq-header">
+            <button id="vqCloseBtn" class="vq-close-btn" aria-label="Đóng">
+              ✕
+            </button>
+            <button id="vqOpenMoreSettings" class="vq-more-settings-btn">
+              <span>Cài đặt khác</span>
+              <span>›</span>
+            </button>
+          </div>
+
           <div>
             <div class="vq-row-label" id="vqAspectLabel">Tỉ lệ khung hình</div>
             <div class="vq-seg" id="vqAspectSeg">
@@ -3864,7 +4320,7 @@
               <svg class="vq-ico" viewBox="0 0 24 24">
                 <path d="M4 9h16M4 15h16M9 4v16M15 4v16" />
               </svg>
-              <span class="vq-lbl" id="vqGridLbl">Đường bố cục</span>
+              <span class="vq-lbl" id="vqGridLbl">Đường lưới</span>
             </button>
 
             <button class="vq-tile" id="vqLevelTile">
@@ -3873,17 +4329,24 @@
                 <circle cx="12" cy="12" r="1.6" />
                 <path d="M8 10v4M16 10v4" />
               </svg>
-              <span class="vq-lbl" id="vqLevelLbl">Máy thủy bình</span>
+              <span class="vq-lbl" id="vqLevelLbl">Thước cân bằng</span>
             </button>
 
-            <button class="vq-tile" id="vqEffectTile">
+            <button class="vq-tile" id="vqLiveTile">
               <svg class="vq-ico" viewBox="0 0 24 24">
-                <path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0" />
-                <circle cx="16" cy="7" r="2" />
-                <circle cx="10" cy="12" r="2" />
-                <circle cx="18" cy="17" r="2" />
+                <circle cx="12" cy="12" r="3" />
+                <circle cx="12" cy="12" r="6.5" stroke-dasharray="2.5 2.5" />
+                <circle cx="12" cy="12" r="9.5" stroke-dasharray="1.8 3" />
               </svg>
-              <span class="vq-lbl" id="vqEffectLbl">Bậc thầy hiệu ứng</span>
+              <span class="vq-lbl" id="vqLiveLbl">Live Photo</span>
+            </button>
+
+            <button class="vq-tile active" id="vqEisTile">
+              <svg class="vq-ico" viewBox="0 0 24 24">
+                <path d="M4 8l2 4-2 4M20 8l-2 4 2 4" />
+                <rect x="8.5" y="6" width="7" height="12" rx="1.5" />
+              </svg>
+              <span class="vq-lbl" id="vqEisLbl">Chống rung</span>
             </button>
 
             <div class="vq-tile-wrap" id="vqWmWrap">
@@ -3899,9 +4362,9 @@
                 <svg class="vq-ico" viewBox="0 0 24 24">
                   <rect x="3" y="4" width="18" height="16" rx="2.5" />
                   <path d="M3 15.5h18" />
-                  <circle cx="8" cy="17.8" r="0.8" fill="currentColor" />
                 </svg>
                 <span class="vq-lbl" id="vqWmLbl">Dấu chìm</span>
+                <span class="vq-arrow-corner">↗</span>
               </button>
             </div>
 
@@ -3910,7 +4373,14 @@
                 <path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4" />
                 <circle cx="12" cy="12" r="2.2" />
               </svg>
-              <span class="vq-lbl" id="vqAfLbl">Tự động lấy nét</span>
+              <span class="vq-lbl" id="vqAfLbl">Lấy nét tự động</span>
+            </button>
+
+            <button class="vq-tile" id="vqHdrTile">
+              <svg class="vq-ico" viewBox="0 0 24 24">
+                <path d="M3 18l6-9 4 6 3-4 5 7z" />
+              </svg>
+              <span class="vq-lbl" id="vqHdrLbl">HDR</span>
             </button>
           </div>
         </div>
@@ -4297,10 +4767,10 @@
         </div>
       </div>
 
-      <!-- ==================== WATERMARK STUDIO MODAL ==================== -->
+      <!-- ==================== WATERMARK STUDIO MODAL (VIVO ZEISS WHITE FRAME) ==================== -->
       <div id="watermarkModal" class="modal-backdrop hidden">
         <div class="modal-header">
-          <h2>Watermark Studio (Vivo Style)</h2>
+          <h2>Watermark Studio</h2>
           <button class="secondary-btn" data-close-modal="watermarkModal">
             Xong
           </button>
@@ -4308,111 +4778,99 @@
         <div class="modal-body">
           <div class="card">
             <div class="row-between">
-              <span>Bật khung Watermark khi chụp</span>
-              <button id="wmToggleBtn" class="pill-toggle">ĐÃ TẮT</button>
+              <div class="set-text">
+                <span class="set-title" style="font-size: 14px"
+                  >Bật Watermark khi chụp</span
+                >
+                <span class="set-desc"
+                  >Mặc định tắt — tự bật khi cần gắn khung</span
+                >
+              </div>
+              <button id="wmToggleBtn" class="pill-toggle">TẮT</button>
             </div>
+
             <div
-              style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"
+              style="
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+                margin-top: 4px;
+              "
             >
-              <button
-                id="wmStyleZeiss"
-                class="secondary-btn"
-                style="border-color: var(--gold); color: var(--gold)"
-              >
-                1. Khung trắng ZEISS
+              <button id="wmStyleZeiss" class="secondary-btn">
+                Trắng Vivo
               </button>
-              <button id="wmStyleGlass" class="secondary-btn">
-                2. Kính mờ Chữ ký
-              </button>
+              <button id="wmStyleGlass" class="secondary-btn">Tối Vivo</button>
             </div>
+
             <canvas
               id="wmPreviewCanvas"
               width="720"
-              height="180"
+              height="600"
               style="
                 width: 100%;
-                border-radius: 3px;
-                border: 1px solid var(--sony-line);
-                background: #111;
+                border-radius: 6px;
+                border: 1px solid rgba(255, 255, 255, 0.16);
+                background: #fff;
               "
             ></canvas>
           </div>
 
-          <div class="card" id="wmFieldsZeiss">
-            <div class="card-title">TÙY CHỈNH KHUNG TRẮNG ZEISS</div>
-            <label style="font-size: 11.5px; color: var(--muted)"
-              >Tên thiết bị hiển thị</label
-            >
+          <div class="card">
+            <div class="card-title">THÀNH PHẦN HIỂN THỊ</div>
+            <div class="set-row">
+              <div class="set-text">
+                <span class="set-title">Tên model thiết bị</span>
+                <span class="set-desc"
+                  >Tự nhận diện tên thương mại của máy</span
+                >
+              </div>
+              <button id="wmShowModelBtn" class="pill-toggle on">BẬT</button>
+            </div>
             <input
               id="wmDeviceInput"
               class="text-input"
-              placeholder="Tên model thiết bị"
-              maxlength="36"
+              style="margin: 8px 0 4px"
+              placeholder="Tên model hiển thị"
+              maxlength="40"
             />
-            <div class="row-between">
-              <span style="font-size: 12px">Logo góc phải (PNG tùy chọn)</span>
-              <label class="secondary-btn" style="cursor: pointer">
-                Tải Logo
-                <input
-                  id="wmLogoUpload"
-                  type="file"
-                  accept="image/*"
-                  class="hidden"
-                />
-              </label>
-            </div>
-          </div>
 
-          <div class="card" id="wmFieldsGlass">
-            <div class="card-title">TÙY CHỈNH KÍNH MỜ CHỮ KÝ</div>
-            <label style="font-size: 11.5px; color: var(--muted)"
-              >Tên chữ ký cá nhân</label
-            >
-            <input
-              id="wmSigInput"
-              class="text-input"
-              placeholder="Zeiss Pro"
-              maxlength="36"
-            />
-            <div class="row-between">
-              <span>Hiển thị vị trí & Tọa độ GPS</span>
+            <div class="set-row">
+              <div class="set-text">
+                <span class="set-title">Logo khiên ZEISS</span>
+                <span class="set-desc"
+                  >Logo xanh đặc trưng #0050B3 ở thanh trên</span
+                >
+              </div>
+              <button id="wmShowLogoBtn" class="pill-toggle on">BẬT</button>
+            </div>
+
+            <div class="set-row">
+              <div class="set-text">
+                <span class="set-title">Thông số EXIF</span>
+                <span class="set-desc">4 cột cân đối: mm · S · ISO · MP</span>
+              </div>
+              <button id="wmShowExifBtn" class="pill-toggle on">BẬT</button>
+            </div>
+
+            <div class="set-row">
+              <div class="set-text">
+                <span class="set-title">Tọa độ GPS chính xác</span>
+                <span class="set-desc"
+                  >Định dạng DMS thực tế kèm sai số mét</span
+                >
+              </div>
               <button id="wmGpsToggleBtn" class="pill-toggle">TẮT</button>
             </div>
-            <label style="font-size: 11.5px; color: var(--muted)"
-              >Địa điểm / Tọa độ chụp</label
-            >
-            <div style="display: flex; gap: 8px">
-              <input
-                id="wmLocInput"
-                class="text-input"
-                placeholder="Bấm Lấy GPS hoặc tự nhập..."
-                maxlength="64"
-              />
-              <button
-                id="btnWmGps"
-                class="secondary-btn"
-                style="white-space: nowrap"
-              >
-                Lấy GPS
-              </button>
-            </div>
-            <div class="row-between">
-              <span style="font-size: 12px">Ảnh đại diện tròn (Avatar)</span>
-              <label class="secondary-btn" style="cursor: pointer">
-                Chọn ảnh
-                <input
-                  id="wmAvatarUpload"
-                  type="file"
-                  accept="image/*"
-                  class="hidden"
-                />
-              </label>
+
+            <div id="gpsVerifyLine" class="hidden">
+              Đang chờ tín hiệu GPS...
             </div>
           </div>
         </div>
       </div>
 
-      <!-- ==================== SETTINGS MODAL ==================== -->
+      <!-- ==================== SETTINGS MODAL (UPGRADED HIGH CONTRAST, NO LENS BLOCK) ==================== -->
       <div id="settingsModal" class="modal-backdrop hidden">
         <div class="modal-header">
           <h2>Cài đặt</h2>
@@ -4423,57 +4881,91 @@
         <div class="modal-body">
           <div class="card">
             <div class="card-title">CHỤP ẢNH & HIỂN THỊ</div>
-            <div class="row-between">
-              <span>Chống rung chủ động (EIS)</span>
+
+            <div class="set-row">
+              <div class="set-text">
+                <span class="set-title">Chống rung chủ động (EIS)</span>
+                <span class="set-desc"
+                  >Ổn định hình ảnh mượt khi chụp tay và zoom xa</span
+                >
+              </div>
               <button id="toggleEisBtn" class="pill-toggle on">BẬT</button>
             </div>
-            <div class="row-between">
-              <span>Lưới bố cục 3×3</span>
+
+            <div class="set-row">
+              <div class="set-text">
+                <span class="set-title">Lưới bố cục 3×3</span>
+                <span class="set-desc"
+                  >Hiển thị đường căn khung quy tắc 1/3 trên kính ngắm</span
+                >
+              </div>
               <button id="toggleGridBtn" class="pill-toggle on">BẬT</button>
             </div>
-            <div class="row-between">
-              <span>Âm thanh màn trập & bánh xe</span>
+
+            <div class="set-row">
+              <div class="set-text">
+                <span class="set-title">Âm thanh màn trập & bánh xe</span>
+                <span class="set-desc"
+                  >Phát tiếng click cơ học nhẹ khi chụp và đổi tiêu cự</span
+                >
+              </div>
               <button id="toggleSoundBtn" class="pill-toggle on">BẬT</button>
             </div>
-            <div class="row-between">
-              <span>Watermark khi chụp (mặc định tắt)</span>
+
+            <div class="set-row">
+              <div class="set-text">
+                <span class="set-title">Watermark khi chụp</span>
+                <span class="set-desc"
+                  >Mặc định tắt — ghép khung trắng Vivo ZEISS khi bật</span
+                >
+              </div>
               <button id="toggleWatermarkBtn" class="pill-toggle">TẮT</button>
             </div>
           </div>
 
           <div class="card">
-            <div class="card-title">CHỌN ỐNG KÍNH VẬT LÝ (NẾU HỖ TRỢ)</div>
-            <div
-              id="lensDeviceList"
-              style="
-                display: flex;
-                flex-direction: column;
-                gap: 6px;
-                font-size: 12px;
-                color: var(--muted);
-              "
-            >
-              Đang quét ống kính...
-            </div>
-          </div>
-
-          <div class="card">
             <div class="card-title">PHIÊN BẢN & CẬP NHẬT</div>
-            <div class="row-between">
-              <span>Zeiss Pro</span>
-              <strong id="appVersionText" class="tabular">v1.0.2</strong>
+            <div class="set-row">
+              <div class="set-text">
+                <span class="set-title">Zeiss Pro</span>
+                <span class="set-desc">Kiểm tra bản phát hành mới nhất</span>
+              </div>
+              <strong
+                id="appVersionText"
+                class="tabular"
+                style="font-size: 14px"
+                >v1.1.0</strong
+              >
             </div>
-            <button id="btnCheckUpdate" class="secondary-btn">
+            <button
+              id="btnCheckUpdate"
+              class="primary-btn"
+              style="margin-top: 10px"
+            >
               Kiểm tra cập nhật
             </button>
           </div>
         </div>
       </div>
 
-      <!-- ==================== GALLERY & AI EDITOR MODAL ==================== -->
+      <!-- ==================== #1: UPDATING NOTICE POPUP ==================== -->
+      <div
+        id="updatingNoticeModal"
+        class="hidden"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="updating-card">
+          <h3>ZEISS PRO</h3>
+          <p id="updatingNoticeText">Hiện đang được cập nhật!</p>
+          <button id="btnCloseUpdatingNotice" class="primary-btn">Đóng</button>
+        </div>
+      </div>
+
+      <!-- ==================== GALLERY MODAL (LIVE PHOTO SUPPORT) ==================== -->
       <div id="galleryModal" class="modal-backdrop hidden">
         <div class="modal-header">
-          <h2>Thư viện & Hậu kỳ AI</h2>
+          <h2>Thư viện ảnh</h2>
           <button class="secondary-btn" data-close-modal="galleryModal">
             Đóng
           </button>
@@ -4489,7 +4981,10 @@
               loop
               muted
             ></video>
-            <div id="galleryCompareTag">Nhấn giữ ảnh để so sánh Gốc</div>
+            <div id="galleryCompareTag">Ảnh đã lưu</div>
+            <button id="galleryLiveBadgeBtn" class="hidden">
+              <span>●</span><span>LIVE</span>
+            </button>
           </div>
 
           <div
@@ -4961,6 +5456,7 @@
           timerSec: 0, // 0 | 3 | 5 | 10
           levelOn: false,
           autoAf: true,
+          hdrOn: false,
           saturation: 1.0, // 0.0 - 2.0
           contrast: 1.0, // 0.5 - 1.5
         },
@@ -5765,6 +6261,14 @@
             await video.play();
           } catch (_) {}
 
+          // Attach Live Photo pre-capture ring buffer (1.5s pre + 0.7s post) (#4)
+          if (
+            window.ZeissLivePhoto &&
+            typeof window.ZeissLivePhoto.attachVideo === "function"
+          ) {
+            window.ZeissLivePhoto.attachVideo(video);
+          }
+
           await new Promise((resolve) => {
             if (video.videoWidth > 0) return resolve();
             const onMeta = () => {
@@ -5877,43 +6381,8 @@
         }
 
         async function enumerateLenses() {
-          const listEl = document.getElementById("lensDeviceList");
-          if (!listEl) return;
-          const pl = AppState.physicalLenses || (await resolveLenses());
-          const cams = pl && Array.isArray(pl.all) ? pl.all : [];
-          listEl.innerHTML = "";
-          if (cams.length === 0) {
-            listEl.textContent = "Không tìm thấy ống kính bổ sung.";
-            return;
-          }
-          const curId =
-            track && track.getSettings ? track.getSettings().deviceId : null;
-          cams.forEach((cam) => {
-            const btn = document.createElement("button");
-            btn.className = "secondary-btn";
-            btn.style.textAlign = "left";
-            if (curId && curId === cam.deviceId) {
-              btn.style.borderColor = "var(--sony-yellow)";
-              btn.style.color = "var(--sony-yellow)";
-            }
-            btn.textContent = cam.displayName || cam.rawLabel;
-            btn.onclick = async () => {
-              captureFreezeFrame();
-              AppState.selectedDeviceId = cam.deviceId;
-              AppState.activeLensRole =
-                cam.role === "ultrawide" ||
-                cam.role === "tele" ||
-                cam.role === "front"
-                  ? cam.role
-                  : "wide";
-              AppState.facingMode =
-                cam.facing === "front" ? "user" : "environment";
-              await start(true);
-              fadeOutFreezeFrame();
-              UI.toast(`Đã chuyển: ${btn.textContent}`);
-            };
-            listEl.appendChild(btn);
-          });
+          // Physical lenses are resolved silently in the background via ZeissLensManager (#3)
+          await resolveLenses();
         }
 
         return {
@@ -6447,13 +6916,25 @@
             uniforms.uNightBoost,
             AppState.mode === "night" ? 1.0 : 0.0,
           );
-          gl.uniform1i(uniforms.uLutId, AppState.lutId);
-          gl.uniform1f(uniforms.uLutStrength, AppState.lutStrength / 100);
-          gl.uniform1i(uniforms.uSeasonId, AppState.seasonId);
-          gl.uniform1f(uniforms.uSeasonStrength, AppState.seasonStrength / 100);
+          // #1: Completely strip AI 4 Seasons & Film/ZEISS LUT color filters in Photo & Portrait modes (natural sensor colors)
+          const isProMode = AppState.mode === "pro";
+          gl.uniform1i(uniforms.uLutId, isProMode ? AppState.lutId : 0);
+          gl.uniform1f(
+            uniforms.uLutStrength,
+            isProMode ? AppState.lutStrength / 100 : 0.0,
+          );
+          gl.uniform1i(uniforms.uSeasonId, isProMode ? AppState.seasonId : 0);
+          gl.uniform1f(
+            uniforms.uSeasonStrength,
+            isProMode ? AppState.seasonStrength / 100 : 0.0,
+          );
           gl.uniform1i(
             uniforms.uDrMode,
-            AppState.mode === "pro" ? DR_MODES[AppState.sony.drIdx].shader : 0,
+            isProMode
+              ? DR_MODES[AppState.sony.drIdx].shader
+              : isVivoPhotoMode() && AppState.photoQuick.hdrOn
+                ? 2
+                : 0,
           );
           gl.uniform1f(
             uniforms.uBokehActive,
@@ -6914,31 +7395,69 @@
         async function renderPreview() {
           const cv = document.getElementById("wmPreviewCanvas");
           if (!cv) return;
-          const dummy = document.createElement("canvas");
-          dummy.width = 720;
-          dummy.height = 70;
-          const dctx = dummy.getContext("2d");
-          const g = dctx.createLinearGradient(0, 0, 720, 70);
-          g.addColorStop(0, "#3a4a2b");
-          g.addColorStop(0.5, "#645c42");
-          g.addColorStop(1, "#263442");
-          dctx.fillStyle = g;
-          dctx.fillRect(0, 0, 720, 70);
+          const sample = document.createElement("canvas");
+          sample.width = 720;
+          sample.height = 480;
+          const sctx = sample.getContext("2d");
+          const g = sctx.createLinearGradient(0, 0, 720, 480);
+          g.addColorStop(0, "#1d3557");
+          g.addColorStop(0.55, "#457b9d");
+          g.addColorStop(1, "#e9c46a");
+          sctx.fillStyle = g;
+          sctx.fillRect(0, 0, 720, 480);
+          sctx.fillStyle = "rgba(255,255,255,0.22)";
+          sctx.beginPath();
+          sctx.arc(540, 140, 62, 0, Math.PI * 2);
+          sctx.fill();
+          sctx.fillStyle = "#1b4332";
+          sctx.beginPath();
+          sctx.moveTo(0, 480);
+          sctx.lineTo(0, 340);
+          sctx.lineTo(220, 260);
+          sctx.lineTo(440, 355);
+          sctx.lineTo(620, 280);
+          sctx.lineTo(720, 330);
+          sctx.lineTo(720, 480);
+          sctx.closePath();
+          sctx.fill();
 
-          const now = new Date();
-          const exif = {
-            focalMm: 85,
-            aperture: "2.0",
-            shutter: "1/250s",
-            iso: "50",
-            dateStr: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")} ${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`,
-          };
-          const composed = await compose(dummy, exif, AppState.watermark.style);
-          cv.width = composed.width;
-          cv.height = composed.height;
-          cv.getContext("2d").drawImage(composed, 0, 0);
-          dummy.width = 0;
-          dummy.height = 0;
+          const gpsSnap =
+            window.ZeissGps && typeof window.ZeissGps.getSnapshot === "function"
+              ? window.ZeissGps.getSnapshot()
+              : { dms: "" };
+          const modelName =
+            window.ZeissPerformance &&
+            window.ZeissPerformance.profile &&
+            window.ZeissPerformance.profile.friendlyModel
+              ? window.ZeissPerformance.profile.friendlyModel
+              : detectRealDeviceModel();
+
+          if (
+            window.ZeissWatermark &&
+            typeof window.ZeissWatermark.renderVivoZeissFrame === "function"
+          ) {
+            const framed = window.ZeissWatermark.renderVivoZeissFrame(sample, {
+              model: modelName,
+              focalMm:
+                ZoomEngine.getOpticalState(AppState.mode).eqFocalMm || 24,
+              shutter: SHUTTER_SPEEDS[AppState.ssIdx] || "1/125",
+              iso:
+                ISO_LIST[AppState.isoIdx] === "AUTO"
+                  ? 100
+                  : Number(ISO_LIST[AppState.isoIdx]) || 100,
+              mp: 12,
+              gpsText: gpsSnap.dms || "",
+            });
+            cv.width = framed.width;
+            cv.height = framed.height;
+            cv.getContext("2d").drawImage(framed, 0, 0);
+            CameraHAL.releaseCv(framed);
+          } else {
+            cv.width = sample.width;
+            cv.height = sample.height;
+            cv.getContext("2d").drawImage(sample, 0, 0);
+          }
+          CameraHAL.releaseCv(sample);
         }
 
         return { compose, renderPreview };
@@ -7016,6 +7535,7 @@
           }
         }
 
+        let stopLivePlay = null;
         async function addPhoto(
           rawCanvas,
           finalCanvas,
@@ -7023,6 +7543,8 @@
           liveBlob = null,
           format = "PNG",
           alreadyComposed = false,
+          livePhotoId = null,
+          hasLiveClip = false,
         ) {
           const wmCanvas = alreadyComposed
             ? finalCanvas
@@ -7039,7 +7561,7 @@
             freeCanvas(finalCanvas);
 
           const item = {
-            id: Date.now(),
+            id: livePhotoId || String(Date.now()),
             exif,
             rawCanvas,
             rawUrl: URL.createObjectURL(rawBlob),
@@ -7047,7 +7569,8 @@
             finalUrl: URL.createObjectURL(finalBlob),
             ext: exportMime === "image/jpeg" ? "jpg" : "png",
             liveUrl: liveBlob ? URL.createObjectURL(liveBlob) : null,
-            seasonId: AppState.seasonId,
+            hasLiveClip: !!hasLiveClip,
+            seasonId: 0,
             wmStyle: isWatermarkEnabled() ? AppState.watermark.style : "off",
           };
 
@@ -7095,11 +7618,18 @@
           const meta = document.getElementById("galleryMetaLine");
           const strip = document.getElementById("galleryStrip");
           const tag = document.getElementById("galleryCompareTag");
+          const liveBtn = document.getElementById("galleryLiveBadgeBtn");
+
+          if (stopLivePlay) {
+            stopLivePlay();
+            stopLivePlay = null;
+          }
 
           strip.innerHTML = "";
           if (items.length === 0) {
             img.removeAttribute("src");
             vid.classList.add("hidden");
+            if (liveBtn) liveBtn.classList.add("hidden");
             meta.textContent =
               "Chưa có ảnh nào. Hãy bấm nút chụp để thử nghiệm.";
             tag.textContent = "Trống";
@@ -7112,15 +7642,32 @@
           img.classList.remove("hidden");
           vid.classList.add("hidden");
           tag.textContent = holdingCompare
-            ? "ẢNH GỐC (TRƯỚC AI)"
-            : item.liveUrl
-              ? "LIVE · Giữ ảnh để xem gốc/Live"
-              : "SAU AI · Giữ ảnh để so sánh Gốc";
+            ? "ẢNH GỐC"
+            : item.hasLiveClip
+              ? "LIVE · Bấm nút LIVE để phát"
+              : "Giữ ảnh để xem gốc";
 
-          const sName = (
-            SEASONS.find((s) => s.id === item.seasonId) || SEASONS[0]
-          ).name;
-          meta.textContent = `${item.exif.focalMm}mm · f/${item.exif.aperture} · ${item.exif.shutter} · ISO${item.exif.iso} · ${item.exif.format || "JPEG"} · AI Mùa: ${sName}`;
+          if (liveBtn) {
+            liveBtn.classList.toggle("hidden", !item.hasLiveClip);
+            liveBtn.onclick = (e) => {
+              e.stopPropagation();
+              if (
+                !window.ZeissLivePhoto ||
+                typeof window.ZeissLivePhoto.play !== "function"
+              ) {
+                return;
+              }
+              if (stopLivePlay) stopLivePlay();
+              tag.textContent = "ĐANG PHÁT LIVE...";
+              stopLivePlay = window.ZeissLivePhoto.play(item.id, img, () => {
+                img.src = item.finalUrl;
+                tag.textContent = "LIVE · Bấm nút LIVE để phát";
+                stopLivePlay = null;
+              });
+            };
+          }
+
+          meta.textContent = `${item.exif.focalMm}mm · f/${item.exif.aperture} · ${item.exif.shutter} · ISO${item.exif.iso} · ${item.exif.format || "JPEG"}`;
 
           const gSeason = document.getElementById("gallerySeasonGrid");
           gSeason.innerHTML = "";
@@ -7764,11 +8311,6 @@
           const optPhoto = ZoomEngine.getOpticalState("photo");
 
           groups.forEach((g, idx) => {
-            if (idx > 0) {
-              const dot = document.createElement("span");
-              dot.className = "vivo-zoom-dot";
-              zBar.appendChild(dot);
-            }
             const btn = document.createElement("button");
             const active = pState.groupIdx === idx;
             btn.className = `zoom-pill${active ? " active" : ""}`;
@@ -7782,8 +8324,7 @@
                 btn.textContent = g.label;
               }
             } else {
-              btn.textContent =
-                g.id === "1x" ? "1x" : g.label.replace(/x$/i, "");
+              btn.textContent = g.label;
             }
 
             btn.onclick = (e) => {
@@ -8269,6 +8810,15 @@
           }
         }
 
+        function showUpdatingNotice() {
+          closeAllTrays();
+          const modal = document.getElementById("updatingNoticeModal");
+          const txt = document.getElementById("updatingNoticeText");
+          if (txt) txt.textContent = "Hiện đang được cập nhật!";
+          if (modal) modal.classList.remove("hidden");
+          SoundFX.tick(920);
+        }
+
         function setMode(mode) {
           if (AppState.mode === mode) return;
           AppState.mode = mode;
@@ -8310,6 +8860,9 @@
             .classList.toggle("hidden", !isPro);
           document
             .getElementById("overlayPhoto")
+            .classList.toggle("hidden", !isVivo);
+          document
+            .getElementById("photoTopZoomStrip")
             .classList.toggle("hidden", !isVivo);
           document
             .getElementById("overlayPortrait")
@@ -8361,34 +8914,38 @@
           const wmEnabled = isWatermarkEnabled();
           AppState.watermark.enabled = wmEnabled;
 
-          // Vivo ZEISS Flagship Top Bar (4 left circles + 1 right Settings hex)
+          // Hybrid Sony x Vivo Top Bar
           const fBtnTop = document.getElementById("btnFlash");
           fBtnTop.classList.toggle("active", AppState.flashCycle === "On");
           fBtnTop.classList.toggle("is-auto", AppState.flashCycle === "Auto");
-          document
-            .getElementById("btnMotionEis")
-            .classList.toggle("active", AppState.eisEnabled);
-          document
-            .getElementById("btnAiMenu")
-            .classList.toggle(
-              "active",
-              AppState.aiProfile !== "off" || AppState.seasonId > 0,
-            );
-          document
-            .getElementById("btnWatermarkMenu")
-            .classList.toggle("active", wmEnabled);
+          const liveOn =
+            window.ZeissLivePhoto &&
+            typeof window.ZeissLivePhoto.isEnabled === "function"
+              ? window.ZeissLivePhoto.isEnabled()
+              : AppState.livePhotoOn;
+          AppState.livePhotoOn = liveOn;
+          const liveTopBtn = document.getElementById("btnLivePhoto");
+          if (liveTopBtn) liveTopBtn.classList.toggle("active", liveOn);
+          document.getElementById("btnAiMenu").classList.remove("active");
 
-          // 3 right-edge floating glass circles
+          // 2 right-edge floating circles
           const evFloat = document.getElementById("btnVivoEvFloat");
           evFloat.classList.toggle("active", Math.abs(AppState.ev) > 0.05);
           document.getElementById("vivoEvFloatTxt").textContent =
             Math.abs(AppState.ev) < 0.05 ? "±0" : evTxt;
-          document
-            .getElementById("btnVivoLutFloat")
-            .classList.toggle("active", AppState.lutId > 0);
+          document.getElementById("btnVivoLutFloat").classList.remove("active");
           document
             .getElementById("btnShutter")
             .classList.toggle("video-mode", AppState.mode === "video");
+
+          // Sync "Khác" popup extra tiles
+          const vqLive = document.getElementById("vqLiveTile");
+          if (vqLive) vqLive.classList.toggle("active", liveOn);
+          const vqEis = document.getElementById("vqEisTile");
+          if (vqEis) vqEis.classList.toggle("active", AppState.eisEnabled);
+          const vqHdr = document.getElementById("vqHdrTile");
+          if (vqHdr)
+            vqHdr.classList.toggle("active", !!AppState.photoQuick.hdrOn);
 
           // Quick EV slider sync
           const qEvSl = document.getElementById("quickEvSlider");
@@ -8629,13 +9186,6 @@
           document
             .getElementById("vqLevelTile")
             .classList.toggle("active", pq.levelOn);
-          const fxModified =
-            Math.abs(AppState.ev) > 0.05 ||
-            Math.abs(pq.saturation - 1.0) > 0.02 ||
-            Math.abs(pq.contrast - 1.0) > 0.02;
-          document
-            .getElementById("vqEffectTile")
-            .classList.toggle("active", fxModified);
           document
             .getElementById("vqWmTile")
             .classList.toggle("active", wmEnabled);
@@ -8715,7 +9265,16 @@
                 ? AppState.photoQuick.aspectRatio
                 : null;
 
-          const livePromise = GalleryStore.recordLiveBurst();
+          const photoId = `zp_${Date.now()}`;
+          const liveActive =
+            window.ZeissLivePhoto &&
+            typeof window.ZeissLivePhoto.isEnabled === "function" &&
+            window.ZeissLivePhoto.isEnabled();
+          const livePill = document.getElementById("liveCapturePill");
+          if (liveActive && livePill) livePill.classList.remove("hidden");
+          const livePromise = liveActive
+            ? window.ZeissLivePhoto.capture(photoId)
+            : Promise.resolve(null);
 
           let bestCanvas = WebGLRenderer.snapshotCanvas(
             prof.exportMaxDim,
@@ -8731,50 +9290,75 @@
               );
               const sc = AiIspProcessor.scoreSharpness(cand);
               if (sc > bestScore) {
-                bestCanvas.width = 0;
-                bestCanvas.height = 0;
+                CameraHAL.releaseCv(bestCanvas);
                 bestScore = sc;
                 bestCanvas = cand;
               } else {
-                cand.width = 0;
-                cand.height = 0;
+                CameraHAL.releaseCv(cand);
               }
             }
           }
 
+          // Natural color pipeline in Photo & Portrait (AI sharpness only when enabled)
           const processed = await AiIspProcessor.processCanvas(bestCanvas, {
             aiProfile: AppState.aiProfile,
             seasonId: 0,
-            seasonStrength: AppState.seasonStrength,
+            seasonStrength: 0,
             isTele,
           });
 
           const now = new Date();
           const formatLabel =
             AppState.mode === "pro" ? AppState.sony.format : "JPEG";
+          const gpsSnap =
+            window.ZeissGps && typeof window.ZeissGps.getSnapshot === "function"
+              ? window.ZeissGps.getSnapshot()
+              : { dms: "" };
+          const friendlyModel =
+            window.ZeissPerformance &&
+            window.ZeissPerformance.profile &&
+            window.ZeissPerformance.profile.friendlyModel
+              ? window.ZeissPerformance.profile.friendlyModel
+              : detectRealDeviceModel();
+          const mpVal = Math.max(
+            1,
+            Math.round((processed.width * processed.height) / 1000000),
+          );
           const exif = {
             focalMm: opt.eqFocalMm,
             aperture:
               AppState.mode === "portrait"
                 ? AppState.aperture.toFixed(1)
                 : "1.8",
-            shutter: `${SHUTTER_SPEEDS[AppState.ssIdx]}s`,
+            shutter: SHUTTER_SPEEDS[AppState.ssIdx] || "1/125",
             iso:
               ISO_LIST[AppState.isoIdx] === "AUTO"
-                ? "64"
+                ? 100
                 : ISO_LIST[AppState.isoIdx],
+            mp: mpVal,
+            model: friendlyModel,
+            gpsText: gpsSnap.dms || "",
             format: formatLabel,
             dateStr: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")} ${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`,
           };
 
-          const liveBlob = await livePromise;
-          // Only attach watermark when user explicitly enables ZeissWatermark.isEnabled()
+          // #4: Render authentic Vivo ZEISS frame when Watermark is ON
           const wmEnabled = isWatermarkEnabled();
-          const finalCanvas = wmEnabled
-            ? await WatermarkEngine.compose(processed, exif)
-            : processed;
+          const finalCanvas =
+            wmEnabled &&
+            window.ZeissWatermark &&
+            typeof window.ZeissWatermark.renderVivoZeissFrame === "function"
+              ? window.ZeissWatermark.renderVivoZeissFrame(processed, {
+                  model: exif.model,
+                  focalMm: exif.focalMm,
+                  shutter: exif.shutter,
+                  iso: exif.iso,
+                  mp: exif.mp,
+                  gpsText: exif.gpsText,
+                })
+              : processed;
 
-          // Auto-save directly to device gallery (Android DCIM/Zeiss Pro or Web/iOS download)
+          // Auto-save directly to device gallery (DCIM/Zeiss Pro)
           let saveRes = { ok: false };
           if (
             window.ZeissGallery &&
@@ -8783,13 +9367,18 @@
             saveRes = window.ZeissGallery.saveImage(finalCanvas);
           }
 
+          const liveClip = await livePromise;
+          if (livePill) livePill.classList.add("hidden");
+
           await GalleryStore.addPhoto(
             bestCanvas,
             finalCanvas,
             exif,
-            liveBlob,
+            null,
             formatLabel === "RAW+J" ? "PNG" : "JPEG",
             true,
+            photoId,
+            Boolean(liveClip && liveClip.frameCount >= 4),
           );
           // Immediately release temporary canvases via ZeissPerformance to protect 4GB RAM iPhones (#4)
           if (finalCanvas !== processed && finalCanvas !== bestCanvas) {
@@ -8916,11 +9505,45 @@
             btn.onclick = () => setMode(btn.dataset.mode);
           });
 
-          // Vivo ZEISS Flagship Top Bar (4 Left Circles + 1 Right Settings Hex)
-          document.getElementById("btnAiMenu").onclick = () =>
-            toggleTray("aiPopover");
-          document.getElementById("seasonChip").onclick = () =>
-            toggleTray("aiPopover");
+          // Hybrid Sony x Vivo Top Bar
+          document.getElementById("btnAiMenu").onclick = showUpdatingNotice;
+          document.getElementById("seasonChip").onclick = showUpdatingNotice;
+          document.getElementById("btnCloseUpdatingNotice").onclick = () => {
+            document
+              .getElementById("updatingNoticeModal")
+              .classList.add("hidden");
+          };
+          document.getElementById("updatingNoticeModal").onclick = (e) => {
+            if (e.target.id === "updatingNoticeModal") {
+              e.currentTarget.classList.add("hidden");
+            }
+          };
+
+          const toggleLiveState = () => {
+            if (
+              window.ZeissLivePhoto &&
+              typeof window.ZeissLivePhoto.toggle === "function"
+            ) {
+              AppState.livePhotoOn = window.ZeissLivePhoto.toggle(
+                CameraHAL.video,
+              );
+            } else {
+              AppState.livePhotoOn = !AppState.livePhotoOn;
+            }
+            SoundFX.tick(960);
+            syncAll();
+            hud(
+              "LIVE PHOTO",
+              AppState.livePhotoOn ? "Đang bật (thu trước 1.5s)" : "Đã tắt",
+            );
+          };
+          document.getElementById("btnLivePhoto").onclick = toggleLiveState;
+          window.addEventListener("zeiss:livephotochange", (ev) => {
+            if (ev && ev.detail && typeof ev.detail.enabled === "boolean") {
+              AppState.livePhotoOn = ev.detail.enabled;
+              syncAll();
+            }
+          });
 
           document.getElementById("btnFlash").onclick = () => {
             const ord = ["Off", "On", "Auto"];
@@ -8939,65 +9562,14 @@
             );
           };
 
-          document.getElementById("btnMotionEis").onclick = () => {
-            AppState.eisEnabled = !AppState.eisEnabled;
-            SoundFX.tick(960);
-            syncAll();
-            hud("CHỐNG RUNG EIS", AppState.eisEnabled ? "Đang bật" : "Đã tắt");
-          };
-
-          // Watermark quick circle: tap = toggle ON/OFF, long-press (~420ms) = Watermark Studio
-          const topWmBtn = document.getElementById("btnWatermarkMenu");
-          let topWmTimer = null;
-          let topWmHeld = false;
-          topWmBtn.addEventListener("pointerdown", () => {
-            topWmHeld = false;
-            clearTimeout(topWmTimer);
-            topWmTimer = setTimeout(() => {
-              topWmHeld = true;
-              closeAllTrays();
-              WebGLRenderer.setPaused(true);
-              document
-                .getElementById("watermarkModal")
-                .classList.remove("hidden");
-              WatermarkEngine.renderPreview();
-              SoundFX.tick(1080);
-            }, 420);
-          });
-          const cancelTopWm = () => clearTimeout(topWmTimer);
-          topWmBtn.addEventListener("pointerup", cancelTopWm);
-          topWmBtn.addEventListener("pointercancel", cancelTopWm);
-          topWmBtn.addEventListener("pointerleave", cancelTopWm);
-          topWmBtn.onclick = () => {
-            if (topWmHeld) {
-              topWmHeld = false;
-              return;
-            }
-            if (
-              window.ZeissWatermark &&
-              typeof window.ZeissWatermark.toggle === "function"
-            ) {
-              AppState.watermark.enabled = window.ZeissWatermark.toggle();
-            } else {
-              AppState.watermark.enabled = !AppState.watermark.enabled;
-            }
-            saveWatermarkPrefs();
-            SoundFX.tick(960);
-            syncAll();
-            toast(
-              isWatermarkEnabled() ? "Đã bật Watermark" : "Đã tắt Watermark",
-            );
-          };
-
           document.getElementById("btnSettings").onclick = () => {
             closeAllTrays();
             WebGLRenderer.setPaused(true);
-            CameraHAL.enumerateLenses();
             SystemProfiler.checkSystem();
             document.getElementById("settingsModal").classList.remove("hidden");
           };
 
-          // 3 Right-edge floating glass circles
+          // 2 Right-edge floating glass circles (EV slider, LUT -> "Hiện đang được cập nhật!")
           document.getElementById("btnVivoEvFloat").onclick = () => {
             toggleTray("quickEvDrawer");
             SoundFX.tick(920);
@@ -9007,10 +9579,8 @@
             CameraHAL.applyHardwareConstraints();
             syncAll();
           };
-          document.getElementById("btnVivoLutFloat").onclick = () => {
-            toggleTray("lutDrawer");
-            SoundFX.tick(960);
-          };
+          document.getElementById("btnVivoLutFloat").onclick =
+            showUpdatingNotice;
 
           document
             .querySelectorAll("[data-close-trays]")
@@ -9199,8 +9769,8 @@
             toggleTray("apertureDrawer");
           document.getElementById("btnPortraitBeauty").onclick = () =>
             toggleTray("beautyDrawer");
-          document.getElementById("btnPortraitLut").onclick = () =>
-            toggleTray("lutDrawer");
+          document.getElementById("btnPortraitLut").onclick =
+            showUpdatingNotice;
           document.getElementById("btnPortraitBokeh").onclick = () =>
             toggleTray("bokehDrawer");
 
@@ -9278,34 +9848,88 @@
             GalleryStore.setCompare(false),
           );
 
-          // Watermark Studio
+          // #4: Watermark Studio (Vivo ZEISS white frame + ZeissGps)
+          const getWmCfg = () =>
+            window.ZeissWatermark &&
+            typeof window.ZeissWatermark.getConfig === "function"
+              ? window.ZeissWatermark.getConfig()
+              : {
+                  style: "vivo-white",
+                  customModel: "",
+                  showModel: true,
+                  showZeissLogo: true,
+                  showExif: true,
+                  showGps: false,
+                };
+          const patchWmCfg = (p) => {
+            if (
+              window.ZeissWatermark &&
+              typeof window.ZeissWatermark.saveConfig === "function"
+            ) {
+              window.ZeissWatermark.saveConfig(p);
+            }
+            syncWmUi();
+          };
+          const updateGpsVerifyUi = (snap) => {
+            const box = document.getElementById("gpsVerifyLine");
+            if (!box) return;
+            const cfg = getWmCfg();
+            if (!cfg.showGps) {
+              box.classList.add("hidden");
+              return;
+            }
+            box.classList.remove("hidden");
+            const s =
+              snap ||
+              (window.ZeissGps && window.ZeissGps.getSnapshot
+                ? window.ZeissGps.getSnapshot()
+                : { status: "idle", dms: "", accuracy: null });
+            if (s.dms) {
+              box.textContent = `GPS: ${s.dms}${s.accuracy ? ` (±${s.accuracy}m)` : ""}`;
+            } else if (s.status === "denied") {
+              box.textContent = "Chưa có quyền GPS — vui lòng bật định vị.";
+            } else if (s.status === "unsupported") {
+              box.textContent = "Thiết bị không hỗ trợ GPS.";
+            } else {
+              box.textContent = "Đang dò tín hiệu GPS chính xác cao...";
+            }
+          };
           const syncWmUi = () => {
-            const isZ = AppState.watermark.style === "zeiss";
+            const cfg = getWmCfg();
+            const isWhite = cfg.style !== "vivo-dark";
             const wmOn = isWatermarkEnabled();
             AppState.watermark.enabled = wmOn;
-            document.getElementById("wmToggleBtn").classList.toggle("on", wmOn);
-            document.getElementById("wmToggleBtn").textContent = wmOn
-              ? "ĐANG BẬT"
-              : "ĐÃ TẮT";
-            document.getElementById("wmStyleZeiss").style.borderColor = isZ
-              ? "var(--gold)"
+            AppState.watermark.showGps = !!cfg.showGps;
+
+            const tBtn = document.getElementById("wmToggleBtn");
+            tBtn.classList.toggle("on", wmOn);
+            tBtn.textContent = wmOn ? "BẬT" : "TẮT";
+
+            const setSt = (id, on) => {
+              const el = document.getElementById(id);
+              if (!el) return;
+              el.classList.toggle("on", !!on);
+              el.textContent = on ? "BẬT" : "TẮT";
+            };
+            setSt("wmShowModelBtn", cfg.showModel);
+            setSt("wmShowLogoBtn", cfg.showZeissLogo);
+            setSt("wmShowExifBtn", cfg.showExif);
+            setSt("wmGpsToggleBtn", cfg.showGps);
+
+            document.getElementById("wmStyleZeiss").style.borderColor = isWhite
+              ? "#f5c518"
               : "";
-            document.getElementById("wmStyleZeiss").style.color = isZ
-              ? "var(--gold)"
+            document.getElementById("wmStyleZeiss").style.color = isWhite
+              ? "#f5c518"
               : "";
-            document.getElementById("wmStyleGlass").style.borderColor = !isZ
-              ? "var(--gold)"
+            document.getElementById("wmStyleGlass").style.borderColor = !isWhite
+              ? "#f5c518"
               : "";
-            document.getElementById("wmStyleGlass").style.color = !isZ
-              ? "var(--gold)"
+            document.getElementById("wmStyleGlass").style.color = !isWhite
+              ? "#f5c518"
               : "";
-            document
-              .getElementById("wmFieldsZeiss")
-              .classList.toggle("hidden", !isZ);
-            document
-              .getElementById("wmFieldsGlass")
-              .classList.toggle("hidden", isZ);
-            saveWatermarkPrefs();
+
+            updateGpsVerifyUi();
             WatermarkEngine.renderPreview();
             syncAll();
           };
@@ -9320,12 +9944,17 @@
             }
             syncWmUi();
           };
-          document.getElementById("wmDeviceInput").value =
-            AppState.watermark.deviceName;
-          document.getElementById("wmSigInput").value =
-            AppState.watermark.signature;
-          document.getElementById("wmLocInput").value =
-            AppState.watermark.location;
+
+          const devInput = document.getElementById("wmDeviceInput");
+          const initialModel =
+            getWmCfg().customModel ||
+            (window.ZeissPerformance &&
+            window.ZeissPerformance.profile &&
+            window.ZeissPerformance.profile.friendlyModel
+              ? window.ZeissPerformance.profile.friendlyModel
+              : detectRealDeviceModel());
+          devInput.value = initialModel;
+          devInput.oninput = (e) => patchWmCfg({ customModel: e.target.value });
 
           document.getElementById("wmToggleBtn").onclick = toggleWatermarkState;
           document.getElementById("toggleWatermarkBtn").onclick = () => {
@@ -9336,123 +9965,46 @@
                 : "Đã tắt Watermark khi chụp",
             );
           };
+          document.getElementById("wmStyleZeiss").onclick = () =>
+            patchWmCfg({ style: "vivo-white" });
+          document.getElementById("wmStyleGlass").onclick = () =>
+            patchWmCfg({ style: "vivo-dark" });
+          document.getElementById("wmShowModelBtn").onclick = () =>
+            patchWmCfg({ showModel: !getWmCfg().showModel });
+          document.getElementById("wmShowLogoBtn").onclick = () =>
+            patchWmCfg({ showZeissLogo: !getWmCfg().showZeissLogo });
+          document.getElementById("wmShowExifBtn").onclick = () =>
+            patchWmCfg({ showExif: !getWmCfg().showExif });
+          document.getElementById("wmGpsToggleBtn").onclick = () => {
+            const next = !getWmCfg().showGps;
+            patchWmCfg({ showGps: next });
+            if (
+              next &&
+              window.ZeissGps &&
+              typeof window.ZeissGps.start === "function"
+            ) {
+              window.ZeissGps.start();
+              if (
+                window.ZeissDeviceTrust &&
+                typeof window.ZeissDeviceTrust.markPermissionsGranted ===
+                  "function"
+              ) {
+                window.ZeissDeviceTrust.markPermissionsGranted({
+                  locationGranted: true,
+                });
+              }
+            }
+          };
           window.addEventListener("zeiss:watermarkchange", (ev) => {
             if (ev && ev.detail && typeof ev.detail.enabled === "boolean") {
               AppState.watermark.enabled = ev.detail.enabled;
               syncAll();
             }
           });
-          document.getElementById("wmStyleZeiss").onclick = () => {
-            AppState.watermark.style = "zeiss";
-            syncWmUi();
-          };
-          document.getElementById("wmStyleGlass").onclick = () => {
-            AppState.watermark.style = "glass";
-            syncWmUi();
-          };
-          document.getElementById("wmDeviceInput").oninput = (e) => {
-            AppState.watermark.deviceName = e.target.value;
-            syncWmUi();
-          };
-          document.getElementById("wmSigInput").oninput = (e) => {
-            AppState.watermark.signature = e.target.value;
-            syncWmUi();
-          };
-          document.getElementById("wmLocInput").oninput = (e) => {
-            AppState.watermark.location = e.target.value;
-            if (e.target.value.trim()) AppState.watermark.showGps = true;
-            syncWmUi();
-          };
-
-          const handleFileUpload = (inputId, prop) => {
-            document.getElementById(inputId).onchange = (e) => {
-              const file = e.target.files && e.target.files[0];
-              if (!file) return;
-              const rd = new FileReader();
-              rd.onload = () => {
-                AppState.watermark[prop] = rd.result;
-                syncWmUi();
-                toast("Đã cập nhật hình ảnh");
-              };
-              rd.readAsDataURL(file);
-            };
-          };
-          handleFileUpload("wmLogoUpload", "logoDataUrl");
-          handleFileUpload("wmAvatarUpload", "avatarDataUrl");
-
-          const fetchRealGpsLocation = () => {
-            if (!navigator.geolocation) {
-              toast("Thiết bị không hỗ trợ GPS");
-              return;
-            }
-            toast("Đang lấy tọa độ GPS thực tế...");
-            navigator.geolocation.getCurrentPosition(
-              (pos) => {
-                const lat = pos.coords.latitude;
-                const lon = pos.coords.longitude;
-                const dms = formatDmsCoord(lat, lon);
-                AppState.watermark.showGps = true;
-                AppState.watermark.location = dms;
-                document.getElementById("wmLocInput").value = dms;
-                if (
-                  window.ZeissDeviceTrust &&
-                  typeof window.ZeissDeviceTrust.markPermissionsGranted ===
-                    "function"
-                ) {
-                  window.ZeissDeviceTrust.markPermissionsGranted({
-                    locationGranted: true,
-                  });
-                }
-                syncWmUi();
-                toast("Đã cập nhật tọa độ GPS");
-
-                // Optional reverse-geocode when online; silently keeps DMS coords if offline
-                const ctrl =
-                  typeof AbortController !== "undefined"
-                    ? new AbortController()
-                    : null;
-                const to = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
-                fetch(
-                  `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=10&accept-language=vi`,
-                  ctrl ? { signal: ctrl.signal } : undefined,
-                )
-                  .then((r) => (r.ok ? r.json() : null))
-                  .then((data) => {
-                    if (to) clearTimeout(to);
-                    if (!data || !data.address) return;
-                    const a = data.address;
-                    const area =
-                      a.city ||
-                      a.town ||
-                      a.state ||
-                      a.province ||
-                      a.county ||
-                      "";
-                    if (area) {
-                      const combined = `${area} · ${dms}`;
-                      AppState.watermark.location = combined;
-                      document.getElementById("wmLocInput").value = combined;
-                      syncWmUi();
-                    }
-                  })
-                  .catch(() => {
-                    if (to) clearTimeout(to);
-                  });
-              },
-              () => toast("Không lấy được vị trí GPS (kiểm tra quyền định vị)"),
-              { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
-            );
-          };
-
-          document.getElementById("wmGpsToggleBtn").onclick = () => {
-            AppState.watermark.showGps = !AppState.watermark.showGps;
-            if (AppState.watermark.showGps && !AppState.watermark.location) {
-              fetchRealGpsLocation();
-            } else {
-              syncWmUi();
-            }
-          };
-          document.getElementById("btnWmGps").onclick = fetchRealGpsLocation;
+          window.addEventListener("zeiss:gpsupdate", (ev) => {
+            updateGpsVerifyUi(ev && ev.detail);
+            WatermarkEngine.renderPreview();
+          });
           syncWmUi();
 
           // Settings Modal (minimal controls + Check Update)
@@ -9524,10 +10076,27 @@
             syncAll();
           };
 
-          document.getElementById("vqEffectTile").onclick = () => {
+          document.getElementById("vqCloseBtn").onclick = () => {
             setVivoQuickOpen(false);
-            toggleTray("effectMasterDrawer");
-            SoundFX.tick(980);
+            SoundFX.tick(860);
+          };
+          document.getElementById("vqOpenMoreSettings").onclick = () => {
+            setVivoQuickOpen(false);
+            WebGLRenderer.setPaused(true);
+            document.getElementById("settingsModal").classList.remove("hidden");
+            SoundFX.tick(960);
+          };
+          document.getElementById("vqLiveTile").onclick = toggleLiveState;
+          document.getElementById("vqEisTile").onclick = () => {
+            AppState.eisEnabled = !AppState.eisEnabled;
+            SoundFX.tick(920);
+            syncAll();
+          };
+          document.getElementById("vqHdrTile").onclick = () => {
+            AppState.photoQuick.hdrOn = !AppState.photoQuick.hdrOn;
+            SoundFX.tick(940);
+            syncAll();
+            hud("HDR", AppState.photoQuick.hdrOn ? "Bật" : "Tắt");
           };
 
           // Effect Master live sliders (Exposure / Saturation / Contrast)
@@ -9891,6 +10460,16 @@
         }
 
         function init() {
+          // #1: Ensure clean natural sensor color on startup (no lingering LUT/Season filters)
+          AppState.lutId = 0;
+          AppState.seasonId = 0;
+          if (
+            window.ZeissLivePhoto &&
+            typeof window.ZeissLivePhoto.isEnabled === "function"
+          ) {
+            AppState.livePhotoOn = window.ZeissLivePhoto.isEnabled();
+          }
+
           // Initialize version text from updater.js
           const verEl = document.getElementById("appVersionText");
           if (
