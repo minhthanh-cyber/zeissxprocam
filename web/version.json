@@ -1,0 +1,31 @@
+{
+  "version": "1.2.0",
+  "versionCode": 13,
+  "forceUpdate": false,
+  "requiresApk": true,
+  "minNativeVersionCode": 13,
+  "otaUrl": "https://minhthanh-cyber.github.io/zeissxprocam/zeiss-pro-ota.zip",
+  "apkUrl": "https://minhthanh-cyber.github.io/zeissxprocam/Zeiss-Pro.apk",
+  "changelog": [
+    "Xây dựng lại hoàn toàn giao diện sạch 3 tệp chuẩn 1:1 Sony Photography Pro (AUTO, P, S, M)",
+    "Tích hợp trọn bộ giao diện quay phim Sony Cinema Pro (4K, FPS, ISO, Màn trập, Timecode, đo âm lượng 2 kênh, Chụp & REC)",
+    "Hỗ trợ xoay ngang chuẩn sensorLandscape, chụp bằng phím chụp cứng / Volume Down và giữ mượt 60FPS"
+  ],
+  "changelogI18n": {
+    "vi": [
+      "Xây dựng lại hoàn toàn giao diện sạch 3 tệp chuẩn 1:1 Sony Photography Pro (AUTO, P, S, M)",
+      "Tích hợp trọn bộ giao diện quay phim Sony Cinema Pro (4K, FPS, ISO, Màn trập, Timecode, đo âm lượng 2 kênh, Chụp & REC)",
+      "Hỗ trợ xoay ngang chuẩn sensorLandscape, chụp bằng phím chụp cứng / Volume Down và giữ mượt 60FPS"
+    ],
+    "en": [
+      "Rebuilt clean 3-file UI replicating Sony Photography Pro (AUTO, P, S, M) 1:1",
+      "Integrated full Sony Cinema Pro video interface (4K, Project FPS, ISO, Shutter, Timecode, dual audio meter, Grab & REC)",
+      "Added native sensorLandscape orientation, hardware shutter/volume capture, and locked 60FPS preview"
+    ],
+    "zh": [
+      "全新重构三文件纯净界面，1:1 还原索尼 Photography Pro（AUTO、P、S、M）",
+      "集成完整索尼 Cinema Pro 电影大师界面（4K、帧率、ISO、快门、时间码、双声道电平表、抓拍与 REC 录制）",
+      "支持原生横屏 sensorLandscape、实体快门/音量键拍摄与稳定 60FPS 预览"
+    ]
+  }
+}

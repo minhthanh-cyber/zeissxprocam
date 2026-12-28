@@ -1,7 +1,7 @@
 (function () {
   const CURRENT_VERSION = "1.2.0";
   const CURRENT_VERSION_CODE = 13;
-  const VERSION_URL = "https://raw.githubusercontent.com/minhthanh-cyber/zeissxprocam/main/version.json";
+  const VERSION_URL = "https://minhthanh-cyber.github.io/zeissxprocam/version.json";
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
 

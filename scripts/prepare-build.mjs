@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 
 const v = JSON.parse(fs.readFileSync("version.json", "utf8"));
+fs.copyFileSync("version.json", "web/version.json");
 
 const uPath = "web/updater.js";
 if (fs.existsSync(uPath)) {
