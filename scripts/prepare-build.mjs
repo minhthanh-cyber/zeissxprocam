@@ -288,6 +288,40 @@ public class MainActivity extends BridgeActivity {
           item.put("focalMm", Math.round(focal * 100.0) / 100.0);
           item.put("eq35Mm", Math.round(eq35 * 10.0) / 10.0);
           item.put("aperture", (apertures != null && apertures.length > 0) ? apertures[0] : 0f);
+          android.util.Size pixelArr = cc.get(CameraCharacteristics.SENSOR_INFO_PIXEL_ARRAY_SIZE);
+          int sensorW = 0, sensorH = 0;
+          double sensorMp = 0.0;
+          if (pixelArr != null) {
+            sensorW = pixelArr.getWidth();
+            sensorH = pixelArr.getHeight();
+            sensorMp = Math.round(((double) sensorW * (double) sensorH) / 100000.0) / 10.0;
+          }
+          int maxJpegW = sensorW, maxJpegH = sensorH;
+          double jpegMp = sensorMp;
+          android.hardware.camera2.params.StreamConfigurationMap scMap = cc.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
+          if (scMap != null) {
+            android.util.Size[] jSizes = scMap.getOutputSizes(android.graphics.ImageFormat.JPEG);
+            if (jSizes != null) {
+              long bestArea = 0L;
+              for (android.util.Size s : jSizes) {
+                long area = (long) s.getWidth() * (long) s.getHeight();
+                if (area > bestArea) {
+                  bestArea = area;
+                  maxJpegW = s.getWidth();
+                  maxJpegH = s.getHeight();
+                }
+              }
+              if (bestArea > 0L) jpegMp = Math.round(bestArea / 100000.0) / 10.0;
+            }
+          }
+          double maxMp = Math.max(sensorMp, jpegMp);
+          item.put("sensorW", sensorW);
+          item.put("sensorH", sensorH);
+          item.put("sensorMp", sensorMp);
+          item.put("maxJpegW", maxJpegW);
+          item.put("maxJpegH", maxJpegH);
+          item.put("jpegMp", jpegMp);
+          item.put("maxMp", maxMp);
           item.put("role", role);
           arr.put(item);
         }

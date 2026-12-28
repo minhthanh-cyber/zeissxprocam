@@ -80,6 +80,185 @@
     return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}_${pad2(d.getHours())}-${pad2(d.getMinutes())}`;
   }
 
+
+  // === ZEISS_PRO_CTRL_START ===
+  const SESSION_KEY = "zeiss_sony_last_session_v1";
+  let sessionHydrated = false;
+  let lastManualSig = "";
+  let mpBadgeTimer = null;
+
+  function getActiveLensInfo() {
+    const pl = State.physicalLenses;
+    if (!pl) return null;
+    if (State.activeLensRole === "ultrawide" && pl.ultrawide) return pl.ultrawide;
+    if (State.activeLensRole === "tele" && pl.tele) return pl.tele;
+    return pl.wide || pl.ultrawide || pl.tele || null;
+  }
+
+  function buildManualParams() {
+    const isCinema = State.view === "cinema";
+    const wbObj = WB_LIST[State.pp.wbIdx] || WB_LIST[0];
+    const cpWbAuto = State.cp.wbIdx === 0;
+    const cpWbRaw = String(CP_WB_LIST[State.cp.wbIdx] || "");
+    const cpWbKelvin = cpWbAuto ? 5500 : (parseInt(cpWbRaw, 10) || 5500);
+    const cpFps = parseFloat(CP_FPS_LIST[State.cp.fpsIdx]) || 30;
+    const cpAngle = parseFloat(CP_SHUTTER_ANGLES[State.cp.shutterIdx]) || 180;
+    const cpDenom = Math.max(24, Math.round((cpFps * 360) / Math.max(45, cpAngle)));
+
+    return {
+      isCinema: isCinema,
+      mode: isCinema ? "M" : State.pp.mode,
+      ev: isCinema ? 0 : (State.pp.mode === "AUTO" ? 0 : Number(State.pp.ev || 0)),
+      shutter: isCinema ? ("1/" + cpDenom) : (SHUTTER_LIST[State.pp.ssIdx] || "1/100"),
+      isoAuto: isCinema ? false : (State.pp.mode === "AUTO" ? true : Boolean(State.pp.isoAuto)),
+      iso: isCinema ? Number(State.cp.iso || 800) : Number(ISO_LIST[State.pp.isoIdx] || 200),
+      wbAuto: isCinema ? cpWbAuto : (wbObj.key === "AWB"),
+      wbKelvin: isCinema ? cpWbKelvin : wbObj.kelvin,
+      focusMode: isCinema ? (State.cp.focusAuto ? "AF-C" : "MF") : (FOCUS_MODES[State.pp.focusModeIdx] || "AF-C"),
+      focusDistance: isCinema ? Number(State.cp.focusDist || 0.5) : 0.5,
+      drMode: DR_MODES[State.pp.drIdx] || "AUTO",
+      torch: State.view === "photo" && FLASH_MODES[State.pp.flashIdx] === "On"
+    };
+  }
+
+  function loadLastSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) {
+        // Lan dau vao app: luon mac dinh camera chinh 1x (24 mm)
+        State.view = "photo";
+        State.lensIdx = 1;
+        State.activeLensRole = "wide";
+        sessionHydrated = true;
+        return;
+      }
+      const s = JSON.parse(raw);
+      if (s && (s.view === "photo" || s.view === "cinema")) State.view = s.view;
+      if (typeof s.lensIdx === "number" && s.lensIdx >= 0 && s.lensIdx < LENS_STOPS.length) {
+        State.lensIdx = s.lensIdx;
+        State.activeLensRole = LENS_STOPS[s.lensIdx].role || "wide";
+      } else {
+        State.lensIdx = 1;
+        State.activeLensRole = "wide";
+      }
+      if (s.pp && typeof s.pp === "object") {
+        if (PP_MODES.includes(s.pp.mode)) State.pp.mode = s.pp.mode;
+        if (typeof s.pp.disp === "number") State.pp.disp = Math.max(0, Math.min(2, s.pp.disp));
+        if (typeof s.pp.ev === "number") State.pp.ev = Math.max(-2, Math.min(2, s.pp.ev));
+        if (typeof s.pp.ssIdx === "number" && s.pp.ssIdx >= 0 && s.pp.ssIdx < SHUTTER_LIST.length) State.pp.ssIdx = s.pp.ssIdx;
+        if (typeof s.pp.isoAuto === "boolean") State.pp.isoAuto = s.pp.isoAuto;
+        if (typeof s.pp.isoIdx === "number" && s.pp.isoIdx >= 0 && s.pp.isoIdx < ISO_LIST.length) State.pp.isoIdx = s.pp.isoIdx;
+        if (s.pp.mDialTarget === "SS" || s.pp.mDialTarget === "ISO") State.pp.mDialTarget = s.pp.mDialTarget;
+        if (typeof s.pp.wbIdx === "number" && s.pp.wbIdx >= 0 && s.pp.wbIdx < WB_LIST.length) State.pp.wbIdx = s.pp.wbIdx;
+        if (typeof s.pp.focusModeIdx === "number" && s.pp.focusModeIdx >= 0 && s.pp.focusModeIdx < FOCUS_MODES.length) State.pp.focusModeIdx = s.pp.focusModeIdx;
+        if (typeof s.pp.focusAreaIdx === "number" && s.pp.focusAreaIdx >= 0 && s.pp.focusAreaIdx < FOCUS_AREAS.length) State.pp.focusAreaIdx = s.pp.focusAreaIdx;
+        if (typeof s.pp.meteringIdx === "number" && s.pp.meteringIdx >= 0 && s.pp.meteringIdx < METERING_MODES.length) State.pp.meteringIdx = s.pp.meteringIdx;
+        if (typeof s.pp.flashIdx === "number" && s.pp.flashIdx >= 0 && s.pp.flashIdx < FLASH_MODES.length) State.pp.flashIdx = s.pp.flashIdx;
+        if (typeof s.pp.driveIdx === "number" && s.pp.driveIdx >= 0 && s.pp.driveIdx < DRIVE_MODES.length) State.pp.driveIdx = s.pp.driveIdx;
+        if (typeof s.pp.eyeAf === "boolean") State.pp.eyeAf = s.pp.eyeAf;
+        if (s.pp.format === "JPEG" || s.pp.format === "RAW+JPEG") State.pp.format = s.pp.format;
+        if (typeof s.pp.aspectIdx === "number" && s.pp.aspectIdx >= 0 && s.pp.aspectIdx < ASPECT_RATIOS.length) State.pp.aspectIdx = s.pp.aspectIdx;
+        if (typeof s.pp.drIdx === "number" && s.pp.drIdx >= 0 && s.pp.drIdx < DR_MODES.length) State.pp.drIdx = s.pp.drIdx;
+      }
+      if (s.cp && typeof s.cp === "object") {
+        if (typeof s.cp.resIdx === "number" && s.cp.resIdx >= 0 && s.cp.resIdx < CP_RESOLUTIONS.length) State.cp.resIdx = s.cp.resIdx;
+        if (typeof s.cp.fpsIdx === "number" && s.cp.fpsIdx >= 0 && s.cp.fpsIdx < CP_FPS_LIST.length) State.cp.fpsIdx = s.cp.fpsIdx;
+        if (typeof s.cp.lookIdx === "number" && s.cp.lookIdx >= 0 && s.cp.lookIdx < CP_LOOKS.length) State.cp.lookIdx = s.cp.lookIdx;
+        if (typeof s.cp.iso === "number" && s.cp.iso >= 64 && s.cp.iso <= 3200) State.cp.iso = s.cp.iso;
+        if (typeof s.cp.wbIdx === "number" && s.cp.wbIdx >= 0 && s.cp.wbIdx < CP_WB_LIST.length) State.cp.wbIdx = s.cp.wbIdx;
+        if (typeof s.cp.shutterIdx === "number" && s.cp.shutterIdx >= 0 && s.cp.shutterIdx < CP_SHUTTER_ANGLES.length) State.cp.shutterIdx = s.cp.shutterIdx;
+        if (typeof s.cp.focusAuto === "boolean") State.cp.focusAuto = s.cp.focusAuto;
+        if (typeof s.cp.focusDist === "number") State.cp.focusDist = Math.max(0, Math.min(1, s.cp.focusDist));
+        if (typeof s.cp.dispOn === "boolean") State.cp.dispOn = s.cp.dispOn;
+      }
+    } catch (e) {
+      State.lensIdx = 1;
+      State.activeLensRole = "wide";
+    }
+    sessionHydrated = true;
+  }
+
+  function saveLastSession() {
+    if (!sessionHydrated) return;
+    try {
+      const payload = {
+        view: State.view,
+        lensIdx: State.lensIdx,
+        activeLensRole: State.activeLensRole,
+        pp: {
+          mode: State.pp.mode,
+          disp: State.pp.disp,
+          ev: State.pp.ev,
+          ssIdx: State.pp.ssIdx,
+          isoAuto: State.pp.isoAuto,
+          isoIdx: State.pp.isoIdx,
+          mDialTarget: State.pp.mDialTarget,
+          wbIdx: State.pp.wbIdx,
+          focusModeIdx: State.pp.focusModeIdx,
+          focusAreaIdx: State.pp.focusAreaIdx,
+          meteringIdx: State.pp.meteringIdx,
+          flashIdx: State.pp.flashIdx,
+          driveIdx: State.pp.driveIdx,
+          eyeAf: State.pp.eyeAf,
+          format: State.pp.format,
+          aspectIdx: State.pp.aspectIdx,
+          drIdx: State.pp.drIdx
+        },
+        cp: {
+          resIdx: State.cp.resIdx,
+          fpsIdx: State.cp.fpsIdx,
+          lookIdx: State.cp.lookIdx,
+          iso: State.cp.iso,
+          wbIdx: State.cp.wbIdx,
+          shutterIdx: State.cp.shutterIdx,
+          focusAuto: State.cp.focusAuto,
+          focusDist: State.cp.focusDist,
+          dispOn: State.cp.dispOn
+        }
+      };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  function updateLiveMpBadge() {
+    try {
+      if (document.hidden || State.view !== "photo" || !Camera.isRunning()) return;
+      if (!window.ZeissImagePipeline) return;
+      const aspectKey = ASPECT_RATIOS[State.pp.aspectIdx] || "4:3";
+      const lighting = window.ZeissImagePipeline.measureLighting(Camera.video);
+      const spec = window.ZeissImagePipeline.resolveCaptureSpec(
+        getActiveLensInfo(),
+        ASPECT_VAL[aspectKey] || (4 / 3),
+        lighting,
+        buildManualParams()
+      );
+      State.activeMpLabel = spec.tierLabel || "12 MP";
+      const topBar = $("ppTopStatus");
+      if (topBar) {
+        const nodes = topBar.querySelectorAll("span, b, strong");
+        for (let i = 0; i < nodes.length; i++) {
+          if (/^\d{2,3}\s*MP$/i.test((nodes[i].textContent || "").trim())) {
+            nodes[i].textContent = State.activeMpLabel;
+            break;
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  function syncParamsAndSession() {
+    saveLastSession();
+    if (typeof Camera !== "undefined" && Camera.isRunning()) {
+      const mp = buildManualParams();
+      const sig = JSON.stringify(mp) + "|" + State.cp.lookIdx + "|" + State.lensIdx;
+      if (sig !== lastManualSig) {
+        lastManualSig = sig;
+        Camera.applyHardwareParams();
+      }
+    }
+  }
+  // === ZEISS_PRO_CTRL_END ===
+
   // ==================== APP STATE ====================
   const State = {
     view: "photo", // "photo" | "cinema"
@@ -97,6 +276,8 @@
     sensorInfo: null,
     physicalLenses: null,
     activeLensRole: "wide",
+    manualFilter: "",
+    activeMpLabel: "12 MP",
     lensIdx: 1, // 24 mm default
     focusLocked: false,
     aeLocked: false,
@@ -262,6 +443,18 @@
       return null;
     }
 
+    let enforcingInitialLens = false;
+
+    function composeVideoFilter() {
+      const parts = [];
+      if (State.manualFilter) parts.push(State.manualFilter);
+      if (State.view === "cinema") {
+        const lf = getCinemaCssFilter();
+        if (lf) parts.push(lf);
+      }
+      return parts.join(" ");
+    }
+
     function applyZoomTransform() {
       const stop = LENS_STOPS[State.lensIdx] || LENS_STOPS[1];
       let dz = 1.0;
@@ -283,33 +476,25 @@
         const pl = State.physicalLenses;
         if (!pl || !pl.tele) dz = stop.zoom;
       }
-      // Subtle cinema look preview without heavy blur filters
-      const lookFilter =
-        State.view === "cinema" ? getCinemaCssFilter() : "";
       video.style.transform = `translate3d(0,0,0) scale(${dz.toFixed(3)})`;
-      video.style.filter = lookFilter;
+      video.style.filter = composeVideoFilter();
     }
 
     function applyHardwareParams() {
-      const t = State.videoTrack;
-      if (!t || !t.applyConstraints || t.readyState !== "live") return;
-      const adv = {};
-      if (State.caps.exposureCompensation) {
-        const ev = State.pp.mode === "AUTO" ? 0 : State.pp.ev;
-        adv.exposureCompensation = Math.max(
-          State.caps.exposureCompensation.min,
-          Math.min(State.caps.exposureCompensation.max, ev)
-        );
+      const mp = buildManualParams();
+      if (
+        window.ZeissManualControl &&
+        typeof window.ZeissManualControl.applyToTrack === "function"
+      ) {
+        const res = window.ZeissManualControl.applyToTrack(State.videoTrack, mp);
+        State.manualFilter = (res && res.cssFilter) ? res.cssFilter : "";
+      } else {
+        State.manualFilter = "";
       }
-      if (State.caps.torch) {
-        adv.torch = State.view === "photo" && FLASH_MODES[State.pp.flashIdx] === "On";
-      }
-      if (Object.keys(adv).length > 0) {
-        t.applyConstraints({ advanced: [adv] }).catch(() => {});
-      }
+      video.style.filter = composeVideoFilter();
     }
 
-    function applyFocusPoint(nx, ny, lockFocus) {
+        function applyFocusPoint(nx, ny, lockFocus) {
       const t = State.videoTrack;
       if (!t || !t.applyConstraints || t.readyState !== "live") return;
       const adv = {};
@@ -447,12 +632,38 @@
 
       $("launchOverlay").classList.add("hidden");
       applyZoomTransform();
+      if (!explicitDeviceId && !enforcingInitialLens) {
+        const pl = State.physicalLenses || (await resolveLenses());
+        const stop = LENS_STOPS[State.lensIdx] || LENS_STOPS[1];
+        const wantRole =
+          stop.role === "ultrawide" && pl && pl.ultrawide
+            ? "ultrawide"
+            : stop.role === "tele" && pl && pl.tele
+              ? "tele"
+              : "wide";
+        State.activeLensRole = wantRole;
+        const wantId = pickDeviceId(wantRole);
+        const curId =
+          State.videoTrack && State.videoTrack.getSettings
+            ? State.videoTrack.getSettings().deviceId
+            : null;
+        if (wantId && curId && wantId !== curId) {
+          enforcingInitialLens = true;
+          try {
+            await start(wantId);
+          } finally {
+            enforcingInitialLens = false;
+          }
+          return true;
+        }
+      }
       applyHardwareParams();
       mountVideoSlot();
+      updateLiveMpBadge();
       return true;
     }
 
-    async function selectLensByMm(mm) {
+    async function selectLensByMm(mm, silent) {
       const idx = LENS_STOPS.findIndex((l) => l.mm === Number(mm));
       if (idx < 0 || switching) return;
       State.lensIdx = idx;
@@ -473,16 +684,22 @@
       State.activeLensRole = desiredRole;
       if (desiredId && curId && desiredId !== curId) {
         switching = true;
-        await start(desiredId);
-        switching = false;
+        try {
+          await start(desiredId);
+        } finally {
+          switching = false;
+        }
       } else {
         applyZoomTransform();
+        applyHardwareParams();
       }
+      saveLastSession();
       renderAll();
-      showToast(`Ống kính ${stop.mm} mm`);
+      updateLiveMpBadge();
+      if (!silent) showToast(`\u1ED0ng k\u00EDnh ${stop.mm} mm`);
     }
 
-    function isRunning() {
+        function isRunning() {
       return Boolean(State.videoTrack && State.videoTrack.readyState === "live");
     }
 
@@ -890,6 +1107,7 @@
   }
 
   function renderAll() {
+    syncParamsAndSession();
     const isCinema = State.view === "cinema";
     $("photoProView").classList.toggle("hidden", isCinema);
     $("cinemaProView").classList.toggle("hidden", !isCinema);
@@ -1000,63 +1218,117 @@
     }
     State.busyCapture = true;
     const flash = $("shutterFlash");
-    flash.classList.add("flash");
-    setTimeout(() => flash.classList.remove("flash"), 100);
+    if (flash) {
+      flash.classList.add("flash");
+      setTimeout(() => flash.classList.remove("flash"), 100);
+    }
 
     const stop = LENS_STOPS[State.lensIdx] || LENS_STOPS[1];
-    const aspectKey = fromCinema ? "16:9" : ASPECT_RATIOS[State.pp.aspectIdx];
-    const rawCv = grabVideoCanvas(aspectKey);
-    const mpVal = Math.max(1, Math.round((rawCv.width * rawCv.height) / 1000000));
-    const gpsSnap =
-      window.ZeissGps && typeof window.ZeissGps.getSnapshot === "function"
-        ? window.ZeissGps.getSnapshot()
-        : { dms: "" };
+    const aspectKey = fromCinema ? "16:9" : (ASPECT_RATIOS[State.pp.aspectIdx] || "4:3");
+    const pl = State.physicalLenses;
+    const dz = stop.role === "tele" && (!pl || !pl.tele) ? stop.zoom : 1.0;
+    const manualParams = buildManualParams();
 
-    const finalCv =
-      isWmEnabled() &&
-      window.ZeissWatermark &&
-      typeof window.ZeissWatermark.renderVivoZeissFrame === "function"
-        ? window.ZeissWatermark.renderVivoZeissFrame(rawCv, {
-            model: getFriendlyModel(),
-            focalMm: stop.mm,
-            shutter:
-              State.pp.mode === "AUTO" || State.pp.mode === "P"
-                ? "1/100"
-                : SHUTTER_LIST[State.pp.ssIdx],
-            iso: State.pp.isoAuto ? 100 : ISO_LIST[State.pp.isoIdx],
-            mp: mpVal,
-            gpsText: gpsSnap.dms || "",
-          })
-        : rawCv;
+    let rawCv = null;
+    let mpVal = 12;
+    let specInfo = null;
 
-    if (
-      window.ZeissGallery &&
-      typeof window.ZeissGallery.saveImage === "function"
-    ) {
-      window.ZeissGallery.saveImage(finalCv);
+    try {
+      if (
+        window.ZeissImagePipeline &&
+        typeof window.ZeissImagePipeline.captureSmartStill === "function"
+      ) {
+        const res = await window.ZeissImagePipeline.captureSmartStill({
+          videoEl: Camera.video,
+          track: State.videoTrack,
+          aspectVal: ASPECT_VAL[aspectKey] || (4 / 3),
+          zoomCrop: dz,
+          lensInfo: getActiveLensInfo(),
+          manualParams: manualParams,
+          manualFilter: State.manualFilter,
+          cinemaFilter: fromCinema ? getCinemaCssFilter() : "",
+          fastGrabOnly: Boolean(fromCinema)
+        });
+        rawCv = res.canvas;
+        mpVal = res.mp || 12;
+        specInfo = res.spec || null;
+      } else {
+        rawCv = grabVideoCanvas(aspectKey);
+        mpVal = Math.max(1, Math.round((rawCv.width * rawCv.height) / 1000000));
+      }
+
+      const gpsSnap =
+        window.ZeissGps && typeof window.ZeissGps.getSnapshot === "function"
+          ? window.ZeissGps.getSnapshot()
+          : { dms: "" };
+
+      const finalCv =
+        isWmEnabled() &&
+        window.ZeissWatermark &&
+        typeof window.ZeissWatermark.renderVivoZeissFrame === "function"
+          ? window.ZeissWatermark.renderVivoZeissFrame(rawCv, {
+              model: getFriendlyModel(),
+              focalMm: stop.mm,
+              shutter:
+                State.pp.mode === "AUTO" || State.pp.mode === "P"
+                  ? "1/100"
+                  : SHUTTER_LIST[State.pp.ssIdx],
+              iso: State.pp.isoAuto ? 100 : ISO_LIST[State.pp.isoIdx],
+              mp: mpVal,
+              gpsText: gpsSnap.dms || ""
+            })
+          : rawCv;
+
+      if (
+        window.ZeissGallery &&
+        typeof window.ZeissGallery.saveImage === "function"
+      ) {
+        window.ZeissGallery.saveImage(finalCv);
+      }
+
+      // Tao thumbnail nhe cho bo nho trong app (tranh chiem RAM lon voi anh 50MP/200MP)
+      const thumbCv = document.createElement("canvas");
+      const maxThumb = 1440;
+      const scaleThumb = Math.min(1, maxThumb / Math.max(finalCv.width, finalCv.height));
+      thumbCv.width = Math.max(1, Math.round(finalCv.width * scaleThumb));
+      thumbCv.height = Math.max(1, Math.round(finalCv.height * scaleThumb));
+      const tCtx = thumbCv.getContext("2d");
+      tCtx.drawImage(finalCv, 0, 0, thumbCv.width, thumbCv.height);
+      const dataUrl = thumbCv.toDataURL("image/jpeg", 0.88);
+      releaseCanvas(thumbCv);
+
+      State.files.unshift({
+        id: `img_${Date.now()}`,
+        kind: "photo",
+        url: dataUrl,
+        isObjectUrl: false,
+        meta: `${stop.mm}mm \u00B7 ${finalCv.width}\u00D7${finalCv.height} \u00B7 ${mpVal}MP`
+      });
+      if (State.files.length > 40) {
+        const removed = State.files.pop();
+        if (removed && removed.isObjectUrl) URL.revokeObjectURL(removed.url);
+      }
+
+      if (finalCv !== rawCv) releaseCanvas(finalCv);
+      releaseCanvas(rawCv);
+      renderGalleryThumb();
+
+      const msg =
+        mpVal >= 180
+          ? "\u0110\u00E3 l\u01B0u \u1EA3nh 200MP (\u0111\u1EE7 s\u00E1ng)"
+          : mpVal >= 45
+            ? "\u0110\u00E3 l\u01B0u \u1EA3nh 50MP (\u0111\u1EE7 s\u00E1ng)"
+            : "\u0110\u00E3 l\u01B0u \u1EA3nh 12MP si\u00EAu n\u00E9t";
+      showToast(msg);
+    } catch (err) {
+      if (rawCv) releaseCanvas(rawCv);
+      showToast("L\u1ED7i ch\u1EE5p \u1EA3nh");
+    } finally {
+      State.busyCapture = false;
     }
-
-    const dataUrl = finalCv.toDataURL("image/jpeg", 0.92);
-    State.files.unshift({
-      id: `img_${Date.now()}`,
-      kind: "photo",
-      url: dataUrl,
-      isObjectUrl: false,
-      meta: `${stop.mm}mm · ${finalCv.width}×${finalCv.height} · ${mpVal}MP`,
-    });
-    if (State.files.length > 40) {
-      const removed = State.files.pop();
-      if (removed && removed.isObjectUrl) URL.revokeObjectURL(removed.url);
-    }
-
-    if (finalCv !== rawCv) releaseCanvas(finalCv);
-    releaseCanvas(rawCv);
-    renderGalleryThumb();
-    State.busyCapture = false;
-    showToast("Đã lưu vào Thư viện");
   }
 
-  async function triggerPhotoCapture() {
+    async function triggerPhotoCapture() {
     closePopovers();
     const drv = DRIVE_MODES[State.pp.driveIdx];
     if (drv.timer > 0) {
@@ -1837,14 +2109,25 @@
 
   // ==================== BOOTSTRAP ====================
   function init() {
+    loadLastSession();
     if (window.ZeissUpdater && typeof window.ZeissUpdater.getVersion === "function") {
       $("setVersionText").textContent = `v${window.ZeissUpdater.getVersion()}`;
     }
     bindEvents();
     bindDialsAndFocus();
     initTelemetry();
+    mountVideoSlot();
     renderAll();
     Horizon.start();
+
+    window.addEventListener("pagehide", saveLastSession);
+    window.addEventListener("beforeunload", saveLastSession);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) saveLastSession();
+    });
+
+    if (mpBadgeTimer) clearInterval(mpBadgeTimer);
+    mpBadgeTimer = setInterval(updateLiveMpBadge, 1400);
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
@@ -1863,7 +2146,7 @@
     }
   }
 
-  if (document.readyState === "loading") {
+    if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
   } else {
     init();

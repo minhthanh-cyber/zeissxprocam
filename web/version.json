@@ -1,23 +1,29 @@
 {
-    "version":  "1.2.1",
-    "versionCode":  14,
-    "forceUpdate":  false,
-    "requiresApk":  false,
-    "minNativeVersionCode":  13,
-    "otaUrl":  "https://minhthanh-cyber.github.io/zeissxprocam/zeiss-pro-ota.zip",
-    "apkUrl":  "https://minhthanh-cyber.github.io/zeissxprocam/Zeiss-Pro.apk",
-    "changelog":  [
-                      "Toi uu bo cuc da ti le man hinh cho ca 19.5:9 (iPhone, Samsung, Xiaomi, Vivo) va 21.5:9 (Sony Xperia)",
-                      "Tu dong can chinh kinh ngam, luoi phim Fn va thanh day Cinema Pro theo kich thuoc man hinh va vung an toan tai tho"
-                  ],
-    "changelogI18n":  {
-                          "vi":  [
-                                     "Toi uu bo cuc da ti le man hinh cho ca 19.5:9 (iPhone, Samsung, Xiaomi, Vivo) va 21.5:9 (Sony Xperia)",
-                                     "Tu dong can chinh kinh ngam, luoi phim Fn va thanh day Cinema Pro theo kich thuoc man hinh va vung an toan tai tho"
-                                 ],
-                          "en":  [
-                                     "Optimized responsive layouts for both 19.5:9 (iPhone, Samsung, Xiaomi, Vivo) and 21.5:9 (Sony Xperia) aspect ratios",
-                                     "Auto-scaled viewfinder, Fn grid, and Cinema Pro bottom bar with safe-area notch support"
-                                 ]
-                      }
+  "version": "1.2.2",
+  "versionCode": 15,
+  "forceUpdate": false,
+  "requiresApk": true,
+  "minNativeVersionCode": 15,
+  "otaUrl": "https://minhthanh-cyber.github.io/zeissxprocam/zeiss-pro-ota.zip",
+  "apkUrl": "https://minhthanh-cyber.github.io/zeissxprocam/Zeiss-Pro.apk",
+  "changelog": [
+    "Chỉnh tay ISO, Màn trập (SS), EV, Cân bằng trắng (WB) và Lấy nét hoạt động đồng bộ trên cả Photo Pro & Cinema Pro",
+    "Mặc định camera chính 1x (24 mm), tự nhớ chế độ & thông số cuối cùng khi thoát và mở lại ứng dụng",
+    "Tách biệt ống kính Ultrawide / Wide 1x / Telephoto kèm đọc thông số cảm biến thực tế qua Camera2",
+    "Tối ưu ảnh 12MP siêu nét mặc định và tự động nâng lên 50MP / 200MP khi đủ sáng theo model cảm biến"
+  ],
+  "changelogI18n": {
+    "vi": [
+      "Chỉnh tay ISO, Màn trập (SS), EV, Cân bằng trắng (WB) và Lấy nét hoạt động đồng bộ trên cả Photo Pro & Cinema Pro",
+      "Mặc định camera chính 1x (24 mm), tự nhớ chế độ & thông số cuối cùng khi thoát và mở lại ứng dụng",
+      "Tách biệt ống kính Ultrawide / Wide 1x / Telephoto kèm đọc thông số cảm biến thực tế qua Camera2",
+      "Tối ưu ảnh 12MP siêu nét mặc định và tự động nâng lên 50MP / 200MP khi đủ sáng theo model cảm biến"
+    ],
+    "en": [
+      "Functional manual ISO, Shutter Speed (SS), EV, White Balance, and Focus controls across Photo Pro & Cinema Pro",
+      "Defaults strictly to 1x Wide (24 mm) and restores the last used mode, lens, and settings on relaunch",
+      "Per-sensor Camera2 lens separation (Ultrawide / Wide 1x / Telephoto) reading real megapixel capabilities",
+      "Super-sharp 12MP default pipeline with automatic 50MP / 200MP boost in bright light based on sensor model"
+    ]
+  }
 }

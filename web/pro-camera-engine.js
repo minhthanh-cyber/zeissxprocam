@@ -7,29 +7,24 @@
   if (localStorage.getItem(WM_KEY) === null) localStorage.setItem(WM_KEY, "false");
   if (localStorage.getItem(LIVE_KEY) === null) localStorage.setItem(LIVE_KEY, "false");
 
-  // Don sach trang thai AI 4 Mua & LUT cu
   ["zeiss_active_lut", "zeiss_film_lut", "zeiss_ai_season", "zeiss_season_mode", "activeLut", "activeSeason"].forEach(function (k) {
     try { localStorage.removeItem(k); } catch (e) {}
   });
 
-  // 1. CSS khoa giao dien camera den thuan Vivo (#000000) + co lap GPU chong drop 60FPS
   function injectProStyle() {
     if (document.getElementById("zeiss-pro-engine-style")) return;
     const st = document.createElement("style");
     st.id = "zeiss-pro-engine-style";
     st.textContent = [
-      ":root{--zeiss-icon-rot:0deg;--vivo-cam-bg:#000000;--vivo-accent:#F5C518;--vivo-pill-bg:rgba(20,21,26,0.64);}",
+      ":root{--zeiss-icon-rot:0deg;}",
       "[data-rotate-icon]{transition:transform 0.22s cubic-bezier(0.22,1,0.36,1);transform:rotate(var(--zeiss-icon-rot,0deg)) translateZ(0);will-change:transform;}",
-      "[data-vivo-camera-surface]{background-color:#000000 !important;color:#FFFFFF !important;contain:layout style paint;}",
-      "[data-vivo-camera-surface] video{transform:translateZ(0);backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform;}",
-      "[data-vivo-camera-surface] button,[data-vivo-hud]{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}",
       'html[data-thermal-guard="1"] *{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;box-shadow:none !important;}'
     ].join("");
     document.head.appendChild(st);
   }
   injectProStyle();
 
-  // 2. Xoay rieng icon khi quay ngang (giu co dinh khung doc, khong gay reflow)
+  // 1. Cam bien xoay icon (nhe CPU)
   let currentAngle = 0;
   function setIconAngle(deg) {
     if (deg === currentAngle) return;
@@ -42,26 +37,22 @@
   let lastOrientCheck = 0;
   function handleOrientation(e) {
     const now = performance.now();
-    if (now - lastOrientCheck < 180) return; // Giam tan suat doc cam bien de khong hao CPU 60FPS
+    if (now - lastOrientCheck < 180) return;
     lastOrientCheck = now;
     if (typeof e.gamma !== "number" || typeof e.beta !== "number") return;
-    const g = e.gamma;
-    const b = e.beta;
+    const g = e.gamma, b = e.beta;
     if (Math.abs(b) < 55) {
       if (g > 42) { setIconAngle(-90); return; }
       if (g < -42) { setIconAngle(90); return; }
     }
     if (b < -50) { setIconAngle(180); return; }
-    if (Math.abs(g) < 30 && b > 20) { setIconAngle(0); }
+    if (Math.abs(g) < 30 && b > 20) setIconAngle(0);
   }
   if (window.DeviceOrientationEvent) {
     window.addEventListener("deviceorientation", handleOrientation, { passive: true });
   }
-  if (screen.orientation && screen.orientation.lock) {
-    screen.orientation.lock("portrait").catch(function () {});
-  }
 
-  // 3. Ho so phan cung & Toi uu ngam 60Hz / 60FPS chong drop khung hinh
+  // 2. Ho so phan cung & 60FPS Thermal Guard
   const ua = navigator.userAgent || "";
   const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
@@ -80,22 +71,12 @@
     const joined = (rawMfg && rawModel && rawModel.toLowerCase().indexOf(rawMfg.toLowerCase()) !== 0)
       ? (rawMfg + " " + rawModel)
       : (rawModel || rawMfg);
-
     const knownMap = {
-      "XQ-BC72": "Sony Xperia 1 III",
-      "XQ-BC62": "Sony Xperia 1 III",
-      "XQ-BC52": "Sony Xperia 1 III",
-      "SO-51B": "Sony Xperia 1 III",
-      "SOG03": "Sony Xperia 1 III",
-      "XQ-CT72": "Sony Xperia 1 IV",
-      "XQ-DQ72": "Sony Xperia 1 V",
-      "XQ-EC72": "Sony Xperia 1 VI",
-      "V2241A": "vivo X90",
-      "V2227A": "vivo X90 Pro+",
-      "V2309A": "vivo X100",
-      "V2324A": "vivo X100 Pro",
-      "V2405A": "vivo X200",
-      "V2413A": "vivo X200 Pro"
+      "XQ-BC72": "Sony Xperia 1 III", "XQ-BC62": "Sony Xperia 1 III", "XQ-BC52": "Sony Xperia 1 III",
+      "SO-51B": "Sony Xperia 1 III", "SOG03": "Sony Xperia 1 III",
+      "XQ-CT72": "Sony Xperia 1 IV", "XQ-DQ72": "Sony Xperia 1 V", "XQ-EC72": "Sony Xperia 1 VI",
+      "V2241A": "vivo X90", "V2227A": "vivo X90 Pro+", "V2309A": "vivo X100",
+      "V2324A": "vivo X100 Pro", "V2405A": "vivo X200", "V2413A": "vivo X200 Pro"
     };
     const upperModel = rawModel.toUpperCase();
     if (knownMap[upperModel]) return knownMap[upperModel];
@@ -111,13 +92,11 @@
     const label = friendlyModel || (isIOS ? "iPhone" : "ZEISS Pro");
     const ramGB = Number(nativeInfo.ramGb || navigator.deviceMemory || (isIOS ? 4 : 8));
     const soc = String(nativeInfo.soc || "");
-    const highAndroidChip = /SM8|SD8|870|888|8Gen|MT6878|MT689|MT698|7300|8200|8300|9000|9200|9300|9400|Tensor|Exynos/i.test(soc + " " + label);
+    const highAndroidChip = /SM8|SD8|870|888|8Gen|8Elite|MT6878|MT689|MT698|7300|8200|8300|9000|9200|9300|9400|Tensor|Exynos/i.test(soc + " " + label);
     const tier = isIOS
       ? (ramGB >= 6 ? "ios-high" : "ios-4gb")
       : (highAndroidChip || ramGB > 8 ? "android-high" : "android-standard");
 
-    // Giam do phan giai preview xuong muc toi uu 60FPS (1080p/1440p) de luong video khong bi drop khung hinh,
-    // nhung van giu anh chup sac net va on dinh nhiet do
     return {
       label: label,
       manufacturer: nativeInfo.manufacturer || (isIOS ? "Apple" : ""),
@@ -136,14 +115,13 @@
       previewHeight: (tier === "android-high" || tier === "ios-high") ? 1440 : 1080,
       idealWidth: (tier === "android-high" || tier === "ios-high") ? 4032 : (isIOS ? 3024 : 2560),
       idealHeight: (tier === "android-high" || tier === "ios-high") ? 3024 : (isIOS ? 2268 : 1920),
-      jpegQuality: isIOS ? 0.94 : 0.95,
+      jpegQuality: isIOS ? 0.94 : 0.96,
       maxSafeDigitalCrop: tier === "android-high" ? 6.0 : (isIOS ? 4.5 : 4.0)
     };
   }
 
   const deviceProfile = buildDeviceProfile();
 
-  // Bo giam sat nhiet do & 60FPS nhe (khong chay rAF lien tuc khi app dang nen)
   let thermalGuardActive = false;
   let previewPaused = false;
   let slowSamples = 0;
@@ -189,17 +167,6 @@
   });
   startFrameMonitor();
 
-  if (window.ZeissNative && typeof window.ZeissNative.getThermalStatus === "function") {
-    setInterval(function () {
-      if (document.hidden) return;
-      try {
-        const st = Number(window.ZeissNative.getThermalStatus());
-        if (st >= 2) setThermalGuard(true);
-        else if (st <= 1 && slowSamples < 8) setThermalGuard(false);
-      } catch (e) {}
-    }, 8000);
-  }
-
   function releaseCanvas(canvas) {
     if (!canvas) return;
     try {
@@ -210,11 +177,8 @@
     } catch (e) {}
   }
 
-  // Bo dieu phoi 60FPS co chan thoi gian 16.67ms (tranh goi ve thua tren man hinh 90Hz/120Hz)
   function createFpsLoop(fn) {
-    let id = 0;
-    let running = false;
-    let lastDraw = 0;
+    let id = 0, running = false, lastDraw = 0;
     const minInterval = 1000 / 60.5;
     function frame(ts) {
       if (!running) return;
@@ -231,7 +195,7 @@
     };
   }
 
-  // 4. Tach bach camera vat ly Ultrawide (0.6x) / Wide (1x - camera 0) / Tele
+  // 3. Tach bach 3 ong kinh vat ly (Ultrawide / Wide 1x / Telephoto) + doc thong so cam bien rieng tung ong kinh
   function getNativePhysicalLenses() {
     try {
       if (window.ZeissNative && typeof window.ZeissNative.getPhysicalLenses === "function") {
@@ -262,8 +226,6 @@
       const isFront = /front|trước|selfie|camera\s*1\b/i.test(rawLabel) && !/back|sau/i.test(rawLabel);
       const nat = nativeById[String(camNum)] || null;
       let role = isFront ? "front" : "unknown";
-      let eq35 = nat ? Number(nat.eq35Mm || 0) : 0;
-      let aperture = nat ? Number(nat.aperture || 0) : 0;
 
       if (!isFront) {
         if (nat && nat.role) role = nat.role;
@@ -278,25 +240,36 @@
         camNum: camNum,
         facing: isFront ? "front" : "back",
         role: role,
-        eq35Mm: eq35,
-        aperture: aperture
+        eq35Mm: nat ? Number(nat.eq35Mm || 0) : 0,
+        aperture: nat ? Number(nat.aperture || 0) : 0,
+        sensorW: nat ? Number(nat.sensorW || 0) : 0,
+        sensorH: nat ? Number(nat.sensorH || 0) : 0,
+        sensorMp: nat ? Number(nat.sensorMp || 0) : 0,
+        maxJpegW: nat ? Number(nat.maxJpegW || 0) : 0,
+        maxJpegH: nat ? Number(nat.maxJpegH || 0) : 0,
+        jpegMp: nat ? Number(nat.jpegMp || 0) : 0,
+        maxMp: nat ? Number(nat.maxMp || 0) : 0
       };
     });
 
     const backs = enriched.filter((c) => c.facing === "back").sort((a, b) => a.camNum - b.camNum);
     const front = enriched.find((c) => c.facing === "front") || null;
 
-    let wide = backs.find((c) => c.camNum === 0 && c.role !== "ultrawide")
+    // Uu tien tuyet doi Camera 0 / Wide cho 1x (24mm), tach biet hoan toan voi Ultrawide va Tele
+    let wide = backs.find((c) => c.camNum === 0 && c.role !== "ultrawide" && c.role !== "tele")
       || backs.find((c) => c.role === "wide")
+      || backs.find((c) => c.eq35Mm >= 21 && c.eq35Mm <= 32)
       || backs.find((c) => c.role !== "ultrawide" && c.role !== "tele")
       || backs[0]
       || null;
 
     let ultrawide = backs.find((c) => c.role === "ultrawide" && (!wide || c.deviceId !== wide.deviceId))
+      || backs.find((c) => c.eq35Mm > 0 && c.eq35Mm < 20 && (!wide || c.deviceId !== wide.deviceId))
       || backs.find((c) => c.camNum >= 2 && (!wide || c.deviceId !== wide.deviceId) && c.role !== "tele")
       || null;
 
     let tele = backs.find((c) => c.role === "tele" && (!wide || c.deviceId !== wide.deviceId))
+      || backs.find((c) => c.eq35Mm >= 35 && (!wide || c.deviceId !== wide.deviceId))
       || backs.find((c) => (!wide || c.deviceId !== wide.deviceId) && (!ultrawide || c.deviceId !== ultrawide.deviceId))
       || null;
 
@@ -307,11 +280,12 @@
     return { all: enriched, wide: wide, ultrawide: ultrawide, tele: tele, front: front };
   }
 
-  // Uu tien dat framerate 60FPS on dinh truoc, chon do phan giai preview hop ly de khong bao gio bi drop FPS
-  function getOptimalConstraints(facingMode, explicitDeviceId) {
+  function getOptimalConstraints(facingMode, explicitDeviceId, lensInfo) {
+    const maxW = (lensInfo && lensInfo.maxJpegW >= 1920) ? Math.min(lensInfo.maxJpegW, deviceProfile.idealWidth) : deviceProfile.idealWidth;
+    const maxH = (lensInfo && lensInfo.maxJpegH >= 1080) ? Math.min(lensInfo.maxJpegH, deviceProfile.idealHeight) : deviceProfile.idealHeight;
     const video = {
-      width: { ideal: deviceProfile.previewWidth, max: deviceProfile.idealWidth },
-      height: { ideal: deviceProfile.previewHeight, max: deviceProfile.idealHeight },
+      width: { ideal: deviceProfile.previewWidth, max: maxW },
+      height: { ideal: deviceProfile.previewHeight, max: maxH },
       frameRate: { ideal: 60, min: 30, max: 60 }
     };
     if (explicitDeviceId) video.deviceId = { exact: explicitDeviceId };
@@ -341,8 +315,7 @@
     if (activeLensRole === "ultrawide" && z <= 0.8) {
       return { requestedZoom: z, hardwareZoom: 1.0, digitalCropFactor: 1.0, sensorInfo: info };
     }
-    let hwZoom = 1.0;
-    let cropFactor = 1.0;
+    let hwZoom = 1.0, cropFactor = 1.0;
     if (info.supportsHardwareZoom) {
       hwZoom = Math.min(Math.max(z, info.hwZoomMin), info.hwZoomMax);
       cropFactor = z > info.hwZoomMax ? (z / info.hwZoomMax) : 1.0;
@@ -353,7 +326,429 @@
     return { requestedZoom: z, hardwareZoom: hwZoom, digitalCropFactor: cropFactor, sensorInfo: info };
   }
 
-  // 5. GPS do chinh xac cao (DMS)
+  // 4. BO DIEU KHIEN CHINH TAY THUC TE (ISO / Man trap SS / EV / WB / Focus)
+  // Ap dung truc tiep phan cung khi ho tro; dong bo bo mo phong quang hoc khi WebView khoa thong so
+  function parseShutterSec(shutterStr) {
+    if (!shutterStr) return 1 / 100;
+    const s = String(shutterStr).trim();
+    if (s.indexOf("/") > 0) {
+      const p = s.split("/");
+      const num = parseFloat(p[0]) || 1;
+      const den = parseFloat(p[1]) || 100;
+      return num / den;
+    }
+    const v = parseFloat(s.replace(/s$/i, ""));
+    return isNaN(v) ? (1 / 100) : v;
+  }
+
+  function buildManualVisualFilter(params, hwApplied) {
+    const p = params || {};
+    const hw = hwApplied || {};
+    const mode = String(p.mode || "AUTO").toUpperCase();
+    let brightness = 1.0;
+    let contrast = 1.0;
+    let saturate = 1.0;
+    let sepia = 0.0;
+    let hue = 0.0;
+
+    // 1) EV compensation fallback
+    const ev = Number(p.ev || 0);
+    if (!hw.ev && Math.abs(ev) > 0.01 && mode !== "AUTO") {
+      brightness *= Math.pow(1.18, ev);
+    }
+
+    // 2) Manual Shutter Speed (S / M) fallback relative to baseline 1/100s
+    if (!hw.shutter && (mode === "S" || mode === "M" || p.isCinema) && p.shutter) {
+      const sec = parseShutterSec(p.shutter);
+      const stops = Math.log2(Math.max(0.00025, sec) / 0.01);
+      const clampedStops = Math.max(-2.2, Math.min(2.2, stops * 0.42));
+      brightness *= Math.pow(1.22, clampedStops);
+    }
+
+    // 3) Manual ISO fallback relative to baseline ISO 200
+    if (!hw.iso && !p.isoAuto && p.iso) {
+      const isoVal = Math.max(50, Number(p.iso) || 200);
+      const stops = Math.log2(isoVal / 200);
+      const clampedStops = Math.max(-1.6, Math.min(2.2, stops * 0.34));
+      brightness *= Math.pow(1.20, clampedStops);
+      if (isoVal >= 1600) contrast *= 1.04;
+    }
+
+    // 4) White Balance Kelvin fallback relative to neutral 5500K
+    if (!hw.wb && p.wbKelvin && !p.wbAuto) {
+      const k = Number(p.wbKelvin) || 5500;
+      if (k < 4800) {
+        // Tungsten / Fluorescent -> cool blue tint compensation
+        const strength = Math.min(1, (4800 - k) / 1800);
+        hue -= Math.round(strength * 14);
+        saturate *= (1 + strength * 0.12);
+      } else if (k > 5800) {
+        // Cloudy / Warm -> golden amber tint
+        const strength = Math.min(1, (k - 5800) / 1000);
+        sepia += Number((strength * 0.18).toFixed(3));
+        saturate *= (1 + strength * 0.14);
+      }
+    }
+
+    // 5) DRO / HDR subtle tone tuning
+    if (p.drMode === "HDR") { contrast *= 1.06; saturate *= 1.08; }
+    else if (p.drMode === "DRO") { brightness *= 1.04; contrast *= 0.97; }
+
+    brightness = Math.max(0.42, Math.min(1.95, brightness));
+    contrast = Math.max(0.85, Math.min(1.25, contrast));
+    saturate = Math.max(0.75, Math.min(1.35, saturate));
+
+    const parts = [];
+    if (Math.abs(brightness - 1) > 0.015) parts.push("brightness(" + brightness.toFixed(3) + ")");
+    if (Math.abs(contrast - 1) > 0.015) parts.push("contrast(" + contrast.toFixed(3) + ")");
+    if (Math.abs(saturate - 1) > 0.015) parts.push("saturate(" + saturate.toFixed(3) + ")");
+    if (sepia > 0.01) parts.push("sepia(" + sepia.toFixed(3) + ")");
+    if (Math.abs(hue) >= 1) parts.push("hue-rotate(" + hue + "deg)");
+
+    return parts.join(" ");
+  }
+
+  function applyManualControls(track, params) {
+    const p = params || {};
+    const mode = String(p.mode || "AUTO").toUpperCase();
+    const hwApplied = { iso: false, shutter: false, ev: false, wb: false, focus: false };
+
+    if (track && track.readyState === "live" && typeof track.applyConstraints === "function") {
+      const caps = (typeof track.getCapabilities === "function") ? (track.getCapabilities() || {}) : {};
+      const adv = {};
+
+      // Exposure mode & EV / ISO / ExposureTime
+      const wantManualExp = (mode === "M" || (mode === "S" && !p.isoAuto) || (p.isCinema && !p.isoAuto));
+      if (caps.exposureMode && Array.isArray(caps.exposureMode)) {
+        if (wantManualExp && caps.exposureMode.indexOf("manual") !== -1) adv.exposureMode = "manual";
+        else if (!wantManualExp && caps.exposureMode.indexOf("continuous") !== -1) adv.exposureMode = "continuous";
+      }
+
+      if (caps.exposureCompensation && typeof caps.exposureCompensation.min === "number" && mode !== "AUTO" && !wantManualExp) {
+        const evVal = Math.max(caps.exposureCompensation.min, Math.min(caps.exposureCompensation.max, Number(p.ev || 0)));
+        adv.exposureCompensation = evVal;
+        hwApplied.ev = true;
+      }
+
+      if (caps.iso && typeof caps.iso.min === "number" && !p.isoAuto && p.iso) {
+        const isoVal = Math.max(caps.iso.min, Math.min(caps.iso.max, Number(p.iso)));
+        adv.iso = isoVal;
+        hwApplied.iso = true;
+      }
+
+      if (caps.exposureTime && typeof caps.exposureTime.min === "number" && (mode === "S" || mode === "M" || p.isCinema) && p.shutter) {
+        const sec = parseShutterSec(p.shutter);
+        // W3C ImageCapture dung don vi 100 microseconds (1s = 10000), mot so trinh duyet dung ms
+        const scale = caps.exposureTime.max >= 5000 ? 10000 : 1000;
+        const raw = Math.round(sec * scale);
+        const clamped = Math.max(caps.exposureTime.min, Math.min(caps.exposureTime.max, raw));
+        adv.exposureTime = clamped;
+        hwApplied.shutter = true;
+      }
+
+      // White balance
+      if (caps.whiteBalanceMode && Array.isArray(caps.whiteBalanceMode)) {
+        if (p.wbAuto) {
+          if (caps.whiteBalanceMode.indexOf("continuous") !== -1) {
+            adv.whiteBalanceMode = "continuous";
+            hwApplied.wb = true;
+          }
+        } else if (p.wbKelvin && caps.colorTemperature && typeof caps.colorTemperature.min === "number") {
+          if (caps.whiteBalanceMode.indexOf("manual") !== -1) adv.whiteBalanceMode = "manual";
+          adv.colorTemperature = Math.max(caps.colorTemperature.min, Math.min(caps.colorTemperature.max, Number(p.wbKelvin)));
+          hwApplied.wb = true;
+        }
+      }
+
+      // Focus mode
+      if (caps.focusMode && Array.isArray(caps.focusMode) && p.focusMode) {
+        const fm = p.focusMode === "MF" ? "manual" : (p.focusMode === "AF-S" ? "single-shot" : "continuous");
+        if (caps.focusMode.indexOf(fm) !== -1) {
+          adv.focusMode = fm;
+          hwApplied.focus = true;
+        }
+      }
+      if (p.focusMode === "MF" && typeof p.focusDistance === "number" && caps.focusDistance && typeof caps.focusDistance.min === "number") {
+        const fd = caps.focusDistance.min + (caps.focusDistance.max - caps.focusDistance.min) * Math.max(0, Math.min(1, p.focusDistance));
+        adv.focusDistance = fd;
+        hwApplied.focus = true;
+      }
+
+      // Torch / Flash
+      if (caps.torch && typeof p.torch === "boolean") {
+        adv.torch = p.torch;
+      }
+
+      if (Object.keys(adv).length > 0) {
+        try { track.applyConstraints({ advanced: [adv] }).catch(function () {}); } catch (e) {}
+      }
+    }
+
+    const cssFilter = buildManualVisualFilter(p, hwApplied);
+    return { hwApplied: hwApplied, cssFilter: cssFilter };
+  }
+
+  // 5. THUAT TOAN ANH 12MP SIEU NET + TU DONG DAY 50MP / 200MP KHI DU SANG THEO CAM BIEN
+  let lumaCanvas = null;
+  let lumaCtx = null;
+
+  function measureLighting(videoEl) {
+    const def = { avgLuma: 100, brightPct: 0, darkPct: 0, isWellLit: false };
+    if (!videoEl || (videoEl.videoWidth || 0) < 32) return def;
+    try {
+      if (!lumaCanvas) {
+        lumaCanvas = document.createElement("canvas");
+        lumaCanvas.width = 32;
+        lumaCanvas.height = 24;
+        lumaCtx = lumaCanvas.getContext("2d", { willReadFrequently: true, alpha: false });
+      }
+      lumaCtx.drawImage(videoEl, 0, 0, 32, 24);
+      const data = lumaCtx.getImageData(0, 0, 32, 24).data;
+      let sum = 0, bright = 0, dark = 0;
+      const total = data.length / 4;
+      for (let i = 0; i < data.length; i += 4) {
+        const y = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        sum += y;
+        if (y >= 170) bright += 1;
+        else if (y <= 45) dark += 1;
+      }
+      const avg = sum / total;
+      const darkPct = dark / total;
+      const brightPct = bright / total;
+      return {
+        avgLuma: Math.round(avg),
+        brightPct: Number(brightPct.toFixed(2)),
+        darkPct: Number(darkPct.toFixed(2)),
+        isWellLit: avg >= 118 && darkPct < 0.25
+      };
+    } catch (e) {
+      return def;
+    }
+  }
+
+  function dimsForMp(targetMp, aspectVal) {
+    const ar = Number(aspectVal || (4 / 3));
+    const px = targetMp * 1000000;
+    const h = Math.round(Math.sqrt(px / ar) / 2) * 2;
+    const w = Math.round((h * ar) / 2) * 2;
+    return { width: w, height: h };
+  }
+
+  function resolveCaptureSpec(lensInfo, aspectVal, lighting, manualParams) {
+    const l = lensInfo || {};
+    const m = manualParams || {};
+    const lit = lighting || { avgLuma: 100, isWellLit: false };
+    const sensorMaxMp = Math.max(Number(l.maxMp || 0), Number(l.sensorMp || 0), Number(l.jpegMp || 0));
+    const highIsoForced = (!m.isoAuto && Number(m.iso || 0) >= 1600);
+    const ramGB = deviceProfile.ramGB || 6;
+
+    let targetMp = 12;
+    let tierLabel = "12 MP";
+    let useHardwareStill = true;
+
+    if (lit.isWellLit && !highIsoForced) {
+      if (sensorMaxMp >= 180 && ramGB >= 8) {
+        targetMp = 200;
+        tierLabel = "200 MP";
+      } else if (sensorMaxMp >= 45 && ramGB >= 6) {
+        targetMp = 50;
+        tierLabel = "50 MP";
+      }
+    }
+
+    // Gioi han do phan giai canvas xu ly an toan tranh tran RAM tren WebView (200MP lay truc tiep tu ImageCapture)
+    const desired = dimsForMp(targetMp, aspectVal);
+    return {
+      targetMp: targetMp,
+      sensorMaxMp: sensorMaxMp || 12,
+      tierLabel: tierLabel,
+      desiredWidth: desired.width,
+      desiredHeight: desired.height,
+      useHardwareStill: useHardwareStill,
+      isWellLit: lit.isWellLit,
+      avgLuma: lit.avgLuma
+    };
+  }
+
+  // Bo loc lam net canh 12MP sieu net (Luminance-weighted Unsharp Mask co nguong chong nhieu vung toi)
+  function applySuperSharpPass(canvas, strength) {
+    const w = canvas.width, h = canvas.height;
+    const totalPx = w * h;
+    // Khong chay pixel-loop tren anh qua lon (> 16MP) de tranh treo UI tren dien thoai
+    if (totalPx > 16500000 || w < 64 || h < 64) return;
+    try {
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const src = new Uint8ClampedArray(imgData.data);
+      const dst = imgData.data;
+      const amt = typeof strength === "number" ? strength : 0.42;
+      const threshold = 7; // Chong tang nhieu o vung toi/bau troi min
+
+      for (let y = 1; y < h - 1; y++) {
+        const row = y * w;
+        for (let x = 1; x < w - 1; x++) {
+          const i = (row + x) * 4;
+          const up = ((y - 1) * w + x) * 4;
+          const dn = ((y + 1) * w + x) * 4;
+          const lt = (row + x - 1) * 4;
+          const rt = (row + x + 1) * 4;
+
+          const lC = 0.299 * src[i] + 0.587 * src[i + 1] + 0.114 * src[i + 2];
+          const lAvg = 0.25 * (
+            (0.299 * src[up] + 0.587 * src[up + 1] + 0.114 * src[up + 2]) +
+            (0.299 * src[dn] + 0.587 * src[dn + 1] + 0.114 * src[dn + 2]) +
+            (0.299 * src[lt] + 0.587 * src[lt + 1] + 0.114 * src[lt + 2]) +
+            (0.299 * src[rt] + 0.587 * src[rt + 1] + 0.114 * src[rt + 2])
+          );
+          const diff = lC - lAvg;
+          if (Math.abs(diff) > threshold) {
+            // Giam nhe do sac net o vung toi de giu anh sach nhieu
+            const lumaGuard = lC < 40 ? 0.45 : 1.0;
+            const boost = Math.max(-42, Math.min(42, diff * amt * lumaGuard));
+            dst[i]     = Math.max(0, Math.min(255, src[i] + boost));
+            dst[i + 1] = Math.max(0, Math.min(255, src[i + 1] + boost));
+            dst[i + 2] = Math.max(0, Math.min(255, src[i + 2] + boost));
+          }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    } catch (e) {}
+  }
+
+  async function tryHardwareImageCapture(track, spec) {
+    if (!track || track.readyState !== "live" || typeof window.ImageCapture !== "function") return null;
+    try {
+      const ic = new window.ImageCapture(track);
+      const settings = {};
+      if (typeof ic.getPhotoCapabilities === "function") {
+        const pc = await ic.getPhotoCapabilities().catch(function () { return null; });
+        if (pc && pc.imageWidth && pc.imageHeight) {
+          const hwMaxW = Number(pc.imageWidth.max || 0);
+          const hwMaxH = Number(pc.imageHeight.max || 0);
+          if (hwMaxW > 0 && hwMaxH > 0) {
+            if (spec.targetMp >= 50) {
+              settings.imageWidth = hwMaxW;
+              settings.imageHeight = hwMaxH;
+            } else {
+              // Muc tieu 12MP sieu net (uu tien gan 4000x3000 nhat ma phan cung ho tro)
+              settings.imageWidth = Math.min(hwMaxW, Math.max(pc.imageWidth.min || 0, spec.desiredWidth));
+              settings.imageHeight = Math.min(hwMaxH, Math.max(pc.imageHeight.min || 0, spec.desiredHeight));
+            }
+          }
+        }
+      }
+      const blob = await ic.takePhoto(Object.keys(settings).length ? settings : undefined);
+      if (!blob) return null;
+      if (typeof createImageBitmap === "function") {
+        return await createImageBitmap(blob);
+      }
+      return await new Promise(function (resolve, reject) {
+        const url = URL.createObjectURL(blob);
+        const im = new Image();
+        im.onload = function () { URL.revokeObjectURL(url); resolve(im); };
+        im.onerror = function (err) { URL.revokeObjectURL(url); reject(err); };
+        im.src = url;
+      });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function captureSmartStill(opts) {
+    const o = opts || {};
+    const videoEl = o.videoEl;
+    const track = o.track;
+    const aspectVal = Number(o.aspectVal || (4 / 3));
+    const zoomCrop = Math.max(1, Number(o.zoomCrop || 1));
+    const lighting = measureLighting(videoEl);
+    const spec = resolveCaptureSpec(o.lensInfo, aspectVal, lighting, o.manualParams);
+
+    let srcObj = null;
+    let srcIsBitmap = false;
+    if (spec.useHardwareStill && !o.fastGrabOnly) {
+      srcObj = await tryHardwareImageCapture(track, spec);
+      if (srcObj) srcIsBitmap = true;
+    }
+    if (!srcObj) srcObj = videoEl;
+
+    const rawW = srcObj ? (srcObj.width || srcObj.videoWidth || 1920) : 1920;
+    const rawH = srcObj ? (srcObj.height || srcObj.videoHeight || 1080) : 1080;
+
+    // Tinh khung crop theo ti le (4:3, 16:9, 1:1, 3:2) & digital crop
+    let cropW = rawW / zoomCrop;
+    let cropH = rawH / zoomCrop;
+    const curAr = cropW / cropH;
+    if (curAr > aspectVal) cropW = cropH * aspectVal;
+    else cropH = cropW / aspectVal;
+    const sx = Math.max(0, (rawW - cropW) / 2);
+    const sy = Math.max(0, (rawH - cropH) / 2);
+
+    // Xac dinh kich thuoc dau ra toi uu (12MP sieu net hoac giu nguyen anh 50MP/200MP tu phan cung)
+    let outW = Math.round(cropW);
+    let outH = Math.round(cropH);
+    const rawCropMp = (outW * outH) / 1000000;
+
+    if (spec.targetMp === 12) {
+      // Neu nguon video nho hon 12MP nhung thiet bi co du RAM, nang nhe len chuan 12MP (toi da 1.6x de khong bi vo net)
+      const target12 = dimsForMp(12, aspectVal);
+      if (rawCropMp > 14) {
+        // Supersampling tu cam bien lon xuong 12MP -> cuc ky sac net va it nhieu!
+        outW = target12.width;
+        outH = target12.height;
+      } else if (rawCropMp < 11.5 && deviceProfile.ramGB >= 6) {
+        const scale = Math.min(1.65, Math.sqrt(12 / Math.max(1, rawCropMp)));
+        outW = Math.min(target12.width, Math.round((outW * scale) / 2) * 2);
+        outH = Math.min(target12.height, Math.round((outH * scale) / 2) * 2);
+      }
+    } else {
+      // 50MP / 200MP: giu nguyen do phan giai cao thuc te tu phan cung (gioi han an toan 8192 canh dai tren WebView canvas)
+      const maxEdge = spec.targetMp >= 200 ? 12000 : 8200;
+      if (Math.max(outW, outH) > maxEdge) {
+        const s = maxEdge / Math.max(outW, outH);
+        outW = Math.round((outW * s) / 2) * 2;
+        outH = Math.round((outH * s) / 2) * 2;
+      }
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(320, outW);
+    canvas.height = Math.max(240, outH);
+    const ctx = canvas.getContext("2d", { alpha: false });
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    const filterList = [];
+    if (o.manualFilter) filterList.push(o.manualFilter);
+    if (o.cinemaFilter && o.cinemaFilter !== "none") filterList.push(o.cinemaFilter);
+    if (filterList.length) ctx.filter = filterList.join(" ");
+
+    ctx.drawImage(srcObj, sx, sy, cropW, cropH, 0, 0, canvas.width, canvas.height);
+    ctx.filter = "none";
+
+    if (srcIsBitmap && typeof srcObj.close === "function") {
+      try { srcObj.close(); } catch (e) {}
+    }
+
+    // Ap dung bo loc sieu net 12MP (supersample + unsharp mask thong minh)
+    applySuperSharpPass(canvas, spec.targetMp >= 50 ? 0.25 : 0.44);
+
+    const actualMp = Math.max(1, Math.round((canvas.width * canvas.height) / 1000000));
+    const displayMp = (spec.targetMp >= 200 && actualMp >= 100) ? 200
+      : (spec.targetMp >= 50 && actualMp >= 36) ? 50
+      : (actualMp >= 10 && actualMp <= 14 ? 12 : actualMp);
+
+    return {
+      canvas: canvas,
+      width: canvas.width,
+      height: canvas.height,
+      actualMp: actualMp,
+      mp: displayMp,
+      spec: spec,
+      lighting: lighting
+    };
+  }
+
+  // 6. GPS DMS chinh xac
   const gpsState = { lat: null, lng: null, accuracy: null, timestamp: 0, watchId: null, status: "idle" };
 
   function toDmsPart(val, posHem, negHem) {
@@ -391,10 +786,7 @@
 
   function getGpsSnapshot() {
     return {
-      lat: gpsState.lat,
-      lng: gpsState.lng,
-      accuracy: gpsState.accuracy,
-      status: gpsState.status,
+      lat: gpsState.lat, lng: gpsState.lng, accuracy: gpsState.accuracy, status: gpsState.status,
       dms: formatDms(gpsState.lat, gpsState.lng),
       decimal: (gpsState.lat !== null && gpsState.lng !== null) ? (gpsState.lat.toFixed(6) + ", " + gpsState.lng.toFixed(6)) : ""
     };
@@ -419,21 +811,12 @@
     }
   }
 
-  // 6. Live Photo Engine bat dong bo (toBlob khong khoa luong 60FPS, thu truoc 1.5s + 0.7s sau chup)
-  const LIVE_PRE_MS = 1500;
-  const LIVE_POST_MS = 700;
-  const LIVE_INTERVAL_MS = 95; // ~10.5fps nen async toBlob khong bao gio lam drop 60FPS
+  // 7. Live Photo bat dong bo
+  const LIVE_PRE_MS = 1500, LIVE_POST_MS = 700, LIVE_INTERVAL_MS = 95;
   const LIVE_MAX_PRE_FRAMES = Math.ceil(LIVE_PRE_MS / LIVE_INTERVAL_MS) + 2;
-  const LIVE_DB_NAME = "zeiss_live_photo_db";
-  const LIVE_STORE = "clips";
-
+  const LIVE_DB_NAME = "zeiss_live_photo_db", LIVE_STORE = "clips";
   let liveEnabled = localStorage.getItem(LIVE_KEY) === "true";
-  let liveSourceEl = null;
-  let liveRing = [];
-  let liveTimer = null;
-  let liveBusy = false;
-  let liveScratchCanvas = null;
-  let liveScratchCtx = null;
+  let liveSourceEl = null, liveRing = [], liveTimer = null, liveBusy = false, liveScratchCanvas = null, liveScratchCtx = null;
 
   function openLiveDb() {
     return new Promise(function (resolve, reject) {
@@ -457,13 +840,6 @@
         tx.oncomplete = resolve;
         tx.onerror = reject;
       });
-      const tx2 = db.transaction(LIVE_STORE, "readwrite");
-      const st2 = tx2.objectStore(LIVE_STORE);
-      const allReq = st2.getAll();
-      allReq.onsuccess = function () {
-        const list = (allReq.result || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        list.slice(16).forEach(function (old) { st2.delete(old.id); });
-      };
     } catch (e) {}
   }
 
@@ -481,12 +857,10 @@
 
   function grabLiveFrameAsync(cb) {
     if (!liveEnabled || previewPaused || !liveSourceEl || liveBusy) { cb(null); return; }
-    const vw = liveSourceEl.videoWidth || liveSourceEl.width || 0;
-    const vh = liveSourceEl.videoHeight || liveSourceEl.height || 0;
+    const vw = liveSourceEl.videoWidth || 0, vh = liveSourceEl.videoHeight || 0;
     if (vw < 16 || vh < 16) { cb(null); return; }
     liveBusy = true;
-    const targetW = Math.min(360, vw);
-    const targetH = Math.max(16, Math.round((vh / vw) * targetW));
+    const targetW = Math.min(360, vw), targetH = Math.max(16, Math.round((vh / vw) * targetW));
     if (!liveScratchCanvas) {
       liveScratchCanvas = document.createElement("canvas");
       liveScratchCtx = liveScratchCanvas.getContext("2d", { alpha: false, desynchronized: true });
@@ -499,19 +873,13 @@
       liveScratchCtx.drawImage(liveSourceEl, 0, 0, targetW, targetH);
       const ts = Date.now();
       if (typeof liveScratchCanvas.toBlob === "function") {
-        liveScratchCanvas.toBlob(function (blob) {
-          liveBusy = false;
-          cb(blob ? { t: ts, data: blob } : null);
-        }, "image/jpeg", 0.64);
+        liveScratchCanvas.toBlob(function (blob) { liveBusy = false; cb(blob ? { t: ts, data: blob } : null); }, "image/jpeg", 0.64);
       } else {
         const url = liveScratchCanvas.toDataURL("image/jpeg", 0.64);
         liveBusy = false;
         cb({ t: ts, data: url });
       }
-    } catch (e) {
-      liveBusy = false;
-      cb(null);
-    }
+    } catch (e) { liveBusy = false; cb(null); }
   }
 
   function startLiveBuffer(sourceEl) {
@@ -523,9 +891,7 @@
         if (!f) return;
         liveRing.push(f);
         const cutoff = f.t - LIVE_PRE_MS - 120;
-        while (liveRing.length > LIVE_MAX_PRE_FRAMES || (liveRing.length > 0 && liveRing[0].t < cutoff)) {
-          liveRing.shift();
-        }
+        while (liveRing.length > LIVE_MAX_PRE_FRAMES || (liveRing.length > 0 && liveRing[0].t < cutoff)) liveRing.shift();
       });
     }, LIVE_INTERVAL_MS);
   }
@@ -547,9 +913,7 @@
       let n = 0;
       const t = setInterval(function () {
         n += 1;
-        grabLiveFrameAsync(function (f) {
-          if (f) postFrames.push(f.data);
-        });
+        grabLiveFrameAsync(function (f) { if (f) postFrames.push(f.data); });
         if (n >= postCount) {
           clearInterval(t);
           setTimeout(function () {
@@ -558,69 +922,37 @@
               saveLiveClipToDb(photoId, allFrames, 11).then(function () {
                 resolve({ id: photoId, frameCount: allFrames.length, durationSec: Number((allFrames.length / 11).toFixed(1)) });
               });
-            } else {
-              resolve(null);
-            }
+            } else resolve(null);
           }, 120);
         }
       }, LIVE_INTERVAL_MS);
     });
   }
 
-  function playLivePhoto(photoId, targetImgOrCanvas, onEnd) {
-    let stopped = false;
-    let rafTimer = null;
+  function playLivePhoto(photoId, targetEl, onEnd) {
+    let stopped = false, timer = null;
     const createdUrls = [];
-    function cleanup() {
-      createdUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
-      createdUrls.length = 0;
-    }
+    function cleanup() { createdUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} }); createdUrls.length = 0; }
     getLiveClipFromDb(photoId).then(function (clip) {
-      if (stopped || !clip || !clip.frames || !clip.frames.length) {
-        if (onEnd) onEnd();
-        return;
-      }
+      if (stopped || !clip || !clip.frames || !clip.frames.length) { if (onEnd) onEnd(); return; }
       const urls = clip.frames.map(function (item) {
-        if (item instanceof Blob) {
-          const u = URL.createObjectURL(item);
-          createdUrls.push(u);
-          return u;
-        }
+        if (item instanceof Blob) { const u = URL.createObjectURL(item); createdUrls.push(u); return u; }
         return String(item);
       });
-      let idx = 0;
-      const delay = Math.round(1000 / (clip.fps || 11));
+      let idx = 0, delay = Math.round(1000 / (clip.fps || 11));
       function step() {
         if (stopped) { cleanup(); return; }
-        const src = urls[idx];
-        if (targetImgOrCanvas && targetImgOrCanvas.tagName === "IMG") {
-          targetImgOrCanvas.src = src;
-        } else if (targetImgOrCanvas && targetImgOrCanvas.getContext) {
-          const im = new Image();
-          im.onload = function () {
-            if (stopped) return;
-            const ctx = targetImgOrCanvas.getContext("2d");
-            if (ctx) ctx.drawImage(im, 0, 0, targetImgOrCanvas.width, targetImgOrCanvas.height);
-          };
-          im.src = src;
-        }
+        if (targetEl && targetEl.tagName === "IMG") targetEl.src = urls[idx];
         idx += 1;
-        if (idx < urls.length) rafTimer = setTimeout(step, delay);
-        else {
-          setTimeout(cleanup, 300);
-          if (onEnd) onEnd();
-        }
+        if (idx < urls.length) timer = setTimeout(step, delay);
+        else { setTimeout(cleanup, 300); if (onEnd) onEnd(); }
       }
       step();
     });
-    return function stop() {
-      stopped = true;
-      if (rafTimer) clearTimeout(rafTimer);
-      cleanup();
-    };
+    return function stop() { stopped = true; if (timer) clearTimeout(timer); cleanup(); };
   }
 
-  // 7. Watermark Studio chuan Vivo ZEISS nen trang
+  // 8. Watermark Studio chuan Vivo ZEISS nen trang
   function getWatermarkConfig() {
     const def = { style: "vivo-white", customModel: "", showModel: true, showZeissLogo: true, showExif: true, showGps: false, showDate: false };
     try { return Object.assign(def, JSON.parse(localStorage.getItem(WM_CFG_KEY) || "{}")); } catch (e) { return def; }
@@ -635,40 +967,29 @@
   }
 
   function drawZeissShield(ctx, cx, cy, size) {
-    const half = size / 2;
-    const x = cx - half;
-    const y = cy - half;
+    const half = size / 2, x = cx - half, y = cy - half;
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + size, y);
-    ctx.lineTo(x + size, y + size * 0.88);
+    ctx.moveTo(x, y); ctx.lineTo(x + size, y); ctx.lineTo(x + size, y + size * 0.88);
     ctx.quadraticCurveTo(cx, y + size * 0.72, x, y + size * 0.88);
     ctx.closePath();
-    ctx.fillStyle = "#0050B3";
-    ctx.fill();
+    ctx.fillStyle = "#0050B3"; ctx.fill();
     ctx.fillStyle = "#FFFFFF";
     ctx.font = "800 " + Math.round(size * 0.29) + "px 'SF Pro Display', -apple-system, 'Segoe UI', Roboto, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText("ZEISS", cx, y + size * 0.44);
     ctx.restore();
   }
 
   function renderVivoZeissFrame(photoCanvas, meta) {
-    const cfg = getWatermarkConfig();
-    const m = meta || {};
-    const pw = photoCanvas.width;
-    const ph = photoCanvas.height;
+    const cfg = getWatermarkConfig(), m = meta || {};
+    const pw = photoCanvas.width, ph = photoCanvas.height;
     const isWhiteFrame = cfg.style !== "vivo-dark";
-
     const bgHex = isWhiteFrame ? "#FFFFFF" : "#0D0E12";
     const mainTxt = isWhiteFrame ? "#111216" : "#FFFFFF";
     const subTxt = isWhiteFrame ? "#8E8E93" : "#A1A1AA";
     const divHex = isWhiteFrame ? "#E5E5EA" : "rgba(255,255,255,0.16)";
-
-    const sidePad = Math.round(pw * 0.022);
-    const topBarH = Math.round(pw * 0.135);
+    const sidePad = Math.round(pw * 0.022), topBarH = Math.round(pw * 0.135);
     const gpsSnap = getGpsSnapshot();
     const gpsText = cfg.showGps ? (m.gpsText || gpsSnap.dms || "") : "";
     const bottomBarH = Math.round(pw * (gpsText ? 0.175 : 0.145));
@@ -677,18 +998,10 @@
     out.width = pw + sidePad * 2;
     out.height = topBarH + ph + bottomBarH;
     const ctx = out.getContext("2d");
+    ctx.fillStyle = bgHex; ctx.fillRect(0, 0, out.width, out.height);
 
-    ctx.fillStyle = bgHex;
-    ctx.fillRect(0, 0, out.width, out.height);
-
-    const modelText = (cfg.customModel && cfg.customModel.trim())
-      ? cfg.customModel.trim()
-      : (m.model || deviceProfile.friendlyModel || "ZEISS Pro");
-    const headerY = topBarH / 2;
-    const fontSizeModel = Math.max(16, Math.round(pw * 0.036));
-    const shieldSize = Math.max(22, Math.round(pw * 0.052));
-    const gap = Math.round(pw * 0.022);
-
+    const modelText = (cfg.customModel && cfg.customModel.trim()) ? cfg.customModel.trim() : (m.model || deviceProfile.friendlyModel || "ZEISS Pro");
+    const headerY = topBarH / 2, fontSizeModel = Math.max(16, Math.round(pw * 0.036)), shieldSize = Math.max(22, Math.round(pw * 0.052)), gap = Math.round(pw * 0.022);
     ctx.font = "600 " + fontSizeModel + "px 'SF Pro Display', -apple-system, 'Segoe UI', Roboto, sans-serif";
     const modelW = cfg.showModel ? ctx.measureText(modelText).width : 0;
     const showDiv = cfg.showModel && cfg.showZeissLogo;
@@ -696,15 +1009,12 @@
     let cursorX = (out.width - totalW) / 2;
 
     if (cfg.showModel) {
-      ctx.fillStyle = mainTxt;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
+      ctx.fillStyle = mainTxt; ctx.textAlign = "left"; ctx.textBaseline = "middle";
       ctx.fillText(modelText, cursorX, headerY);
       cursorX += modelW;
     }
     if (showDiv) {
-      cursorX += gap;
-      ctx.fillStyle = divHex;
+      cursorX += gap; ctx.fillStyle = divHex;
       ctx.fillRect(cursorX, headerY - shieldSize * 0.34, Math.max(1.5, pw * 0.0018), shieldSize * 0.68);
       cursorX += gap + 2;
     }
@@ -722,49 +1032,33 @@
     ];
 
     if (cfg.showExif) {
-      const colAreaW = out.width * 0.72;
-      const startX = (out.width - colAreaW) / 2;
-      const stepW = colAreaW / cols.length;
+      const colAreaW = out.width * 0.72, startX = (out.width - colAreaW) / 2, stepW = colAreaW / cols.length;
       const rowCenterY = footerTop + (gpsText ? bottomBarH * 0.42 : bottomBarH * 0.50);
-      const valFont = Math.max(14, Math.round(pw * 0.031));
-      const unitFont = Math.max(11, Math.round(pw * 0.020));
-
+      const valFont = Math.max(14, Math.round(pw * 0.031)), unitFont = Math.max(11, Math.round(pw * 0.020));
       cols.forEach(function (col, i) {
         const cx = startX + stepW * i + stepW / 2;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = mainTxt;
-        ctx.font = "600 " + valFont + "px 'SF Pro Display', -apple-system, 'Segoe UI', Roboto, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = mainTxt; ctx.font = "600 " + valFont + "px 'SF Pro Display', -apple-system, 'Segoe UI', Roboto, sans-serif";
         ctx.fillText(col.val, cx, rowCenterY - unitFont * 0.65);
-
-        ctx.fillStyle = subTxt;
-        ctx.font = "500 " + unitFont + "px 'SF Pro Display', -apple-system, 'Segoe UI', Roboto, sans-serif";
+        ctx.fillStyle = subTxt; ctx.font = "500 " + unitFont + "px 'SF Pro Display', -apple-system, 'Segoe UI', Roboto, sans-serif";
         ctx.fillText(col.unit, cx, rowCenterY + valFont * 0.62);
-
         if (i < cols.length - 1) {
-          const dx = startX + stepW * (i + 1);
           ctx.fillStyle = divHex;
-          ctx.fillRect(dx, rowCenterY - valFont * 0.65, Math.max(1, pw * 0.0014), valFont * 1.45);
+          ctx.fillRect(startX + stepW * (i + 1), rowCenterY - valFont * 0.65, Math.max(1, pw * 0.0014), valFont * 1.45);
         }
       });
     }
 
     if (gpsText) {
-      const gpsFont = Math.max(11, Math.round(pw * 0.019));
-      ctx.fillStyle = subTxt;
-      ctx.font = "500 " + gpsFont + "px 'SF Mono', ui-monospace, Menlo, monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
+      ctx.fillStyle = subTxt; ctx.font = "500 " + Math.max(11, Math.round(pw * 0.019)) + "px 'SF Mono', ui-monospace, Menlo, monospace";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(gpsText, out.width / 2, footerTop + bottomBarH * 0.82);
     }
-
     return out;
   }
 
-  // 8. Ho so tin cay thiet bi (IP + Ma model + Quyen & Cap nhat)
-  function loadLocalTrust() {
-    try { return JSON.parse(localStorage.getItem(TRUST_KEY) || "{}"); } catch (e) { return {}; }
-  }
+  // 9. Ho so tin cay thiet bi & Luu Thu vien
+  function loadLocalTrust() { try { return JSON.parse(localStorage.getItem(TRUST_KEY) || "{}"); } catch (e) { return {}; } }
 
   function getTrustProfile() {
     const local = loadLocalTrust();
@@ -774,12 +1068,10 @@
         nativeTrust = JSON.parse(window.ZeissNative.getDeviceTrustState() || "{}");
       }
     } catch (e) {}
-
     const deviceId = nativeTrust.deviceId || local.deviceId || ("web_" + Math.abs((ua + screen.width + "x" + screen.height).split("").reduce((a, b) => ((a << 5) - a + b.charCodeAt(0)) | 0, 0)));
-    const modelCode = nativeTrust.modelCode || local.modelCode || deviceProfile.label;
     return {
       deviceId: deviceId,
-      modelCode: modelCode,
+      modelCode: nativeTrust.modelCode || local.modelCode || deviceProfile.label,
       localIp: nativeTrust.localIp || local.localIp || "",
       publicIp: nativeTrust.publicIp || local.publicIp || "",
       permissionsGranted: Boolean(nativeTrust.permissionsGranted || local.permissionsGranted),
@@ -815,7 +1107,6 @@
   }
   setTimeout(syncDeviceIpSilent, 2200);
 
-  // 9. Luu anh truc tiep vao Thu vien
   function saveImage(canvasOrDataUrl, customName) {
     const now = new Date();
     const pad = (n) => String(n).padStart(2, "0");
@@ -831,15 +1122,11 @@
     }
     try {
       const a = document.createElement("a");
-      a.href = dataUrl;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
+      a.href = dataUrl; a.download = fileName;
+      document.body.appendChild(a); a.click();
       setTimeout(function () { a.remove(); }, 300);
       return { ok: true, mode: "web-download", fileName: fileName };
-    } catch (e) {
-      return { ok: false, mode: "error", error: String(e) };
-    }
+    } catch (e) { return { ok: false, mode: "error", error: String(e) }; }
   }
 
   const WatermarkAPI = {
@@ -857,20 +1144,24 @@
     renderVivoZeissFrame: renderVivoZeissFrame
   };
 
-  if (WatermarkAPI.isEnabled() && getWatermarkConfig().showGps) {
-    setTimeout(startGpsWatch, 1500);
-  }
+  if (WatermarkAPI.isEnabled() && getWatermarkConfig().showGps) setTimeout(startGpsWatch, 1500);
 
-  // Bo moc tieu cu chuan Vivo ZEISS (anh xa dung sang Ultrawide 0.6x / Wide 1x / Tele 2.9x & 4.4x)
   window.ZEISS_PHOTO_ZOOMS = [
-    { id: "0.6x", label: "14",  role: "ultrawide", lensName: "Ultrawide", stops: [{ zoom: 0.6, mm: 14 }] },
+    { id: "0.6x", label: "16",  role: "ultrawide", lensName: "Ultrawide", stops: [{ zoom: 0.6, mm: 16 }] },
     { id: "1x",   label: "24",  role: "wide",      lensName: "Wide",      stops: [{ zoom: 1.0, mm: 24 }, { zoom: 1.17, mm: 28 }, { zoom: 1.46, mm: 35 }] },
-    { id: "2.9x", label: "85",  role: "tele",      lensName: "Tele",      stops: [{ zoom: 2.9, mm: 70 }, { zoom: 3.54, mm: 85 }] },
-    { id: "4.4x", label: "135", role: "tele",      lensName: "Tele",      stops: [{ zoom: 4.4, mm: 105 }, { zoom: 5.0, mm: 120 }, { zoom: 5.63, mm: 135 }] }
+    { id: "2.9x", label: "70",  role: "tele",      lensName: "Tele",      stops: [{ zoom: 2.9, mm: 70 }, { zoom: 3.54, mm: 85 }] },
+    { id: "4.4x", label: "105", role: "tele",      lensName: "Tele",      stops: [{ zoom: 4.4, mm: 105 }, { zoom: 5.0, mm: 120 }, { zoom: 5.63, mm: 135 }] }
   ];
 
   window.ZeissOrientation = { getAngle: function () { return currentAngle; }, setAngle: setIconAngle };
   window.ZeissLensManager = { resolvePhysicalLenses: resolvePhysicalLenses };
+  window.ZeissManualControl = { applyToTrack: applyManualControls, buildVisualFilter: buildManualVisualFilter };
+  window.ZeissImagePipeline = {
+    measureLighting: measureLighting,
+    resolveCaptureSpec: resolveCaptureSpec,
+    applySuperSharpPass: applySuperSharpPass,
+    captureSmartStill: captureSmartStill
+  };
   window.ZeissPerformance = {
     profile: deviceProfile,
     isThermalGuardActive: function () { return thermalGuardActive; },
@@ -880,16 +1171,9 @@
   };
   window.ZeissDeviceTrust = {
     getProfile: getTrustProfile,
-    isTrusted: function () {
-      const p = getTrustProfile();
-      return Boolean(p.permissionsGranted && p.modelCode);
-    },
-    markPermissionsGranted: function (extra) {
-      return saveTrustPatch(Object.assign({ permissionsGranted: true, cameraGranted: true }, extra || {}));
-    },
-    markVersionAccepted: function (ver, code) {
-      return saveTrustPatch({ acceptedVersion: String(ver || ""), acceptedVersionCode: Number(code || 0) });
-    },
+    isTrusted: function () { const p = getTrustProfile(); return Boolean(p.permissionsGranted && p.modelCode); },
+    markPermissionsGranted: function (extra) { return saveTrustPatch(Object.assign({ permissionsGranted: true, cameraGranted: true }, extra || {})); },
+    markVersionAccepted: function (ver, code) { return saveTrustPatch({ acceptedVersion: String(ver || ""), acceptedVersionCode: Number(code || 0) }); },
     syncIp: syncDeviceIpSilent
   };
   window.ZeissGps = { start: startGpsWatch, stop: stopGpsWatch, getSnapshot: getGpsSnapshot, formatDms: formatDms };
@@ -904,13 +1188,8 @@
       return liveEnabled;
     },
     toggle: function (sourceEl) { return window.ZeissLivePhoto.setEnabled(!liveEnabled, sourceEl); },
-    attachVideo: function (videoEl) {
-      liveSourceEl = videoEl;
-      if (liveEnabled) startLiveBuffer(videoEl);
-    },
-    capture: captureLivePhoto,
-    play: playLivePhoto,
-    getClip: getLiveClipFromDb
+    attachVideo: function (videoEl) { liveSourceEl = videoEl; if (liveEnabled) startLiveBuffer(videoEl); },
+    capture: captureLivePhoto, play: playLivePhoto, getClip: getLiveClipFromDb
   };
   window.ZeissSensorProfile = {
     profile: deviceProfile,
