@@ -37,7 +37,7 @@ if (fs.existsSync(mPath)) {
     m = m.replace("<application", `${missing.join("\n    ")}\n    <application`);
   }
   if (!m.includes("android:screenOrientation")) {
-    m = m.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="portrait"');
+    m = m.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="sensorLandscape"');
   }
   fs.writeFileSync(mPath, m, "utf8");
 }
@@ -66,6 +66,7 @@ import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Base64;
 import android.util.SizeF;
+import android.view.KeyEvent;
 import android.view.WindowManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
@@ -162,6 +163,20 @@ public class MainActivity extends BridgeActivity {
         this.bridge.setServerBasePath(otaDir.getAbsolutePath());
       }
     } catch (Exception ignored) {}
+  }
+
+    @Override
+  public boolean onKeyDown(int keyCode, KeyEvent event) {
+    if (keyCode == KeyEvent.KEYCODE_CAMERA || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
+      if (this.bridge != null && this.bridge.getWebView() != null) {
+        this.bridge.getWebView().evaluateJavascript(
+          "window.dispatchEvent(new CustomEvent('zeiss:hardwareshutter',{detail:{code:" + keyCode + "}}));",
+          null
+        );
+      }
+      return true;
+    }
+    return super.onKeyDown(keyCode, event);
   }
 
   public static class ZeissNativeBridge {
