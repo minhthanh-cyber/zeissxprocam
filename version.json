@@ -1,28 +1,39 @@
-﻿{
-    "version":  "1.0.7",
-    "versionCode":  8,
-    "forceUpdate":  false,
-    "requiresApk":  false,
-    "otaUrl":  "https://minhthanh-cyber.github.io/zeissxprocam/zeiss-pro-ota.zip",
-    "apkUrl":  "https://minhthanh-cyber.github.io/zeissxprocam/Zeiss-Pro.apk",
-    "changelog":  [
-                      "Dong bo toan bo phim chuc nang va bang tuy chinh sang dang vuong \u0026 chu nhat chuan Sony Pro Camera"
-                  ],
-    "changelogI18n":  {
-                          "vi":  [
-                                     "Tối giản Cài đặt, tự động tối ưu cảm biến chạy ngầm theo model máy",
-                                     "Thêm ảnh minh họa trực quan cho AI 4 Mùa và Bảng màu ZEISS / Film LUT",
-                                     "Watermark nhận diện model máy thật, tự gắn tọa độ GPS và cập nhật trực tiếp không tải thêm APK"
-                                 ],
-                          "en":  [
-                                     "Streamlined Settings with silent hardware sensor optimization",
-                                     "Visual thumbnail previews for 4-Season AI and ZEISS / Film LUTs",
-                                     "Real device model watermark, live GPS coordinates, and direct in-app OTA updates"
-                                 ],
-                          "zh":  [
-                                     "精简设置界面，后台静默适配机型传感器",
-                                     "为 AI 四季与 ZEISS / 胶片 LUT 添加直观预览图",
-                                     "水印自动识别真实机型与 GPS 坐标，支持应用内直接热更新"
-                                 ]
-                      }
+{
+  "version": "1.1.0",
+  "versionCode": 9,
+  "forceUpdate": false,
+  "requiresApk": true,
+  "minNativeVersionCode": 9,
+  "otaUrl": "https://minhthanh-cyber.github.io/zeissxprocam/zeiss-pro-ota.zip",
+  "apkUrl": "https://minhthanh-cyber.github.io/zeissxprocam/Zeiss-Pro.apk",
+  "changelog": [
+    "Giao diện chế độ Ảnh chuẩn Sony Photography Pro (BASIC) bản dọc, khóa khung hình & xoay mượt icon",
+    "Tách bạch cảm biến Ultrawide (0.6x) riêng với Wide (1x - camera chính) và Tele qua Camera2 API",
+    "Chế độ Chân dung chỉ xóa phông khi đã focus vào chủ thể/vật thể",
+    "Tối ưu ngầm 60Hz/60FPS & kiểm soát nhiệt độ cho Android 12+ và iOS 15+",
+    "Tự nhận diện mã model + IP thiết bị đã cấp quyền & cập nhật để dùng liền mạch không hỏi lại"
+  ],
+  "changelogI18n": {
+    "vi": [
+      "Giao diện chế độ Ảnh chuẩn Sony Photography Pro (BASIC) bản dọc, khóa khung hình & xoay mượt icon",
+      "Tách bạch cảm biến Ultrawide (0.6x) riêng với Wide (1x - camera chính) và Tele qua Camera2 API",
+      "Chế độ Chân dung chỉ xóa phông khi đã focus vào chủ thể/vật thể",
+      "Tối ưu ngầm 60Hz/60FPS & kiểm soát nhiệt độ cho Android 12+ và iOS 15+",
+      "Tự nhận diện mã model + IP thiết bị đã cấp quyền & cập nhật để dùng liền mạch không hỏi lại"
+    ],
+    "en": [
+      "Sony Photography Pro (BASIC) vertical Photo UI with locked frame & smooth icon rotation",
+      "Dedicated Ultrawide (0.6x) separated from Wide (1x main sensor) & Tele via Camera2 API",
+      "Focus-triggered Portrait bokeh (blurs background only when subject is focused)",
+      "Silent 60Hz/60FPS & Thermal Guard optimization for Android 12+ and iOS 15+",
+      "Auto-recognized device model & IP trust state to skip repeated permission and update prompts"
+    ],
+    "zh": [
+      "索尼 Photography Pro (BASIC) 竖屏拍照界面，锁定取景框并平滑旋转图标",
+      "通过 Camera2 API 分离超广角 Ultrawide (0.6x) 与主摄 Wide (1x) 及长焦镜头",
+      "人像模式仅在对焦主体/物体时触发背景虚化",
+      "静默 60Hz/60FPS 与温控优化（适配 Android 12+ 与 iOS 15+）",
+      "自动识别设备型号与 IP 授权/更新状态，避免重复弹窗"
+    ]
+  }
 }

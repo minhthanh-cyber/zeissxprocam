@@ -2687,6 +2687,316 @@
         background: var(--sony-yellow);
         color: #111216;
       }
+      /* ==================== SONY PHOTOGRAPHY PRO BASIC (PORTRAIT) ==================== */
+      #appShell.mode-photo,
+      #appShell.mode-portrait {
+        background: #000;
+      }
+      #basicTopBar {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        position: relative;
+      }
+      .basic-top-left,
+      .basic-top-right {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .sony-basic-text-btn {
+        height: 34px;
+        padding: 0 10px;
+        border-radius: var(--r-ctrl);
+        background: #0d0e12;
+        border: 1px solid var(--sony-line);
+        color: #f8fafc;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+      }
+      .sony-basic-text-btn:active,
+      .sony-basic-text-btn.open {
+        background: #fff;
+        color: #000;
+        border-color: #fff;
+      }
+      .sony-basic-badge {
+        height: 34px;
+        padding: 0 10px;
+        border-radius: var(--r-ctrl);
+        background: linear-gradient(135deg, #4f46e5, #6366f1);
+        border: 1px solid rgba(199, 210, 254, 0.55);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 0.8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+      }
+      .sony-basic-badge.portrait-badge {
+        background: linear-gradient(135deg, #0055a5, #1d4ed8);
+        border-color: rgba(147, 197, 253, 0.65);
+      }
+
+      /* Compact popovers for KHÁC and BASIC mode switcher */
+      #basicMorePopover,
+      #basicModePopover {
+        position: absolute;
+        top: calc(100% + 6px);
+        z-index: 52;
+        min-width: 210px;
+        background: rgba(10, 11, 14, 0.96);
+        border: 1px solid var(--sony-line);
+        border-radius: var(--r-box);
+        overflow: hidden;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.68);
+      }
+      #basicMorePopover {
+        left: 0;
+      }
+      #basicModePopover {
+        right: 0;
+      }
+      .basic-pop-item {
+        width: 100%;
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        border-bottom: 1px solid var(--sony-line-soft);
+        font-size: 12px;
+        font-weight: 600;
+        color: #f8fafc;
+        text-align: left;
+      }
+      .basic-pop-item:last-child {
+        border-bottom: none;
+      }
+      .basic-pop-item:active {
+        background: rgba(255, 255, 255, 0.12);
+      }
+      .basic-pop-item.active {
+        background: #fff;
+        color: #000;
+        font-weight: 800;
+      }
+      .basic-pop-tag {
+        font-size: 9.5px;
+        font-weight: 800;
+        padding: 2px 5px;
+        border-radius: 2px;
+        border: 1px solid var(--sony-line);
+        color: var(--sony-yellow);
+      }
+      .basic-pop-item.active .basic-pop-tag {
+        color: #000;
+        border-color: #000;
+      }
+
+      /* Lens switch ~180ms blurred freeze transition overlay */
+      #lensSwitchFreeze {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 24;
+        pointer-events: none;
+        filter: blur(10px);
+        -webkit-filter: blur(10px);
+        transform: scale(1.04);
+        opacity: 0;
+        transition: opacity 0.18s ease-out;
+      }
+      #lensSwitchFreeze.active {
+        opacity: 1;
+        transition: none;
+      }
+
+      /* Subtle Portrait focus hint (only shown while unfocused) */
+      #portraitFocusHint {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 19;
+        padding: 4px 10px;
+        border-radius: var(--r-ctrl);
+        background: rgba(0, 0, 0, 0.64);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+
+      /* Clean 3-row BASIC control deck BELOW viewfinder */
+      #basicDeckRows {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      #basicDeckRows #photoZoomRow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      #basicDeckRows #photoZoomBar {
+        position: static;
+        transform: none;
+        display: inline-flex;
+        align-items: center;
+        padding: 2px;
+        gap: 0;
+        border-radius: var(--r-ctrl);
+        background: #0d0e12;
+        border: 1px solid var(--sony-line);
+      }
+      #basicDeckRows .zoom-pill {
+        min-width: 58px;
+        height: 30px;
+        font-size: 11.5px;
+        color: rgba(255, 255, 255, 0.85);
+      }
+      #basicDeckRows .zoom-pill.active {
+        background: #fff;
+        color: #000;
+        font-weight: 800;
+      }
+      #basicDeckRows #photoFocalBadge {
+        position: static;
+        transform: none;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        padding: 0 8px;
+        font-size: 10.5px;
+        color: var(--sony-yellow);
+      }
+      #basicFnRow {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 5px;
+      }
+      .basic-fn-btn {
+        height: 36px;
+        padding: 0 4px;
+        border-radius: var(--r-ctrl);
+        background: #101115;
+        border: 1px solid var(--sony-line);
+        color: rgba(255, 255, 255, 0.88);
+        font-size: 9.5px;
+        font-weight: 700;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        line-height: 1.05;
+        white-space: nowrap;
+      }
+      .basic-fn-btn small {
+        font-size: 8px;
+        color: rgba(255, 255, 255, 0.56);
+        font-weight: 600;
+      }
+      .basic-fn-btn.active {
+        border-color: var(--sony-amber);
+        background: rgba(245, 166, 35, 0.14);
+        color: var(--sony-amber);
+      }
+      .basic-fn-btn.active small {
+        color: var(--sony-amber);
+      }
+
+      /* Ảnh / Video toggle in Shutter cluster */
+      .shutter-center-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+      }
+      #mediaTypeSwitch {
+        display: inline-flex;
+        border: 1px solid var(--sony-line);
+        border-radius: var(--r-ctrl);
+        overflow: hidden;
+        background: #0d0e12;
+      }
+      #mediaTypeSwitch button {
+        padding: 2px 9px;
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: 0.4px;
+        color: rgba(255, 255, 255, 0.65);
+      }
+      #mediaTypeSwitch button.active {
+        background: #fff;
+        color: #000;
+      }
+      #btnShutter.video-mode #shutterInner {
+        background: #ef4444;
+      }
+      #btnShutter.recording #shutterInner {
+        border-radius: 5px;
+        transform: scale(0.54);
+        background: #ef4444;
+      }
+
+      /* Light mode parity for BASIC bar & 3-row deck */
+      html[data-theme="light"] .sony-basic-text-btn,
+      html[data-theme="light"] .basic-fn-btn,
+      html[data-theme="light"] #mediaTypeSwitch {
+        background: #e9edf4;
+        color: #111216;
+        border-color: var(--sony-line);
+      }
+      html[data-theme="light"] .basic-fn-btn small {
+        color: #52525b;
+      }
+      html[data-theme="light"] .basic-fn-btn.active {
+        background: rgba(245, 197, 24, 0.22);
+        border-color: #d99100;
+        color: #111216;
+      }
+      html[data-theme="light"] #basicMorePopover,
+      html[data-theme="light"] #basicModePopover {
+        background: rgba(250, 251, 255, 0.96);
+        border-color: var(--sony-line);
+      }
+      html[data-theme="light"] .basic-pop-item {
+        color: #111216;
+      }
+      html[data-theme="light"] .basic-pop-item.active {
+        background: #111216;
+        color: #fff;
+      }
+      html[data-theme="light"] #basicDeckRows #photoZoomBar {
+        background: #e9edf4;
+      }
+      html[data-theme="light"] #basicDeckRows .zoom-pill {
+        color: #18181b;
+      }
+      html[data-theme="light"] #basicDeckRows .zoom-pill.active,
+      html[data-theme="light"] #mediaTypeSwitch button.active {
+        background: #111216;
+        color: #fff;
+      }
+      html[data-theme="light"] #mediaTypeSwitch button {
+        color: #52525b;
+      }
     </style>
     <script src="./system-adapt.js" defer></script>
     <script src="./pro-camera-engine.js" defer></script>
@@ -2695,80 +3005,87 @@
     <div id="appShell">
       <!-- ==================== TOP BAR ==================== -->
       <header id="topBar">
-        <!-- Standard Top Bar (Photo & Portrait) -->
+        <!-- Sony Photography Pro BASIC Top Bar (Photo & Portrait) -->
         <div id="stdTopBar">
-          <button
-            id="btnSettings"
-            class="top-icon-btn"
-            data-rotate-icon
-            aria-label="Cài đặt"
-            title="Cài đặt"
-          >
-            <svg class="ico" viewBox="0 0 24 24">
-              <path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9L12 3z" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
-          </button>
-          <button
-            id="btnFlash"
-            class="top-icon-btn"
-            data-rotate-icon
-            aria-label="Đèn Flash"
-            title="Đèn Flash"
-          >
-            <svg class="ico" viewBox="0 0 24 24">
-              <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
-            </svg>
-          </button>
-          <button
-            id="btnLivePhoto"
-            class="top-icon-btn"
-            data-rotate-icon
-            aria-label="Live Photo"
-            title="Live Photo"
-          >
-            <svg class="ico" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="3" />
-              <circle cx="12" cy="12" r="6.5" stroke-dasharray="2.4 2.4" />
-              <circle cx="12" cy="12" r="10" stroke-dasharray="1.6 3.2" />
-            </svg>
-          </button>
-          <button
-            id="btnAiMenu"
-            class="top-icon-btn active"
-            data-rotate-icon
-            aria-label="AI 4 Mùa & Xử lý ảnh"
-            title="AI 4 Mùa & ISP"
-          >
-            <svg class="ico" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M8.5 15.5l2.7-7 2.7 7M9.4 13.3h3.6M16.5 8.5v3M15 10h3" />
-            </svg>
-          </button>
-          <button
-            id="btnWatermarkMenu"
-            class="top-icon-btn"
-            data-rotate-icon
-            aria-label="Watermark Vivo"
-            title="Khung Watermark"
-          >
-            <svg class="ico" viewBox="0 0 24 24">
-              <rect x="3" y="4" width="18" height="16" rx="2.5" />
-              <path d="M3 15.5h18" />
-              <circle cx="8" cy="17.8" r="0.8" fill="currentColor" />
-            </svg>
-          </button>
-          <button
-            id="btnVivoQuickToggle"
-            class="top-icon-btn"
-            data-rotate-icon
-            aria-label="Cài đặt nhanh"
-            title="Cài đặt nhanh"
-          >
-            <svg class="ico chev-ico" viewBox="0 0 24 24">
-              <path d="M6 9l6 6 6-6" />
-            </svg>
-          </button>
+          <div id="basicTopBar">
+            <div class="basic-top-left">
+              <button
+                id="btnBasicMore"
+                class="sony-basic-text-btn"
+                data-rotate-icon
+                aria-label="Tiện ích khác"
+              >
+                KHÁC
+              </button>
+              <button
+                id="btnVivoQuickToggle"
+                class="top-icon-btn"
+                data-rotate-icon
+                aria-label="Cài đặt nhanh"
+                title="Cài đặt nhanh"
+              >
+                <svg class="ico chev-ico" viewBox="0 0 24 24">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="basic-top-right">
+              <button
+                id="btnSettings"
+                class="sony-basic-text-btn"
+                data-rotate-icon
+                aria-label="MENU Cài đặt"
+              >
+                MENU
+              </button>
+              <button
+                id="btnBasicModeBadge"
+                class="sony-basic-badge"
+                data-rotate-icon
+                aria-label="Chọn chế độ chụp"
+              >
+                <span id="basicModeBadgeText">BASIC</span>
+                <span style="font-size: 9px; opacity: 0.85">▾</span>
+              </button>
+            </div>
+
+            <!-- KHÁC popover: AI 4 Mùa, Film LUT, Watermark Studio, Live Photo -->
+            <div id="basicMorePopover" class="hidden" role="menu">
+              <button class="basic-pop-item" id="btnAiMenu">
+                <span>AI 4 Mùa & ISP</span>
+                <span class="basic-pop-tag" id="moreSeasonTag">TẮT</span>
+              </button>
+              <button class="basic-pop-item" id="btnMoreLut">
+                <span>Bảng màu ZEISS & LUT</span>
+                <span class="basic-pop-tag" id="moreLutTag">NAT</span>
+              </button>
+              <button class="basic-pop-item" id="btnWatermarkMenu">
+                <span>Watermark Studio</span>
+                <span class="basic-pop-tag" id="moreWmTag">TẮT</span>
+              </button>
+              <button class="basic-pop-item" id="btnLivePhoto">
+                <span>Live Photo</span>
+                <span class="basic-pop-tag" id="moreLiveTag">TẮT</span>
+              </button>
+            </div>
+
+            <!-- BASIC Mode Picker popover -->
+            <div id="basicModePopover" class="hidden" role="menu">
+              <button class="basic-pop-item active" data-pick-mode="photo">
+                <span>Ảnh (BASIC)</span>
+                <span class="basic-pop-tag">1x</span>
+              </button>
+              <button class="basic-pop-item" data-pick-mode="portrait">
+                <span>Chân dung (ZEISS)</span>
+                <span class="basic-pop-tag">ƒ/2.8</span>
+              </button>
+              <button class="basic-pop-item" data-pick-mode="pro">
+                <span>Chuyên nghiệp</span>
+                <span class="basic-pop-tag">M/S/P</span>
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- Sony Photography Pro Top Bar -->
@@ -2828,6 +3145,7 @@
           muted
         ></video>
         <canvas id="glCanvas"></canvas>
+        <canvas id="lensSwitchFreeze"></canvas>
 
         <!-- Pro Aspect Ratio Letterbox Masks -->
         <div id="aspectMaskTop" class="aspect-mask"></div>
@@ -2865,38 +3183,8 @@
           </div>
         </div>
 
-        <!-- ========== PHOTO MODE OVERLAY ========== -->
-        <div id="overlayPhoto">
-          <button
-            id="btnPhotoEv"
-            class="corner-pill-btn liquid-glass tabular"
-            data-rotate-icon
-            title="Kéo dọc để chỉnh ±EV"
-          >
-            <span>±</span><span id="photoEvVal">0.0</span>
-          </button>
-
-          <div id="photoFocalBadge" class="tabular" data-rotate-icon>
-            24mm · 1.0×
-          </div>
-          <div id="photoZoomBar" class="liquid-glass tabular"></div>
-
-          <button
-            id="btnPhotoLut"
-            class="corner-pill-btn liquid-glass"
-            data-rotate-icon
-            title="Bảng màu LUT"
-          >
-            <svg
-              class="ico"
-              style="width: 18px; height: 18px"
-              viewBox="0 0 24 24"
-            >
-              <rect x="3" y="5" width="18" height="14" rx="2.5" />
-              <path d="M7 5v14M17 5v14M3 9.5h4M17 9.5h4M3 14.5h4M17 14.5h4" />
-            </svg>
-          </button>
-        </div>
+        <!-- ========== PHOTO MODE OVERLAY (CLEAN VIEWFINDER) ========== -->
+        <div id="overlayPhoto"></div>
 
         <!-- iOS Semi-Circular Curved Zoom Dial (Photo Mode 0.6x - maxSharpZoom) -->
         <div id="iosZoomDial" class="dial-hidden">
@@ -2905,6 +3193,9 @@
 
         <!-- ========== PORTRAIT MODE OVERLAY (VIVO ORIGINOS 7) ========== -->
         <div id="overlayPortrait" class="hidden">
+          <div id="portraitFocusHint">
+            Chạm vào chủ thể để lấy nét & xóa phông
+          </div>
           <button
             id="btnPortraitInfo"
             class="liquid-glass"
@@ -3347,6 +3638,65 @@
 
       <!-- ==================== BOTTOM DECK ==================== -->
       <footer id="bottomDeck">
+        <!-- Photo BASIC: Row 1 (Zoom) + Row 2 (5 Quick Functions) BELOW viewfinder -->
+        <div id="basicDeckRows">
+          <div id="photoZoomRow">
+            <div id="photoZoomBar" class="tabular"></div>
+            <div id="photoFocalBadge" class="tabular" data-rotate-icon>
+              24mm · 1×
+            </div>
+          </div>
+
+          <div id="basicFnRow">
+            <button
+              id="btnPhotoEv"
+              class="basic-fn-btn tabular"
+              data-rotate-icon
+              title="Chỉnh sáng & Màu LUT"
+            >
+              <span id="photoEvVal">±0.0</span>
+              <small>EV/MÀU</small>
+            </button>
+            <button
+              id="btnPhotoLut"
+              class="basic-fn-btn"
+              data-rotate-icon
+              title="Xóa phông / Hiệu ứng"
+            >
+              <span>FX</span>
+              <small>HIỆU ỨNG</small>
+            </button>
+            <button
+              id="btnBasicTimer"
+              class="basic-fn-btn tabular"
+              data-rotate-icon
+              title="Hẹn giờ chụp"
+            >
+              <span id="basicTimerVal">OFF</span>
+              <small>HẸN GIỜ</small>
+            </button>
+            <button
+              id="btnFlash"
+              class="basic-fn-btn"
+              data-rotate-icon
+              title="Đèn Flash"
+            >
+              <span id="basicFlashVal">OFF</span>
+              <small>FLASH</small>
+            </button>
+            <button
+              id="btnBasicAspect"
+              class="basic-fn-btn tabular"
+              data-rotate-icon
+              title="Tỉ lệ khung hình"
+            >
+              <span id="basicAspectVal">4:3</span>
+              <small>TỈ LỆ</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 3: Shutter Cluster (Thumbnail | Ảnh/Video + Shutter | Flip / Fn / DISP) -->
         <div class="shutter-row">
           <div class="shutter-left">
             <button id="btnGallery" data-rotate-icon aria-label="Thư viện ảnh">
@@ -3360,9 +3710,19 @@
             </button>
           </div>
 
-          <button id="btnShutter" aria-label="Chụp ảnh">
-            <div id="shutterInner"></div>
-          </button>
+          <div class="shutter-center-wrap">
+            <div
+              id="mediaTypeSwitch"
+              role="group"
+              aria-label="Chế độ Ảnh hoặc Video"
+            >
+              <button data-media="photo" class="active">ẢNH</button>
+              <button data-media="video">VIDEO</button>
+            </div>
+            <button id="btnShutter" aria-label="Chụp ảnh">
+              <div id="shutterInner"></div>
+            </button>
+          </div>
 
           <div class="shutter-right">
             <button
@@ -4106,8 +4466,13 @@
     ========================================================================= */
       const AppState = {
         mode: "photo", // 'portrait' | 'photo' | 'pro'
+        mediaType: "photo", // 'photo' | 'video'
         facingMode: "environment",
         selectedDeviceId: null,
+        activeLensRole: "wide", // 'wide' | 'ultrawide' | 'tele' | 'front'
+        physicalLenses: null,
+        portraitFocused: false,
+        portraitBokehAlpha: 0,
         perfProfile: /iPad|iPhone|iPod/.test(navigator.userAgent)
           ? "ios_4_12"
           : "android_high",
@@ -4321,6 +4686,7 @@
           const hwMin = info ? info.hwZoomMin : 1.0;
           const hwMax = info ? info.hwZoomMax : CameraHAL.getMaxHwZoom();
           const supportsHw = info ? info.supportsHardwareZoom : hwMax > hwMin;
+          const role = AppState.activeLensRole;
 
           if (mode === "photo") {
             const maxZ = getMaxPhotoZoom();
@@ -4328,6 +4694,22 @@
               MIN_PHOTO_ZOOM,
               Math.min(maxZ, AppState.zoomState.photo.zoom),
             );
+            // When running on dedicated Ultrawide stream at 0.6x, avoid digital zoom-in
+            if (role === "ultrawide" && z <= 0.8) {
+              const groups = getPhotoZoomGroups();
+              const g = groups[AppState.zoomState.photo.groupIdx];
+              const stop =
+                !AppState.zoomState.photo.customZoom && g
+                  ? g.stops[AppState.zoomState.photo.stopIdx]
+                  : null;
+              return {
+                totalZoom: z,
+                hwZoom: 1.0,
+                digitalZoom: 1.0,
+                eqFocalMm: stop ? stop.mm : 14,
+                cluster: g || null,
+              };
+            }
             const hwZoom = supportsHw
               ? Math.min(Math.max(z, hwMin), hwMax)
               : 1.0;
@@ -4642,13 +5024,57 @@
     ========================================================================= */
       const CameraHAL = (() => {
         const video = document.getElementById("cameraVideo");
+        const freezeCv = document.getElementById("lensSwitchFreeze");
         let stream = null;
         let track = null;
         let caps = {};
         let sensorInfo = null;
-        let sensorW = 1920,
-          sensorH = 1080;
         let hwApplyTimer = null;
+        let isSwitchingLens = false;
+
+        function releaseCv(cv) {
+          if (
+            window.ZeissPerformance &&
+            typeof window.ZeissPerformance.releaseCanvas === "function"
+          ) {
+            window.ZeissPerformance.releaseCanvas(cv);
+          } else if (cv) {
+            cv.width = 0;
+            cv.height = 0;
+          }
+        }
+
+        function captureFreezeFrame() {
+          if (!freezeCv || !WebGLRenderer.canvas || !WebGLRenderer.canvas.width)
+            return;
+          try {
+            freezeCv.width = Math.min(480, WebGLRenderer.canvas.width);
+            freezeCv.height = Math.max(
+              1,
+              Math.round(
+                freezeCv.width *
+                  (WebGLRenderer.canvas.height /
+                    Math.max(1, WebGLRenderer.canvas.width)),
+              ),
+            );
+            const fctx = freezeCv.getContext("2d");
+            fctx.drawImage(
+              WebGLRenderer.canvas,
+              0,
+              0,
+              freezeCv.width,
+              freezeCv.height,
+            );
+            freezeCv.classList.add("active");
+          } catch (_) {}
+        }
+
+        function fadeOutFreezeFrame() {
+          if (!freezeCv) return;
+          setTimeout(() => {
+            freezeCv.classList.remove("active");
+          }, 180);
+        }
 
         function stop() {
           clearTimeout(hwApplyTimer);
@@ -4690,7 +5116,73 @@
           }
         }
 
-        async function start() {
+        async function resolveLenses() {
+          if (
+            window.ZeissLensManager &&
+            typeof window.ZeissLensManager.resolvePhysicalLenses === "function"
+          ) {
+            try {
+              AppState.physicalLenses =
+                await window.ZeissLensManager.resolvePhysicalLenses();
+              return AppState.physicalLenses;
+            } catch (_) {}
+          }
+          return null;
+        }
+
+        function pickDeviceIdForRole(role) {
+          const pl = AppState.physicalLenses;
+          if (!pl) return null;
+          if (role === "front" && pl.front) return pl.front.deviceId;
+          // Mandatory #5: 0.6x = Ultrawide only; 1x = Wide (camera 0) strictly; Tele falls back to Wide (NEVER Ultrawide!)
+          if (role === "ultrawide" && pl.ultrawide)
+            return pl.ultrawide.deviceId;
+          if (role === "tele") {
+            if (pl.tele) return pl.tele.deviceId;
+            if (pl.wide) return pl.wide.deviceId;
+            return null;
+          }
+          if (pl.wide) return pl.wide.deviceId;
+          return null;
+        }
+
+        async function switchToLensRole(role) {
+          if (isSwitchingLens) return;
+          const pl = AppState.physicalLenses || (await resolveLenses());
+          const targetRole =
+            role === "ultrawide" && pl && pl.ultrawide
+              ? "ultrawide"
+              : role === "tele" && pl && pl.tele
+                ? "tele"
+                : role === "front"
+                  ? "front"
+                  : "wide";
+          const targetId = pickDeviceIdForRole(targetRole);
+          const curId =
+            track && track.getSettings ? track.getSettings().deviceId : null;
+
+          // Update role immediately; if same physical camera stream is already open, no restart needed!
+          const needReopen = targetId && curId && targetId !== curId;
+          AppState.activeLensRole = targetRole;
+          if (!needReopen && isRunning()) {
+            applyHardwareConstraints();
+            return;
+          }
+          if (!targetId && targetRole !== "front") {
+            applyHardwareConstraints();
+            return;
+          }
+
+          isSwitchingLens = true;
+          captureFreezeFrame();
+          AppState.selectedDeviceId = targetId;
+          AppState.facingMode = targetRole === "front" ? "user" : "environment";
+          await start(true);
+          fadeOutFreezeFrame();
+          isSwitchingLens = false;
+        }
+
+        async function start(isLensSwitch = false) {
           const errBox = document.getElementById("launchErrorBox");
           if (errBox) errBox.classList.add("hidden");
 
@@ -4702,31 +5194,42 @@
             return false;
           }
 
-          // Stop old tracks cleanly BEFORE opening new camera/lens
+          // Resolve physical lenses right away so Wide (1x) locks strictly to camera 0 (not ultrawide)
+          if (!isLensSwitch) {
+            await resolveLenses();
+            if (
+              !AppState.selectedDeviceId &&
+              AppState.facingMode === "environment"
+            ) {
+              const lockedWideId = pickDeviceIdForRole(
+                AppState.activeLensRole === "ultrawide"
+                  ? "ultrawide"
+                  : AppState.activeLensRole === "tele"
+                    ? "tele"
+                    : "wide",
+              );
+              if (lockedWideId) AppState.selectedDeviceId = lockedWideId;
+            }
+          }
+
           stop();
           const prof = SystemProfiler.getProfile();
-          const baseFacing = AppState.selectedDeviceId
-            ? { deviceId: { exact: AppState.selectedDeviceId } }
-            : { facingMode: { ideal: AppState.facingMode } };
-
           const attempts = [];
           if (
             window.ZeissSensorProfile &&
             typeof window.ZeissSensorProfile.getOptimalConstraints ===
               "function"
           ) {
-            const optC = window.ZeissSensorProfile.getOptimalConstraints(
-              AppState.facingMode,
+            attempts.push(
+              window.ZeissSensorProfile.getOptimalConstraints(
+                AppState.facingMode,
+                AppState.selectedDeviceId || undefined,
+              ),
             );
-            if (AppState.selectedDeviceId && optC && optC.video) {
-              optC.video = {
-                ...optC.video,
-                deviceId: { exact: AppState.selectedDeviceId },
-              };
-              delete optC.video.facingMode;
-            }
-            attempts.push(optC);
           }
+          const baseFacing = AppState.selectedDeviceId
+            ? { deviceId: { exact: AppState.selectedDeviceId } }
+            : { facingMode: { ideal: AppState.facingMode } };
           attempts.push(
             {
               video: {
@@ -4784,6 +5287,16 @@
             return false;
           }
 
+          // Silently mark device trusted once camera permission succeeds (#6)
+          if (
+            window.ZeissDeviceTrust &&
+            typeof window.ZeissDeviceTrust.markPermissionsGranted === "function"
+          ) {
+            window.ZeissDeviceTrust.markPermissionsGranted({
+              cameraGranted: true,
+            });
+          }
+
           track = stream.getVideoTracks()[0];
           video.setAttribute("playsinline", "");
           video.setAttribute("webkit-playsinline", "");
@@ -4805,19 +5318,35 @@
             setTimeout(resolve, 1200);
           });
 
-          const st = track.getSettings ? track.getSettings() : {};
           caps = track.getCapabilities ? track.getCapabilities() || {} : {};
           if (
             window.ZeissSensorProfile &&
             typeof window.ZeissSensorProfile.inspectTrack === "function"
           ) {
             sensorInfo = window.ZeissSensorProfile.inspectTrack(track);
-            sensorW = video.videoWidth || sensorInfo.nativeWidth || 1280;
-            sensorH = video.videoHeight || sensorInfo.nativeHeight || 720;
           } else {
             sensorInfo = null;
-            sensorW = video.videoWidth || st.width || 1280;
-            sensorH = video.videoHeight || st.height || 720;
+          }
+
+          // Re-resolve lenses now that browser reveals real camera labels after permission grant
+          if (!isLensSwitch) {
+            await resolveLenses();
+            if (
+              AppState.facingMode === "environment" &&
+              AppState.activeLensRole === "wide" &&
+              AppState.physicalLenses &&
+              AppState.physicalLenses.ultrawide &&
+              track.getSettings &&
+              track.getSettings().deviceId ===
+                AppState.physicalLenses.ultrawide.deviceId &&
+              AppState.physicalLenses.wide &&
+              AppState.physicalLenses.wide.deviceId !==
+                AppState.physicalLenses.ultrawide.deviceId
+            ) {
+              // Strictly correct back to Wide (camera 0) if initial generic facingMode picked ultrawide!
+              AppState.selectedDeviceId = AppState.physicalLenses.wide.deviceId;
+              return start(true);
+            }
           }
 
           document.getElementById("launchOverlay").classList.add("hidden");
@@ -4828,6 +5357,30 @@
           return true;
         }
 
+        function applyFocusPoint(nx, ny) {
+          if (!track || !track.applyConstraints || track.readyState !== "live")
+            return;
+          const adv = {};
+          if (
+            caps.focusMode &&
+            Array.isArray(caps.focusMode) &&
+            caps.focusMode.includes("single-shot")
+          ) {
+            adv.focusMode = "single-shot";
+          }
+          if (caps.pointsOfInterest) {
+            adv.pointsOfInterest = [
+              {
+                x: Math.max(0.05, Math.min(0.95, nx)),
+                y: Math.max(0.05, Math.min(0.95, ny)),
+              },
+            ];
+          }
+          if (Object.keys(adv).length > 0) {
+            track.applyConstraints({ advanced: [adv] }).catch(() => {});
+          }
+        }
+
         function applyHardwareConstraints() {
           if (!track || !track.applyConstraints) return;
           clearTimeout(hwApplyTimer);
@@ -4835,7 +5388,6 @@
             if (!track || track.readyState !== "live") return;
             const opt = ZoomEngine.getOpticalState(AppState.mode);
 
-            // Smart sensor zoom: prioritize hardware optical zoom before residual center crop
             if (
               window.ZeissSensorProfile &&
               typeof window.ZeissSensorProfile.applySmartZoom === "function"
@@ -4843,23 +5395,12 @@
               const smart = window.ZeissSensorProfile.applySmartZoom(
                 track,
                 opt.totalZoom,
+                AppState.activeLensRole,
               );
               if (smart && smart.sensorInfo) sensorInfo = smart.sensorInfo;
             }
 
             const adv = {};
-            if (
-              caps.zoom &&
-              !(
-                window.ZeissSensorProfile &&
-                typeof window.ZeissSensorProfile.applySmartZoom === "function"
-              )
-            ) {
-              adv.zoom = Math.max(
-                caps.zoom.min || 1,
-                Math.min(caps.zoom.max || 1, opt.hwZoom),
-              );
-            }
             if (caps.torch) {
               adv.torch =
                 AppState.mode === "pro"
@@ -4880,51 +5421,60 @@
 
         async function enumerateLenses() {
           const listEl = document.getElementById("lensDeviceList");
-          if (
-            !listEl ||
-            !navigator.mediaDevices ||
-            !navigator.mediaDevices.enumerateDevices
-          )
+          if (!listEl) return;
+          const pl = AppState.physicalLenses || (await resolveLenses());
+          const cams = pl && Array.isArray(pl.all) ? pl.all : [];
+          listEl.innerHTML = "";
+          if (cams.length === 0) {
+            listEl.textContent = "Không tìm thấy ống kính bổ sung.";
             return;
-          try {
-            const devices = await navigator.mediaDevices.enumerateDevices();
-            const cams = devices.filter((d) => d.kind === "videoinput");
-            listEl.innerHTML = "";
-            if (cams.length === 0) {
-              listEl.textContent = "Không tìm thấy ống kính bổ sung.";
-              return;
+          }
+          const curId =
+            track && track.getSettings ? track.getSettings().deviceId : null;
+          cams.forEach((cam) => {
+            const btn = document.createElement("button");
+            btn.className = "secondary-btn";
+            btn.style.textAlign = "left";
+            if (curId && curId === cam.deviceId) {
+              btn.style.borderColor = "var(--sony-yellow)";
+              btn.style.color = "var(--sony-yellow)";
             }
-            cams.forEach((cam, idx) => {
-              const btn = document.createElement("button");
-              btn.className = "secondary-btn";
-              btn.style.textAlign = "left";
-              const isCur =
-                track &&
-                track.getSettings &&
-                track.getSettings().deviceId === cam.deviceId;
-              if (isCur) {
-                btn.style.borderColor = "var(--gold)";
-                btn.style.color = "var(--gold)";
-              }
-              btn.textContent = cam.label || `Ống kính #${idx + 1}`;
-              btn.onclick = async () => {
-                AppState.selectedDeviceId = cam.deviceId;
-                await start();
-                UI.toast(`Đã chuyển: ${btn.textContent}`);
-              };
-              listEl.appendChild(btn);
-            });
-          } catch (_) {}
+            btn.textContent = cam.displayName || cam.rawLabel;
+            btn.onclick = async () => {
+              captureFreezeFrame();
+              AppState.selectedDeviceId = cam.deviceId;
+              AppState.activeLensRole =
+                cam.role === "ultrawide" ||
+                cam.role === "tele" ||
+                cam.role === "front"
+                  ? cam.role
+                  : "wide";
+              AppState.facingMode =
+                cam.facing === "front" ? "user" : "environment";
+              await start(true);
+              fadeOutFreezeFrame();
+              UI.toast(`Đã chuyển: ${btn.textContent}`);
+            };
+            listEl.appendChild(btn);
+          });
         }
 
         return {
           video,
           start,
           stop,
+          resolveLenses,
+          enumerateLenses,
+          switchToLensRole,
+          applyFocusPoint,
           applyHardwareConstraints,
           getMaxHwZoom,
+          captureFreezeFrame,
+          fadeOutFreezeFrame,
+          releaseCv,
           getSensorInfo: () => sensorInfo,
           getTrack: () => track,
+          getStream: () => stream,
           isRunning: () => !!track && track.readyState === "live",
         };
       })();
@@ -4992,6 +5542,7 @@
         uniform float uSeasonStrength;
         uniform int uDrMode;
         uniform float uBokehActive;
+        uniform float uBokehMix;
         uniform float uAperture;
         uniform int uBokehStyle;
         uniform vec2 uFocus;
@@ -5136,7 +5687,12 @@
 
         void main() {
           vec2 texUv = mapUv(vUv);
-          vec3 col = uBokehActive > 0.5 ? sampleBokeh(vUv, texUv) : texture2D(uTex, texUv).rgb;
+          vec3 sharpCol = texture2D(uTex, texUv).rgb;
+          vec3 col = sharpCol;
+          if (uBokehActive > 0.5 && uBokehMix > 0.01) {
+            vec3 bokehCol = sampleBokeh(vUv, texUv);
+            col = mix(sharpCol, bokehCol, clamp(uBokehMix, 0.0, 1.0));
+          }
 
           if (uBokehActive > 0.5 && uBeauty > 0.02) {
             float skin = smoothstep(0.04, 0.16, col.r - col.g) * smoothstep(0.02, 0.15, col.g - col.b);
@@ -5237,6 +5793,7 @@
             "uSeasonStrength",
             "uDrMode",
             "uBokehActive",
+            "uBokehMix",
             "uAperture",
             "uBokehStyle",
             "uFocus",
@@ -5269,13 +5826,19 @@
           false,
         );
 
+        let lastDrawTs = 0;
+        let previewPaused = false;
+
         function resize() {
           const rect = canvas.getBoundingClientRect();
           if (rect.width === 0 || rect.height === 0) return;
-          const dpr = Math.min(
-            window.devicePixelRatio || 1,
-            SystemProfiler.getProfile().dprMax,
-          );
+          const maxDpr =
+            window.ZeissPerformance &&
+            window.ZeissPerformance.profile &&
+            typeof window.ZeissPerformance.profile.maxPreviewDpr === "number"
+              ? window.ZeissPerformance.profile.maxPreviewDpr
+              : SystemProfiler.getProfile().dprMax;
+          const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
           const tw = Math.max(240, Math.round(rect.width * dpr));
           const th = Math.max(320, Math.round(rect.height * dpr));
           if (canvas.width !== tw || canvas.height !== th) {
@@ -5344,11 +5907,16 @@
         }
 
         function render(now) {
-          if (document.hidden || contextLost) {
+          if (document.hidden || contextLost || previewPaused) {
             rafId = null;
             return;
           }
           rafId = requestAnimationFrame(render);
+          // Enforce ~60FPS cap to control thermal load on ProMotion / flagship phones (#4)
+          if (now - lastDrawTs < 15.8) return;
+          const dt = lastDrawTs > 0 ? Math.min(64, now - lastDrawTs) : 16.67;
+          lastDrawTs = now;
+
           if (!CameraHAL.isRunning() || !gl || !program) return;
           const video = CameraHAL.video;
           if (video.readyState < 2) return;
@@ -5356,6 +5924,21 @@
           resize();
           SystemProfiler.onFrame(now);
           frameCount++;
+
+          // Smooth ~250ms bokeh fade-in/out strictly when Portrait subject is focused (#3)
+          const bokehTarget =
+            AppState.mode === "portrait" && AppState.portraitFocused
+              ? 1.0
+              : 0.0;
+          if (Math.abs(AppState.portraitBokehAlpha - bokehTarget) > 0.005) {
+            const step = dt / 250.0;
+            AppState.portraitBokehAlpha =
+              bokehTarget > AppState.portraitBokehAlpha
+                ? Math.min(1.0, AppState.portraitBokehAlpha + step)
+                : Math.max(0.0, AppState.portraitBokehAlpha - step);
+          } else {
+            AppState.portraitBokehAlpha = bokehTarget;
+          }
 
           const optical = ZoomEngine.getOpticalState(AppState.mode);
           const stab = TeleStabilizer.update(video, optical);
@@ -5405,6 +5988,10 @@
           gl.uniform1f(
             uniforms.uBokehActive,
             AppState.mode === "portrait" ? 1.0 : 0.0,
+          );
+          gl.uniform1f(
+            uniforms.uBokehMix,
+            AppState.mode === "portrait" ? AppState.portraitBokehAlpha : 0.0,
           );
           gl.uniform1f(uniforms.uAperture, AppState.aperture);
           gl.uniform1i(uniforms.uBokehStyle, AppState.bokehId);
@@ -5478,7 +6065,19 @@
           return out;
         }
 
-        return { canvas, start, stop, snapshotCanvas };
+        function setPaused(p) {
+          previewPaused = Boolean(p);
+          if (
+            window.ZeissPerformance &&
+            typeof window.ZeissPerformance.setPreviewPaused === "function"
+          ) {
+            window.ZeissPerformance.setPreviewPaused(previewPaused);
+          }
+          if (previewPaused) stop();
+          else if (CameraHAL.isRunning()) start();
+        }
+
+        return { canvas, start, stop, setPaused, snapshotCanvas };
       })();
 
       /* =========================================================================
@@ -6598,6 +7197,18 @@
           }
         }
 
+        function resetPortraitFocus() {
+          AppState.portraitFocused = false;
+          const ret = document.getElementById("focusReticle");
+          if (ret && AppState.mode === "portrait") {
+            ret.classList.remove("show", "locked");
+          }
+          const hint = document.getElementById("portraitFocusHint");
+          if (hint) {
+            hint.classList.toggle("hidden", AppState.mode !== "portrait");
+          }
+        }
+
         function closeAllTrays() {
           [
             "aiPopover",
@@ -6607,10 +7218,13 @@
             "beautyDrawer",
             "effectMasterDrawer",
             "sonyModePopover",
+            "basicMorePopover",
+            "basicModePopover",
           ].forEach((id) => {
             document.getElementById(id).classList.add("hidden");
           });
           document.getElementById("btnSonyMode").classList.remove("open");
+          document.getElementById("btnBasicMore").classList.remove("open");
           setVivoQuickOpen(false);
         }
 
@@ -6706,7 +7320,14 @@
               }
               SoundFX.tick(980);
               const opt = ZoomEngine.tapPhotoGroup(idx);
-              CameraHAL.applyHardwareConstraints();
+              // Strict #2 & #5: 0.6x = Ultrawide, 1x = Wide (camera 0), 2.9x/4.4x = Tele or Wide crop
+              const targetRole =
+                g.role === "ultrawide"
+                  ? "ultrawide"
+                  : g.role === "tele"
+                    ? "tele"
+                    : "wide";
+              CameraHAL.switchToLensRole(targetRole);
               buildBars();
               syncAll();
               hud(
@@ -6738,7 +7359,15 @@
               btn.onclick = () => {
                 SoundFX.tick(1020);
                 const opt = ZoomEngine.tapCluster(m, idx);
-                CameraHAL.applyHardwareConstraints();
+                // Reset portrait focus when switching lens (#3)
+                if (m === "portrait") resetPortraitFocus();
+                const role =
+                  opt.totalZoom >= 2.5
+                    ? "tele"
+                    : opt.totalZoom <= 0.8
+                      ? "ultrawide"
+                      : "wide";
+                CameraHAL.switchToLensRole(role);
                 buildBars();
                 syncAll();
                 hud("TIÊU CỰ", `${opt.eqFocalMm}mm`);
@@ -7158,15 +7787,20 @@
         function setMode(mode) {
           if (AppState.mode === mode) return;
           AppState.mode = mode;
+          if (mode !== "photo") AppState.mediaType = "photo";
+          resetPortraitFocus();
+          AppState.portraitBokehAlpha = 0;
           closeAllTrays();
           IosZoomDial.close();
           TeleStabilizer.reset();
           document.getElementById("sonyQuickMenu").classList.add("hidden");
+          WebGLRenderer.setPaused(false);
           SoundFX.tick(1040);
 
-          document
-            .getElementById("appShell")
-            .classList.toggle("mode-pro", mode === "pro");
+          const shell = document.getElementById("appShell");
+          shell.classList.toggle("mode-pro", mode === "pro");
+          shell.classList.toggle("mode-photo", mode === "photo");
+          shell.classList.toggle("mode-portrait", mode === "portrait");
           document.querySelectorAll(".mode-tab").forEach((t) => {
             t.classList.toggle("active", t.dataset.mode === mode);
           });
@@ -7190,6 +7824,12 @@
           document
             .getElementById("sonyFnContainer")
             .classList.toggle("hidden", !isPro);
+          document
+            .getElementById("basicDeckRows")
+            .classList.toggle("hidden", mode !== "photo");
+          document
+            .getElementById("mediaTypeSwitch")
+            .classList.toggle("hidden", mode !== "photo");
 
           document.getElementById("btnFlip").classList.toggle("hidden", isPro);
           document
@@ -7230,13 +7870,43 @@
           const wmEnabled = isWatermarkEnabled();
           AppState.watermark.enabled = wmEnabled;
 
-          // Standard Top Bar
+          // BASIC Top Bar & KHÁC Popover tags
           document
             .getElementById("btnFlash")
             .classList.toggle("active", AppState.flashOn);
+          document.getElementById("basicFlashVal").textContent =
+            AppState.flashOn ? "ON" : "OFF";
+          document.getElementById("basicTimerVal").textContent =
+            AppState.photoQuick.timerSec > 0
+              ? `${AppState.photoQuick.timerSec}s`
+              : "OFF";
+          document
+            .getElementById("btnBasicTimer")
+            .classList.toggle("active", AppState.photoQuick.timerSec > 0);
+          document.getElementById("basicAspectVal").textContent =
+            AppState.photoQuick.aspectRatio === "full"
+              ? "FULL"
+              : AppState.photoQuick.aspectRatio;
+          document
+            .getElementById("btnBasicAspect")
+            .classList.toggle(
+              "active",
+              AppState.photoQuick.aspectRatio !== "4:3",
+            );
+
+          const curSeasonObj = SEASONS[AppState.seasonId] || SEASONS[0];
+          const curLutObj = LUTS[AppState.lutId] || LUTS[0];
+          document.getElementById("moreSeasonTag").textContent =
+            curSeasonObj.short;
+          document.getElementById("moreLutTag").textContent = curLutObj.code;
+          document.getElementById("moreWmTag").textContent = wmEnabled
+            ? "BẬT"
+            : "TẮT";
+          document.getElementById("moreLiveTag").textContent =
+            AppState.livePhotoOn ? "BẬT" : "TẮT";
           document
             .getElementById("btnLivePhoto")
-            .classList.toggle("live-on", AppState.livePhotoOn);
+            .classList.toggle("active", AppState.livePhotoOn);
           document
             .getElementById("btnAiMenu")
             .classList.toggle(
@@ -7247,20 +7917,60 @@
             .getElementById("btnWatermarkMenu")
             .classList.toggle("active", wmEnabled);
 
+          const badgeBtn = document.getElementById("btnBasicModeBadge");
+          const badgeTxt = document.getElementById("basicModeBadgeText");
+          badgeTxt.textContent =
+            AppState.mode === "portrait" ? "BOKEH" : "BASIC";
+          badgeBtn.classList.toggle(
+            "portrait-badge",
+            AppState.mode === "portrait",
+          );
+          document.querySelectorAll("[data-pick-mode]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.pickMode === AppState.mode);
+          });
+
+          // Media switch (Ảnh / Video)
+          document.querySelectorAll("#mediaTypeSwitch button").forEach((b) => {
+            b.classList.toggle(
+              "active",
+              b.dataset.media === AppState.mediaType,
+            );
+          });
+          document
+            .getElementById("btnShutter")
+            .classList.toggle("video-mode", AppState.mediaType === "video");
+
+          // Portrait focus hint (#3)
+          const pHint = document.getElementById("portraitFocusHint");
+          if (pHint) {
+            pHint.classList.toggle(
+              "hidden",
+              AppState.mode !== "portrait" || AppState.portraitFocused,
+            );
+          }
+
           // Grid style
           const gridEl = document.getElementById("gridOverlay");
           const showGrid = AppState.gridOn && AppState.gridType !== "off";
           gridEl.classList.toggle("hidden", !showGrid);
           gridEl.className = showGrid ? `grid-${AppState.gridType}` : "hidden";
 
-          // Photo overlay
-          document.getElementById("photoEvVal").textContent = evTxt;
+          // Photo quick deck EV / FX highlight
+          document.getElementById("photoEvVal").textContent =
+            Math.abs(AppState.ev) < 0.05 ? "±0.0" : evTxt;
           document
             .getElementById("btnPhotoEv")
-            .classList.toggle("active", Math.abs(AppState.ev) > 0.05);
+            .classList.toggle(
+              "active",
+              Math.abs(AppState.ev) > 0.05 || AppState.lutId > 0,
+            );
           document
             .getElementById("btnPhotoLut")
-            .classList.toggle("active", AppState.lutId > 0);
+            .classList.toggle(
+              "active",
+              Math.abs(AppState.photoQuick.saturation - 1.0) > 0.02 ||
+                Math.abs(AppState.photoQuick.contrast - 1.0) > 0.02,
+            );
 
           // Portrait overlay
           document.getElementById("vivoApText").textContent =
@@ -7644,13 +8354,12 @@
             formatLabel === "RAW+J" ? "PNG" : "JPEG",
             true,
           );
+          // Immediately release temporary canvases via ZeissPerformance to protect 4GB RAM iPhones (#4)
           if (finalCanvas !== processed && finalCanvas !== bestCanvas) {
-            finalCanvas.width = 0;
-            finalCanvas.height = 0;
+            CameraHAL.releaseCv(finalCanvas);
           }
           if (processed !== bestCanvas) {
-            processed.width = 0;
-            processed.height = 0;
+            CameraHAL.releaseCv(processed);
           }
 
           btn.classList.remove("busy");
@@ -7661,10 +8370,62 @@
           );
         }
 
+        let videoRec = null;
+        let videoChunks = [];
+        async function toggleVideoRecording() {
+          const sh = document.getElementById("btnShutter");
+          if (videoRec && videoRec.state === "recording") {
+            videoRec.stop();
+            sh.classList.remove("recording");
+            return;
+          }
+          if (!CameraHAL.isRunning() || typeof MediaRecorder === "undefined") {
+            toast("Thiết bị chưa hỗ trợ quay Video");
+            return;
+          }
+          try {
+            const stream = WebGLRenderer.canvas.captureStream(30);
+            const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp8")
+              ? "video/webm;codecs=vp8"
+              : "video/webm";
+            videoChunks = [];
+            videoRec = new MediaRecorder(stream, {
+              mimeType: mime,
+              videoBitsPerSecond: 4000000,
+            });
+            videoRec.ondataavailable = (e) => {
+              if (e.data && e.data.size) videoChunks.push(e.data);
+            };
+            videoRec.onstop = () => {
+              stream.getTracks().forEach((t) => t.stop());
+              const blob = new Blob(videoChunks, { type: mime });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `ZEISS_VIDEO_${Date.now()}.webm`;
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(url), 1500);
+              toast("Đã lưu Video");
+              videoRec = null;
+            };
+            videoRec.start();
+            sh.classList.add("recording");
+            SoundFX.tick(1060, 0.04, 0.06);
+            toast("Đang quay Video...");
+          } catch (_) {
+            toast("Không thể bắt đầu quay Video");
+          }
+        }
+
         async function capturePhoto() {
           setVivoQuickOpen(false);
+          closeAllTrays();
           if (!CameraHAL.isRunning()) {
             CameraHAL.start();
+            return;
+          }
+          if (AppState.mode === "photo" && AppState.mediaType === "video") {
+            toggleVideoRecording();
             return;
           }
           if (countingDown) return;
@@ -7698,7 +8459,70 @@
             btn.onclick = () => setMode(btn.dataset.mode);
           });
 
-          // Standard Top Bar
+          // BASIC Top Bar & KHÁC / Mode picker popovers
+          document.getElementById("btnBasicMore").onclick = (e) => {
+            e.stopPropagation();
+            const pop = document.getElementById("basicMorePopover");
+            const willOpen = pop.classList.contains("hidden");
+            closeAllTrays();
+            pop.classList.toggle("hidden", !willOpen);
+            document
+              .getElementById("btnBasicMore")
+              .classList.toggle("open", willOpen);
+            SoundFX.tick(960);
+          };
+          document.getElementById("btnBasicModeBadge").onclick = (e) => {
+            e.stopPropagation();
+            const pop = document.getElementById("basicModePopover");
+            const willOpen = pop.classList.contains("hidden");
+            closeAllTrays();
+            pop.classList.toggle("hidden", !willOpen);
+            SoundFX.tick(980);
+          };
+          document.querySelectorAll("[data-pick-mode]").forEach((b) => {
+            b.onclick = (e) => {
+              e.stopPropagation();
+              closeAllTrays();
+              setMode(b.dataset.pickMode);
+            };
+          });
+          document.getElementById("btnMoreLut").onclick = () => {
+            closeAllTrays();
+            toggleTray("lutDrawer");
+          };
+          document.getElementById("btnBasicTimer").onclick = () => {
+            const ord = [0, 3, 5, 10];
+            AppState.photoQuick.timerSec =
+              ord[(ord.indexOf(AppState.photoQuick.timerSec) + 1) % ord.length];
+            SoundFX.tick(940);
+            syncAll();
+            hud(
+              "HẸN GIỜ",
+              AppState.photoQuick.timerSec > 0
+                ? `${AppState.photoQuick.timerSec}s`
+                : "Tắt",
+            );
+          };
+          document.getElementById("btnBasicAspect").onclick = () => {
+            const ord = ["4:3", "16:9", "1:1", "full"];
+            AppState.photoQuick.aspectRatio =
+              ord[
+                (ord.indexOf(AppState.photoQuick.aspectRatio) + 1) % ord.length
+              ];
+            SoundFX.tick(940);
+            updateAspectMasks();
+            syncAll();
+          };
+          document.querySelectorAll("#mediaTypeSwitch button").forEach((b) => {
+            b.onclick = () => {
+              if (AppState.mediaType === b.dataset.media) return;
+              AppState.mediaType = b.dataset.media;
+              SoundFX.tick(980);
+              syncAll();
+            };
+          });
+
+          // Standard Top Bar & Fullscreen modal preview pausing (#4)
           document.getElementById("btnFlash").onclick = () => {
             AppState.flashOn = !AppState.flashOn;
             AppState.sony.flashMode = AppState.flashOn ? "Fill" : "Off";
@@ -7710,6 +8534,7 @@
           document.getElementById("btnLivePhoto").onclick = () => {
             AppState.livePhotoOn = !AppState.livePhotoOn;
             SoundFX.tick(960);
+            closeAllTrays();
             syncAll();
             hud("LIVE PHOTO", AppState.livePhotoOn ? "Đang bật" : "Đã tắt");
           };
@@ -7719,6 +8544,7 @@
             toggleTray("aiPopover");
           document.getElementById("btnWatermarkMenu").onclick = () => {
             closeAllTrays();
+            WebGLRenderer.setPaused(true);
             document
               .getElementById("watermarkModal")
               .classList.remove("hidden");
@@ -7726,6 +8552,8 @@
           };
           document.getElementById("btnSettings").onclick = () => {
             closeAllTrays();
+            WebGLRenderer.setPaused(true);
+            CameraHAL.enumerateLenses();
             SystemProfiler.checkSystem();
             document.getElementById("settingsModal").classList.remove("hidden");
           };
@@ -7734,10 +8562,12 @@
             .querySelectorAll("[data-close-trays]")
             .forEach((b) => (b.onclick = closeAllTrays));
           document.querySelectorAll("[data-close-modal]").forEach((b) => {
-            b.onclick = () =>
+            b.onclick = () => {
               document
                 .getElementById(b.dataset.closeModal)
                 .classList.add("hidden");
+              WebGLRenderer.setPaused(false);
+            };
           });
 
           // ---- Sony Pro Top Bar ----
@@ -7781,12 +8611,14 @@
           };
           document.getElementById("btnSonyMenu").onclick = () => {
             closeAllTrays();
+            WebGLRenderer.setPaused(true);
             document.getElementById("sonyQuickMenu").classList.remove("hidden");
             SoundFX.tick(940);
             syncAll();
           };
           document.getElementById("btnSonyQuickClose").onclick = () => {
             document.getElementById("sonyQuickMenu").classList.add("hidden");
+            WebGLRenderer.setPaused(false);
           };
 
           // Quick Menu bindings
@@ -7840,14 +8672,15 @@
             syncAll();
           };
           document.getElementById("qmenuFlipBtn").onclick = () => {
-            AppState.selectedDeviceId = null;
-            AppState.facingMode =
-              AppState.facingMode === "environment" ? "user" : "environment";
-            CameraHAL.start();
+            resetPortraitFocus();
+            CameraHAL.switchToLensRole(
+              AppState.facingMode === "environment" ? "front" : "wide",
+            );
             document.getElementById("sonyQuickMenu").classList.add("hidden");
           };
           document.getElementById("qmenuOpenWm").onclick = () => {
             document.getElementById("sonyQuickMenu").classList.add("hidden");
+            WebGLRenderer.setPaused(true);
             document
               .getElementById("watermarkModal")
               .classList.remove("hidden");
@@ -7855,6 +8688,8 @@
           };
           document.getElementById("qmenuOpenSys").onclick = () => {
             document.getElementById("sonyQuickMenu").classList.add("hidden");
+            WebGLRenderer.setPaused(true);
+            CameraHAL.enumerateLenses();
             SystemProfiler.checkSystem();
             document.getElementById("settingsModal").classList.remove("hidden");
           };
@@ -7887,9 +8722,9 @@
             };
           });
 
-          // Photo Corner Buttons
+          // Photo FX & EV/LUT buttons in BASIC Row 2
           document.getElementById("btnPhotoLut").onclick = () =>
-            toggleTray("lutDrawer");
+            toggleTray("effectMasterDrawer");
           let evDrag = false,
             evStartY = 0,
             evStartVal = 0;
@@ -7915,7 +8750,7 @@
           evBtn.addEventListener("pointerup", (e) => {
             const moved = Math.abs(e.clientY - evStartY) > 6;
             evDrag = false;
-            if (!moved) toggleTray("beautyDrawer");
+            if (!moved) toggleTray("lutDrawer");
           });
 
           // Tele Lock
@@ -7974,13 +8809,14 @@
           // Shutter, Flip, Gallery
           document.getElementById("btnShutter").onclick = capturePhoto;
           document.getElementById("btnFlip").onclick = () => {
-            AppState.selectedDeviceId = null;
-            AppState.facingMode =
-              AppState.facingMode === "environment" ? "user" : "environment";
+            resetPortraitFocus();
             SoundFX.tick(960);
-            CameraHAL.start();
+            CameraHAL.switchToLensRole(
+              AppState.facingMode === "environment" ? "front" : "wide",
+            );
           };
           document.getElementById("btnGallery").onclick = () => {
+            WebGLRenderer.setPaused(true);
             GalleryStore.renderModal();
             document.getElementById("galleryModal").classList.remove("hidden");
           };
@@ -8135,6 +8971,15 @@
                 AppState.watermark.showGps = true;
                 AppState.watermark.location = dms;
                 document.getElementById("wmLocInput").value = dms;
+                if (
+                  window.ZeissDeviceTrust &&
+                  typeof window.ZeissDeviceTrust.markPermissionsGranted ===
+                    "function"
+                ) {
+                  window.ZeissDeviceTrust.markPermissionsGranted({
+                    locationGranted: true,
+                  });
+                }
                 syncWmUi();
                 toast("Đã cập nhật tọa độ GPS");
 
@@ -8295,6 +9140,7 @@
             vqWmHold = setTimeout(() => {
               vqWmLong = true;
               setVivoQuickOpen(false);
+              WebGLRenderer.setPaused(true);
               document
                 .getElementById("watermarkModal")
                 .classList.remove("hidden");
@@ -8327,6 +9173,7 @@
           document.getElementById("vqWmStudioBtn").onclick = (e) => {
             e.stopPropagation();
             setVivoQuickOpen(false);
+            WebGLRenderer.setPaused(true);
             document
               .getElementById("watermarkModal")
               .classList.remove("hidden");
@@ -8395,6 +9242,7 @@
             isEvDragging = false;
           let longPressTimer = null;
 
+          let lastVfTapTs = 0;
           vf.addEventListener("pointerdown", (e) => {
             if (e.target !== vf && e.target !== WebGLRenderer.canvas) return;
             closeAllTrays();
@@ -8402,6 +9250,7 @@
             pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
             if (pointers.size === 1) {
+              const nowTap = performance.now();
               tapStartX = e.clientX;
               tapStartY = e.clientY;
               evDragBase = AppState.ev;
@@ -8409,13 +9258,33 @@
               const rect = vf.getBoundingClientRect();
               const px = e.clientX - rect.left;
               const py = e.clientY - rect.top;
+
+              // Double-tap in Portrait mode clears subject focus & withdraws bokeh to 0 (#3)
+              if (AppState.mode === "portrait" && nowTap - lastVfTapTs < 300) {
+                lastVfTapTs = 0;
+                resetPortraitFocus();
+                SoundFX.tick(860, 0.015, 0.03);
+                hud("CHÂN DUNG", "Đã hủy lấy nét");
+                return;
+              }
+              lastVfTapTs = nowTap;
+
               AppState.focusX = Math.max(0.05, Math.min(0.95, px / rect.width));
               AppState.focusY = Math.max(
                 0.05,
                 Math.min(0.95, py / rect.height),
               );
               AppState.aeAfLocked = false;
-              showFocusReticle(px, py, false);
+
+              if (AppState.mode === "portrait") {
+                AppState.portraitFocused = true;
+                const pHint = document.getElementById("portraitFocusHint");
+                if (pHint) pHint.classList.add("hidden");
+                CameraHAL.applyFocusPoint(AppState.focusX, AppState.focusY);
+                showFocusReticle(px, py, true);
+              } else {
+                showFocusReticle(px, py, false);
+              }
               SoundFX.tick(1100, 0.01, 0.02);
 
               clearTimeout(longPressTimer);
@@ -8597,6 +9466,45 @@
         }
 
         function init() {
+          // Initialize version text from updater.js
+          const verEl = document.getElementById("appVersionText");
+          if (
+            verEl &&
+            window.ZeissUpdater &&
+            typeof window.ZeissUpdater.getVersion === "function"
+          ) {
+            verEl.textContent = `v${window.ZeissUpdater.getVersion()}`;
+          }
+
+          // Auto-reset Portrait focus when user pans camera strongly (#3)
+          let panEnergy = 0;
+          window.addEventListener(
+            "devicemotion",
+            (e) => {
+              if (AppState.mode !== "portrait" || !AppState.portraitFocused) {
+                panEnergy = 0;
+                return;
+              }
+              const rr = e.rotationRate;
+              if (!rr) return;
+              const mag = Math.hypot(
+                rr.alpha || 0,
+                rr.beta || 0,
+                rr.gamma || 0,
+              );
+              if (mag > 48) {
+                panEnergy += 1;
+                if (panEnergy >= 8) {
+                  panEnergy = 0;
+                  resetPortraitFocus();
+                }
+              } else {
+                panEnergy = Math.max(0, panEnergy - 1);
+              }
+            },
+            { passive: true },
+          );
+
           buildBars();
           buildDynamicControls();
           bindAllEvents();
@@ -8606,6 +9514,22 @@
           syncAll();
           updateAspectMasks();
           SystemProfiler.checkSystem();
+
+          // Resolve physical lenses right at startup (#2, #5)
+          CameraHAL.resolveLenses();
+
+          // Auto-launch straight into viewfinder for trusted/previously authorized devices (#6)
+          if (
+            window.ZeissDeviceTrust &&
+            typeof window.ZeissDeviceTrust.isTrusted === "function" &&
+            window.ZeissDeviceTrust.isTrusted()
+          ) {
+            const profile = window.ZeissDeviceTrust.getProfile();
+            if (profile && profile.modelCode) {
+              document.getElementById("launchOverlay").classList.add("hidden");
+              CameraHAL.start();
+            }
+          }
         }
 
         return {
