@@ -2997,95 +2997,524 @@
       html[data-theme="light"] #mediaTypeSwitch button {
         color: #52525b;
       }
+      /* ==================== VIVO ZEISS FLAGSHIP (ORIGINOS) PHOTO MODE ==================== */
+      #appShell.mode-photo,
+      #appShell.mode-night,
+      #appShell.mode-video,
+      #appShell.mode-portrait {
+        background: #000000;
+      }
+
+      /* Top bar: pure black, 4 left dark circles (34x34) + 1 right Settings circle */
+      #stdTopBar {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 2px 2px;
+      }
+      .vivo-top-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .vivo-top-circle {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        transition:
+          background 0.16s ease,
+          color 0.16s ease,
+          border-color 0.16s ease,
+          transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .vivo-top-circle svg.ico {
+        width: 18px;
+        height: 18px;
+      }
+      .vivo-top-circle:active {
+        transform: scale(0.9) rotate(var(--zeiss-icon-rot, 0deg));
+      }
+      .vivo-top-circle.active {
+        background: rgba(245, 197, 24, 0.2);
+        border-color: rgba(245, 197, 24, 0.65);
+        color: #f5c518;
+      }
+      /* Watermark quick slash when OFF */
+      #btnWatermarkMenu .wm-slash {
+        display: block;
+      }
+      #btnWatermarkMenu.active .wm-slash {
+        display: none;
+      }
+      /* Flash Auto small badge */
+      #btnFlash .flash-auto-tag {
+        position: absolute;
+        bottom: 2px;
+        right: 3px;
+        font-size: 7.5px;
+        font-weight: 900;
+        color: #f5c518;
+        display: none;
+        line-height: 1;
+      }
+      #btnFlash.is-auto .flash-auto-tag {
+        display: block;
+      }
+
+      /* Viewfinder rounded subtle frame in Vivo Photo/Night/Video/Portrait modes */
+      #appShell.mode-photo #viewfinderWrap,
+      #appShell.mode-night #viewfinderWrap,
+      #appShell.mode-video #viewfinderWrap,
+      #appShell.mode-portrait #viewfinderWrap {
+        border-radius: 14px;
+        margin: 0 2px;
+        width: calc(100% - 4px);
+      }
+
+      /* 3 Right-edge floating glass circles inside viewfinder (36x36, gap 10px) */
+      #vivoRightDock {
+        position: absolute;
+        right: 12px;
+        bottom: 64px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        z-index: 20;
+        pointer-events: auto;
+      }
+      .vivo-vf-circle {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(18, 20, 26, 0.56);
+        backdrop-filter: blur(14px) saturate(140%);
+        -webkit-backdrop-filter: blur(14px) saturate(140%);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 700;
+        position: relative;
+        transition:
+          background 0.16s ease,
+          border-color 0.16s ease,
+          color 0.16s ease,
+          transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .vivo-vf-circle svg.ico {
+        width: 17px;
+        height: 17px;
+      }
+      .vivo-vf-circle.active {
+        background: rgba(245, 197, 24, 0.22);
+        border-color: #f5c518;
+        color: #f5c518;
+      }
+      #btnVivoLutFloat .lut-ring-ico {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        border: 1.8px solid currentColor;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: linear-gradient(
+          135deg,
+          #f59e0b 0%,
+          #ef4444 45%,
+          #3b82f6 100%
+        );
+        opacity: 0.92;
+      }
+      #btnVivoLutFloat.active .lut-ring-ico {
+        border-color: #f5c518;
+        box-shadow: 0 0 8px rgba(245, 197, 24, 0.5);
+      }
+      #overlayPhoto.ios-dial-open #vivoRightDock,
+      #overlayPhoto.ios-dial-open #vivoZoomWrap {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.16s ease;
+      }
+
+      /* Signature Vivo centered dotted Zoom Bar inside bottom of viewfinder */
+      #vivoZoomWrap {
+        position: absolute;
+        left: 50%;
+        bottom: 12px;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        z-index: 20;
+        pointer-events: auto;
+        transition: opacity 0.18s ease;
+      }
+      #photoFocalBadge {
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: rgba(10, 11, 14, 0.72);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(245, 197, 24, 0.42);
+        color: #f5c518;
+        font-size: 10.5px;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      #photoZoomBar {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(12, 13, 18, 0.54);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: none;
+        touch-action: none;
+      }
+      #photoZoomBar .zoom-pill {
+        min-width: 34px;
+        height: 28px;
+        padding: 0 5px;
+        border: none;
+        border-right: none;
+        border-radius: 999px;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 12px;
+        font-weight: 700;
+      }
+      #photoZoomBar .zoom-pill.active {
+        background: rgba(245, 197, 24, 0.16);
+        color: #f5c518;
+        font-size: 12.5px;
+        font-weight: 800;
+      }
+      .vivo-zoom-dot {
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.34);
+        flex-shrink: 0;
+        pointer-events: none;
+      }
+
+      /* Bottom Deck: pure black #000000 + scrollable 5-mode strip + Vivo ZEISS shutter */
+      #bottomDeck {
+        background: #000000;
+        padding: 10px calc(18px + var(--safe-right))
+          calc(14px + var(--safe-bottom)) calc(18px + var(--safe-left));
+        gap: 12px;
+      }
+      #modeBar {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        scroll-snap-type: x proximity;
+        padding: 2px 12px;
+      }
+      #modeBar::-webkit-scrollbar {
+        display: none;
+      }
+      .mode-tab {
+        flex: 0 0 auto;
+        scroll-snap-align: center;
+        padding: 4px 11px;
+        border-radius: 999px;
+        border: none;
+        background: transparent;
+        box-shadow: none;
+        font-size: 13px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.68);
+        transition:
+          color 0.18s ease,
+          transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .mode-tab.active {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        color: #f5c518;
+        font-weight: 800;
+      }
+      /* Keep Pro mode sharp white rect tab badge when inside Pro */
+      #appShell.mode-pro .mode-tab.active {
+        background: #ffffff;
+        color: #000000;
+        border-radius: 3px;
+      }
+
+      /* Circular 46px Gallery & Flip buttons */
+      #btnGallery {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.08);
+      }
+      #btnFlip {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+      }
+
+      /* Signature Vivo ZEISS 72px Shutter Button: black core + thin #F5C518 inner ring + 2.5px white outer ring */
+      #btnShutter {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        border: 2.5px solid #ffffff;
+        padding: 4px;
+        background: transparent;
+        transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #btnShutter:active {
+        transform: scale(0.91);
+      }
+      #shutterInner {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: #0b0c10;
+        border: 1.8px solid #f5c518;
+        transition:
+          transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.16s ease,
+          border-radius 0.16s ease;
+      }
+      #btnShutter:active #shutterInner {
+        transform: scale(0.92);
+      }
+      #btnShutter.video-mode #shutterInner {
+        background: #ef4444;
+        border-color: rgba(255, 255, 255, 0.35);
+      }
+      #btnShutter.recording #shutterInner {
+        background: #ef4444;
+        border-radius: 6px;
+        transform: scale(0.5);
+        border: none;
+      }
+      #btnShutter.pro-ring {
+        width: 70px;
+        height: 70px;
+        border: 1.5px solid #ffffff;
+      }
+      #btnShutter.pro-ring #shutterInner {
+        background: #ffffff;
+        border: none;
+      }
+
+      /* Compact EV slider popover for right-edge EV button */
+      #quickEvDrawer {
+        position: absolute;
+        left: 14px;
+        right: 58px;
+        bottom: 66px;
+        z-index: 28;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(12, 13, 18, 0.86);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+      }
+      #quickEvDrawer .slider-row {
+        margin-top: 2px;
+      }
+      #quickEvDrawer input[type="range"] {
+        accent-color: #f5c518;
+      }
+
+      /* Video recording timer pill */
+      #videoRecBadge {
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 24;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(220, 38, 38, 0.86);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      #videoRecBadge .rec-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #fff;
+        animation: recBlink 1s infinite;
+      }
+      @keyframes recBlink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.25;
+        }
+      }
+
+      /* Center the 5 mode tabs nicely when viewport fits */
+      @media (min-width: 340px) {
+        #modeBar {
+          justify-content: center;
+          gap: 6px;
+        }
+      }
+
+      /* Light theme adaptation */
+      html[data-theme="light"] #appShell.mode-photo,
+      html[data-theme="light"] #appShell.mode-night,
+      html[data-theme="light"] #appShell.mode-video,
+      html[data-theme="light"] #appShell.mode-portrait,
+      html[data-theme="light"] #topBar,
+      html[data-theme="light"] #bottomDeck {
+        background: #f4f5f8;
+      }
+      html[data-theme="light"] .vivo-top-circle {
+        background: rgba(15, 23, 42, 0.08);
+        border-color: rgba(15, 23, 42, 0.14);
+        color: #111216;
+      }
+      html[data-theme="light"] .vivo-top-circle.active {
+        background: rgba(245, 197, 24, 0.24);
+        border-color: #d99100;
+        color: #926e00;
+      }
+      html[data-theme="light"] .mode-tab {
+        color: rgba(17, 18, 22, 0.56);
+      }
+      html[data-theme="light"] .mode-tab.active {
+        color: #c28700;
+      }
+      html[data-theme="light"] #btnGallery,
+      html[data-theme="light"] #btnFlip {
+        background: rgba(15, 23, 42, 0.08);
+        border-color: rgba(15, 23, 42, 0.2);
+        color: #111216;
+      }
+      html[data-theme="light"] #btnShutter {
+        border-color: #111216;
+      }
+      html[data-theme="light"] #shutterInner {
+        background: #ffffff;
+        border-color: #d99100;
+      }
+      html[data-theme="light"] #quickEvDrawer {
+        background: rgba(250, 251, 255, 0.94);
+        color: #111216;
+        border-color: rgba(15, 23, 42, 0.16);
+      }
     </style>
     <script src="./system-adapt.js" defer></script>
     <script src="./pro-camera-engine.js" defer></script>
   </head>
   <body>
-    <div id="appShell">
+    <div id="appShell" class="mode-photo">
       <!-- ==================== TOP BAR ==================== -->
       <header id="topBar">
-        <!-- Sony Photography Pro BASIC Top Bar (Photo & Portrait) -->
+        <!-- Vivo ZEISS Flagship Top Bar (4 Left Circles + 1 Right Settings Hex) -->
         <div id="stdTopBar">
-          <div id="basicTopBar">
-            <div class="basic-top-left">
-              <button
-                id="btnBasicMore"
-                class="sony-basic-text-btn"
-                data-rotate-icon
-                aria-label="Tiện ích khác"
-              >
-                KHÁC
-              </button>
-              <button
-                id="btnVivoQuickToggle"
-                class="top-icon-btn"
-                data-rotate-icon
-                aria-label="Cài đặt nhanh"
-                title="Cài đặt nhanh"
-              >
-                <svg class="ico chev-ico" viewBox="0 0 24 24">
-                  <path d="M6 9l6 6 6-6" />
-                </svg>
-              </button>
-            </div>
+          <div class="vivo-top-left">
+            <button
+              id="btnAiMenu"
+              class="vivo-top-circle"
+              data-rotate-icon
+              aria-label="AI 4 Mùa"
+              title="AI 4 Mùa"
+            >
+              <svg class="ico" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="8.5" />
+                <path
+                  d="M8.5 15l2.5-6.5L13.5 15M9.3 13h3.4M16.2 8.8v2.6M14.9 10.1h2.6"
+                />
+              </svg>
+            </button>
 
-            <div class="basic-top-right">
-              <button
-                id="btnSettings"
-                class="sony-basic-text-btn"
-                data-rotate-icon
-                aria-label="MENU Cài đặt"
-              >
-                MENU
-              </button>
-              <button
-                id="btnBasicModeBadge"
-                class="sony-basic-badge"
-                data-rotate-icon
-                aria-label="Chọn chế độ chụp"
-              >
-                <span id="basicModeBadgeText">BASIC</span>
-                <span style="font-size: 9px; opacity: 0.85">▾</span>
-              </button>
-            </div>
+            <button
+              id="btnFlash"
+              class="vivo-top-circle"
+              data-rotate-icon
+              aria-label="Đèn Flash"
+              title="Đèn Flash (Tắt / Bật / Tự động)"
+            >
+              <svg class="ico" viewBox="0 0 24 24">
+                <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+              </svg>
+              <span class="flash-auto-tag">A</span>
+            </button>
 
-            <!-- KHÁC popover: AI 4 Mùa, Film LUT, Watermark Studio, Live Photo -->
-            <div id="basicMorePopover" class="hidden" role="menu">
-              <button class="basic-pop-item" id="btnAiMenu">
-                <span>AI 4 Mùa & ISP</span>
-                <span class="basic-pop-tag" id="moreSeasonTag">TẮT</span>
-              </button>
-              <button class="basic-pop-item" id="btnMoreLut">
-                <span>Bảng màu ZEISS & LUT</span>
-                <span class="basic-pop-tag" id="moreLutTag">NAT</span>
-              </button>
-              <button class="basic-pop-item" id="btnWatermarkMenu">
-                <span>Watermark Studio</span>
-                <span class="basic-pop-tag" id="moreWmTag">TẮT</span>
-              </button>
-              <button class="basic-pop-item" id="btnLivePhoto">
-                <span>Live Photo</span>
-                <span class="basic-pop-tag" id="moreLiveTag">TẮT</span>
-              </button>
-            </div>
+            <button
+              id="btnMotionEis"
+              class="vivo-top-circle active"
+              data-rotate-icon
+              aria-label="Chống rung EIS"
+              title="Chống rung / Chụp nhanh chuyển động"
+            >
+              <svg class="ico" viewBox="0 0 24 24">
+                <path d="M4 8l2 4-2 4M20 8l-2 4 2 4" />
+                <rect x="8.5" y="6" width="7" height="12" rx="1.5" />
+              </svg>
+            </button>
 
-            <!-- BASIC Mode Picker popover -->
-            <div id="basicModePopover" class="hidden" role="menu">
-              <button class="basic-pop-item active" data-pick-mode="photo">
-                <span>Ảnh (BASIC)</span>
-                <span class="basic-pop-tag">1x</span>
-              </button>
-              <button class="basic-pop-item" data-pick-mode="portrait">
-                <span>Chân dung (ZEISS)</span>
-                <span class="basic-pop-tag">ƒ/2.8</span>
-              </button>
-              <button class="basic-pop-item" data-pick-mode="pro">
-                <span>Chuyên nghiệp</span>
-                <span class="basic-pop-tag">M/S/P</span>
-              </button>
-            </div>
+            <button
+              id="btnWatermarkMenu"
+              class="vivo-top-circle"
+              data-rotate-icon
+              aria-label="Watermark nhanh"
+              title="Chạm: Bật/Tắt · Giữ: Watermark Studio"
+            >
+              <svg class="ico" viewBox="0 0 24 24">
+                <rect x="3.5" y="5" width="17" height="14" rx="2" />
+                <path d="M3.5 15h17" />
+                <path class="wm-slash" d="M4 20L20 4" stroke-width="2" />
+              </svg>
+            </button>
           </div>
+
+          <button
+            id="btnSettings"
+            class="vivo-top-circle"
+            data-rotate-icon
+            aria-label="Cài đặt"
+            title="Cài đặt"
+          >
+            <svg class="ico" viewBox="0 0 24 24">
+              <path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9L12 3z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
         </div>
 
         <!-- Sony Photography Pro Top Bar -->
@@ -3183,8 +3612,93 @@
           </div>
         </div>
 
-        <!-- ========== PHOTO MODE OVERLAY (CLEAN VIEWFINDER) ========== -->
-        <div id="overlayPhoto"></div>
+        <!-- ========== VIVO ZEISS FLAGSHIP VIEWFINDER OVERLAY (PHOTO / NIGHT / VIDEO) ========== -->
+        <div id="overlayPhoto">
+          <div id="videoRecBadge" class="hidden tabular">
+            <span class="rec-dot"></span>
+            <span id="videoRecTime">00:00</span>
+          </div>
+
+          <!-- 3 right-edge floating glass circles -->
+          <div id="vivoRightDock">
+            <button
+              id="btnVivoEvFloat"
+              class="vivo-vf-circle tabular"
+              data-rotate-icon
+              aria-label="Phơi sáng EV"
+              title="Phơi sáng ±EV"
+            >
+              <span id="vivoEvFloatTxt">±0</span>
+            </button>
+
+            <button
+              id="btnVivoLutFloat"
+              class="vivo-vf-circle"
+              data-rotate-icon
+              aria-label="Bảng màu ZEISS & Film LUT"
+              title="Bảng màu ZEISS & Film LUT"
+            >
+              <span class="lut-ring-ico"></span>
+            </button>
+
+            <button
+              id="btnVivoQuickToggle"
+              class="vivo-vf-circle"
+              data-rotate-icon
+              aria-label="Cài đặt nhanh"
+              title="Cài đặt nhanh"
+            >
+              <svg
+                class="ico"
+                viewBox="0 0 24 24"
+                style="fill: currentColor; stroke: none"
+              >
+                <circle cx="6" cy="6" r="1.7" />
+                <circle cx="12" cy="6" r="1.7" />
+                <circle cx="18" cy="6" r="1.7" />
+                <circle cx="6" cy="12" r="1.7" />
+                <circle cx="12" cy="12" r="1.7" />
+                <circle cx="18" cy="12" r="1.7" />
+                <circle cx="6" cy="18" r="1.7" />
+                <circle cx="12" cy="18" r="1.7" />
+                <circle cx="18" cy="18" r="1.7" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Centered dotted zoom bar: 0.6 • 1x • 2.9 • 4.4 -->
+          <div id="vivoZoomWrap">
+            <div id="photoFocalBadge" class="tabular hidden" data-rotate-icon>
+              24mm
+            </div>
+            <div id="photoZoomBar" class="tabular"></div>
+          </div>
+
+          <!-- Compact EV slider drawer -->
+          <div id="quickEvDrawer" class="hidden">
+            <div class="slider-row">
+              <span style="font-size: 11px; font-weight: 700">EV</span>
+              <input
+                id="quickEvSlider"
+                type="range"
+                min="-30"
+                max="30"
+                value="0"
+              />
+              <span
+                id="quickEvVal"
+                class="tabular"
+                style="
+                  min-width: 34px;
+                  text-align: right;
+                  font-weight: 700;
+                  color: #f5c518;
+                "
+                >0.0</span
+              >
+            </div>
+          </div>
+        </div>
 
         <!-- iOS Semi-Circular Curved Zoom Dial (Photo Mode 0.6x - maxSharpZoom) -->
         <div id="iosZoomDial" class="dial-hidden">
@@ -3636,67 +4150,27 @@
         </div>
       </section>
 
-      <!-- ==================== BOTTOM DECK ==================== -->
+      <!-- ==================== BOTTOM DECK (PURE BLACK VIVO ZEISS) ==================== -->
       <footer id="bottomDeck">
-        <!-- Photo BASIC: Row 1 (Zoom) + Row 2 (5 Quick Functions) BELOW viewfinder -->
-        <div id="basicDeckRows">
-          <div id="photoZoomRow">
-            <div id="photoZoomBar" class="tabular"></div>
-            <div id="photoFocalBadge" class="tabular" data-rotate-icon>
-              24mm · 1×
-            </div>
-          </div>
+        <nav id="modeBar" aria-label="Chế độ camera">
+          <button class="mode-tab" data-mode="night" data-rotate-icon>
+            Đêm
+          </button>
+          <button class="mode-tab" data-mode="portrait" data-rotate-icon>
+            Chân dung
+          </button>
+          <button class="mode-tab active" data-mode="photo" data-rotate-icon>
+            Ảnh
+          </button>
+          <button class="mode-tab" data-mode="video" data-rotate-icon>
+            Video
+          </button>
+          <button class="mode-tab" data-mode="pro" data-rotate-icon>
+            Chuyên nghiệp
+          </button>
+        </nav>
 
-          <div id="basicFnRow">
-            <button
-              id="btnPhotoEv"
-              class="basic-fn-btn tabular"
-              data-rotate-icon
-              title="Chỉnh sáng & Màu LUT"
-            >
-              <span id="photoEvVal">±0.0</span>
-              <small>EV/MÀU</small>
-            </button>
-            <button
-              id="btnPhotoLut"
-              class="basic-fn-btn"
-              data-rotate-icon
-              title="Xóa phông / Hiệu ứng"
-            >
-              <span>FX</span>
-              <small>HIỆU ỨNG</small>
-            </button>
-            <button
-              id="btnBasicTimer"
-              class="basic-fn-btn tabular"
-              data-rotate-icon
-              title="Hẹn giờ chụp"
-            >
-              <span id="basicTimerVal">OFF</span>
-              <small>HẸN GIỜ</small>
-            </button>
-            <button
-              id="btnFlash"
-              class="basic-fn-btn"
-              data-rotate-icon
-              title="Đèn Flash"
-            >
-              <span id="basicFlashVal">OFF</span>
-              <small>FLASH</small>
-            </button>
-            <button
-              id="btnBasicAspect"
-              class="basic-fn-btn tabular"
-              data-rotate-icon
-              title="Tỉ lệ khung hình"
-            >
-              <span id="basicAspectVal">4:3</span>
-              <small>TỈ LỆ</small>
-            </button>
-          </div>
-        </div>
-
-        <!-- Row 3: Shutter Cluster (Thumbnail | Ảnh/Video + Shutter | Flip / Fn / DISP) -->
+        <!-- Main Shutter Row: Gallery Circle | Vivo ZEISS 72px Shutter | Flip Circle -->
         <div class="shutter-row">
           <div class="shutter-left">
             <button id="btnGallery" data-rotate-icon aria-label="Thư viện ảnh">
@@ -3710,19 +4184,9 @@
             </button>
           </div>
 
-          <div class="shutter-center-wrap">
-            <div
-              id="mediaTypeSwitch"
-              role="group"
-              aria-label="Chế độ Ảnh hoặc Video"
-            >
-              <button data-media="photo" class="active">ẢNH</button>
-              <button data-media="video">VIDEO</button>
-            </div>
-            <button id="btnShutter" aria-label="Chụp ảnh">
-              <div id="shutterInner"></div>
-            </button>
-          </div>
+          <button id="btnShutter" aria-label="Chụp ảnh">
+            <div id="shutterInner"></div>
+          </button>
 
           <div class="shutter-right">
             <button
@@ -3755,18 +4219,6 @@
             </button>
           </div>
         </div>
-
-        <nav id="modeBar" aria-label="Chế độ camera">
-          <button class="mode-tab" data-mode="portrait" data-rotate-icon>
-            Chân dung
-          </button>
-          <button class="mode-tab active" data-mode="photo" data-rotate-icon>
-            Ảnh
-          </button>
-          <button class="mode-tab" data-mode="pro" data-rotate-icon>
-            Chuyên nghiệp
-          </button>
-        </nav>
       </footer>
 
       <!-- ==================== SONY QUICK MENU OVERLAY ==================== -->
@@ -4145,6 +4597,10 @@
           ? window.ZEISS_PHOTO_ZOOMS
           : DEFAULT_PHOTO_ZOOMS;
       }
+      function isVivoPhotoMode(m = AppState.mode) {
+        return m === "photo" || m === "night" || m === "video";
+      }
+
       function isWatermarkEnabled() {
         if (
           window.ZeissWatermark &&
@@ -4477,6 +4933,7 @@
           ? "ios_4_12"
           : "android_high",
         flashOn: false,
+        flashCycle: "Off", // 'Off' | 'On' | 'Auto'
         livePhotoOn: false,
         eisEnabled: true,
         teleLocked: false,
@@ -4688,7 +5145,7 @@
           const supportsHw = info ? info.supportsHardwareZoom : hwMax > hwMin;
           const role = AppState.activeLensRole;
 
-          if (mode === "photo") {
+          if (isVivoPhotoMode(mode)) {
             const maxZ = getMaxPhotoZoom();
             const z = Math.max(
               MIN_PHOTO_ZOOM,
@@ -4815,7 +5272,7 @@
         }
 
         function applyPinch(mode, targetZ) {
-          if (mode === "photo") return setPhotoZoom(targetZ, true);
+          if (isVivoPhotoMode(mode)) return setPhotoZoom(targetZ, true);
           const clusters = getClusters(mode);
           const targetMm = targetZ * 24;
           let bestC = 0,
@@ -5536,6 +5993,7 @@
         uniform float uWb;
         uniform float uSaturation;
         uniform float uContrast;
+        uniform float uNightBoost;
         uniform int uLutId;
         uniform float uLutStrength;
         uniform int uSeasonId;
@@ -5709,6 +6167,13 @@
           col = applyLut(col, uLutId, uLutStrength);
           col = applySeason(col, uSeasonId, uSeasonStrength);
 
+          // Night mode gentle shadow recovery & clean clarity boost
+          if (uNightBoost > 0.5) {
+            col = pow(max(col, vec3(0.0001)), vec3(0.82)) * 1.08;
+            float lNight = luma(col);
+            col = mix(vec3(lNight), col, 1.08);
+          }
+
           // Effect Master live adjustments (Exposure / Saturation / Contrast)
           if (abs(uContrast - 1.0) > 0.005) {
             col = (col - 0.5) * uContrast + 0.5;
@@ -5787,6 +6252,7 @@
             "uWb",
             "uSaturation",
             "uContrast",
+            "uNightBoost",
             "uLutId",
             "uLutStrength",
             "uSeasonId",
@@ -5971,11 +6437,15 @@
           gl.uniform1f(uniforms.uWb, AppState.wb);
           gl.uniform1f(
             uniforms.uSaturation,
-            AppState.mode === "photo" ? AppState.photoQuick.saturation : 1.0,
+            isVivoPhotoMode() ? AppState.photoQuick.saturation : 1.0,
           );
           gl.uniform1f(
             uniforms.uContrast,
-            AppState.mode === "photo" ? AppState.photoQuick.contrast : 1.0,
+            isVivoPhotoMode() ? AppState.photoQuick.contrast : 1.0,
+          );
+          gl.uniform1f(
+            uniforms.uNightBoost,
+            AppState.mode === "night" ? 1.0 : 0.0,
           );
           gl.uniform1i(uniforms.uLutId, AppState.lutId);
           gl.uniform1f(uniforms.uLutStrength, AppState.lutStrength / 100);
@@ -6966,7 +7436,7 @@
         }
 
         function open(autoHide = false) {
-          if (AppState.mode !== "photo") return;
+          if (!isVivoPhotoMode()) return;
           clearTimeout(hideTimer);
           visible = true;
           container.classList.remove("dial-hidden");
@@ -7014,7 +7484,7 @@
             startX = 0,
             startLog = 0;
           canvas.addEventListener("pointerdown", (e) => {
-            if (!visible || AppState.mode !== "photo") return;
+            if (!visible || !isVivoPhotoMode()) return;
             clearTimeout(hideTimer);
             dragging = true;
             moved = false;
@@ -7217,14 +7687,13 @@
             "bokehDrawer",
             "beautyDrawer",
             "effectMasterDrawer",
+            "quickEvDrawer",
             "sonyModePopover",
-            "basicMorePopover",
-            "basicModePopover",
           ].forEach((id) => {
-            document.getElementById(id).classList.add("hidden");
+            const el = document.getElementById(id);
+            if (el) el.classList.add("hidden");
           });
           document.getElementById("btnSonyMode").classList.remove("open");
-          document.getElementById("btnBasicMore").classList.remove("open");
           setVivoQuickOpen(false);
         }
 
@@ -7246,7 +7715,7 @@
           const activeRatio =
             AppState.mode === "pro"
               ? AppState.sony.aspectRatio
-              : AppState.mode === "photo"
+              : isVivoPhotoMode()
                 ? AppState.photoQuick.aspectRatio
                 : "full";
 
@@ -7295,6 +7764,11 @@
           const optPhoto = ZoomEngine.getOpticalState("photo");
 
           groups.forEach((g, idx) => {
+            if (idx > 0) {
+              const dot = document.createElement("span");
+              dot.className = "vivo-zoom-dot";
+              zBar.appendChild(dot);
+            }
             const btn = document.createElement("button");
             const active = pState.groupIdx === idx;
             btn.className = `zoom-pill${active ? " active" : ""}`;
@@ -7305,11 +7779,11 @@
               if (pState.customZoom) {
                 btn.textContent = `${optPhoto.totalZoom.toFixed(1).replace(/\.0$/, "")}x`;
               } else {
-                const st = g.stops[pState.stopIdx] || g.stops[0];
-                btn.textContent = g.stops.length > 1 ? `${st.mm}mm` : g.label;
+                btn.textContent = g.label;
               }
             } else {
-              btn.textContent = g.label;
+              btn.textContent =
+                g.id === "1x" ? "1x" : g.label.replace(/x$/i, "");
             }
 
             btn.onclick = (e) => {
@@ -7330,6 +7804,11 @@
               CameraHAL.switchToLensRole(targetRole);
               buildBars();
               syncAll();
+              const fBadge = document.getElementById("photoFocalBadge");
+              if (fBadge) {
+                fBadge.textContent = `${opt.eqFocalMm}mm`;
+                fBadge.classList.remove("hidden");
+              }
               hud(
                 g.label,
                 `${opt.eqFocalMm}mm · ${opt.totalZoom.toFixed(opt.totalZoom < 10 ? 1 : 0)}x`,
@@ -7340,7 +7819,13 @@
 
           const focalBadge = document.getElementById("photoFocalBadge");
           if (focalBadge) {
-            focalBadge.textContent = `${optPhoto.eqFocalMm}mm · ${optPhoto.totalZoom.toFixed(optPhoto.totalZoom < 10 ? 1 : 0).replace(/\.0$/, "")}×`;
+            const curG = groups[pState.groupIdx];
+            const showMm =
+              pState.customZoom ||
+              pState.stopIdx > 0 ||
+              (curG && curG.id !== "1x");
+            focalBadge.textContent = `${optPhoto.eqFocalMm}mm`;
+            focalBadge.classList.toggle("hidden", !showMm);
           }
 
           ["portrait", "pro"].forEach((m) => {
@@ -7787,7 +8272,7 @@
         function setMode(mode) {
           if (AppState.mode === mode) return;
           AppState.mode = mode;
-          if (mode !== "photo") AppState.mediaType = "photo";
+          AppState.mediaType = mode === "video" ? "video" : "photo";
           resetPortraitFocus();
           AppState.portraitBokehAlpha = 0;
           closeAllTrays();
@@ -7800,12 +8285,23 @@
           const shell = document.getElementById("appShell");
           shell.classList.toggle("mode-pro", mode === "pro");
           shell.classList.toggle("mode-photo", mode === "photo");
+          shell.classList.toggle("mode-night", mode === "night");
+          shell.classList.toggle("mode-video", mode === "video");
           shell.classList.toggle("mode-portrait", mode === "portrait");
           document.querySelectorAll(".mode-tab").forEach((t) => {
-            t.classList.toggle("active", t.dataset.mode === mode);
+            const active = t.dataset.mode === mode;
+            t.classList.toggle("active", active);
+            if (active && t.scrollIntoView) {
+              t.scrollIntoView({
+                behavior: "smooth",
+                inline: "center",
+                block: "nearest",
+              });
+            }
           });
 
           const isPro = mode === "pro";
+          const isVivo = isVivoPhotoMode(mode);
           document
             .getElementById("stdTopBar")
             .classList.toggle("hidden", isPro);
@@ -7814,7 +8310,7 @@
             .classList.toggle("hidden", !isPro);
           document
             .getElementById("overlayPhoto")
-            .classList.toggle("hidden", mode !== "photo");
+            .classList.toggle("hidden", !isVivo);
           document
             .getElementById("overlayPortrait")
             .classList.toggle("hidden", mode !== "portrait");
@@ -7824,12 +8320,6 @@
           document
             .getElementById("sonyFnContainer")
             .classList.toggle("hidden", !isPro);
-          document
-            .getElementById("basicDeckRows")
-            .classList.toggle("hidden", mode !== "photo");
-          document
-            .getElementById("mediaTypeSwitch")
-            .classList.toggle("hidden", mode !== "photo");
 
           document.getElementById("btnFlip").classList.toggle("hidden", isPro);
           document
@@ -7842,6 +8332,7 @@
           const sh = document.getElementById("btnShutter");
           sh.classList.toggle("portrait-ring", mode === "portrait");
           sh.classList.toggle("pro-ring", isPro);
+          sh.classList.toggle("video-mode", mode === "video");
 
           updateAspectMasks();
           CameraHAL.applyHardwareConstraints();
@@ -7870,43 +8361,13 @@
           const wmEnabled = isWatermarkEnabled();
           AppState.watermark.enabled = wmEnabled;
 
-          // BASIC Top Bar & KHÁC Popover tags
+          // Vivo ZEISS Flagship Top Bar (4 left circles + 1 right Settings hex)
+          const fBtnTop = document.getElementById("btnFlash");
+          fBtnTop.classList.toggle("active", AppState.flashCycle === "On");
+          fBtnTop.classList.toggle("is-auto", AppState.flashCycle === "Auto");
           document
-            .getElementById("btnFlash")
-            .classList.toggle("active", AppState.flashOn);
-          document.getElementById("basicFlashVal").textContent =
-            AppState.flashOn ? "ON" : "OFF";
-          document.getElementById("basicTimerVal").textContent =
-            AppState.photoQuick.timerSec > 0
-              ? `${AppState.photoQuick.timerSec}s`
-              : "OFF";
-          document
-            .getElementById("btnBasicTimer")
-            .classList.toggle("active", AppState.photoQuick.timerSec > 0);
-          document.getElementById("basicAspectVal").textContent =
-            AppState.photoQuick.aspectRatio === "full"
-              ? "FULL"
-              : AppState.photoQuick.aspectRatio;
-          document
-            .getElementById("btnBasicAspect")
-            .classList.toggle(
-              "active",
-              AppState.photoQuick.aspectRatio !== "4:3",
-            );
-
-          const curSeasonObj = SEASONS[AppState.seasonId] || SEASONS[0];
-          const curLutObj = LUTS[AppState.lutId] || LUTS[0];
-          document.getElementById("moreSeasonTag").textContent =
-            curSeasonObj.short;
-          document.getElementById("moreLutTag").textContent = curLutObj.code;
-          document.getElementById("moreWmTag").textContent = wmEnabled
-            ? "BẬT"
-            : "TẮT";
-          document.getElementById("moreLiveTag").textContent =
-            AppState.livePhotoOn ? "BẬT" : "TẮT";
-          document
-            .getElementById("btnLivePhoto")
-            .classList.toggle("active", AppState.livePhotoOn);
+            .getElementById("btnMotionEis")
+            .classList.toggle("active", AppState.eisEnabled);
           document
             .getElementById("btnAiMenu")
             .classList.toggle(
@@ -7917,28 +8378,25 @@
             .getElementById("btnWatermarkMenu")
             .classList.toggle("active", wmEnabled);
 
-          const badgeBtn = document.getElementById("btnBasicModeBadge");
-          const badgeTxt = document.getElementById("basicModeBadgeText");
-          badgeTxt.textContent =
-            AppState.mode === "portrait" ? "BOKEH" : "BASIC";
-          badgeBtn.classList.toggle(
-            "portrait-badge",
-            AppState.mode === "portrait",
-          );
-          document.querySelectorAll("[data-pick-mode]").forEach((b) => {
-            b.classList.toggle("active", b.dataset.pickMode === AppState.mode);
-          });
-
-          // Media switch (Ảnh / Video)
-          document.querySelectorAll("#mediaTypeSwitch button").forEach((b) => {
-            b.classList.toggle(
-              "active",
-              b.dataset.media === AppState.mediaType,
-            );
-          });
+          // 3 right-edge floating glass circles
+          const evFloat = document.getElementById("btnVivoEvFloat");
+          evFloat.classList.toggle("active", Math.abs(AppState.ev) > 0.05);
+          document.getElementById("vivoEvFloatTxt").textContent =
+            Math.abs(AppState.ev) < 0.05 ? "±0" : evTxt;
+          document
+            .getElementById("btnVivoLutFloat")
+            .classList.toggle("active", AppState.lutId > 0);
           document
             .getElementById("btnShutter")
-            .classList.toggle("video-mode", AppState.mediaType === "video");
+            .classList.toggle("video-mode", AppState.mode === "video");
+
+          // Quick EV slider sync
+          const qEvSl = document.getElementById("quickEvSlider");
+          if (qEvSl) {
+            qEvSl.value = String(Math.round(AppState.ev * 10));
+            document.getElementById("quickEvVal").textContent =
+              Math.abs(AppState.ev) < 0.05 ? "0.0" : evTxt;
+          }
 
           // Portrait focus hint (#3)
           const pHint = document.getElementById("portraitFocusHint");
@@ -7954,23 +8412,6 @@
           const showGrid = AppState.gridOn && AppState.gridType !== "off";
           gridEl.classList.toggle("hidden", !showGrid);
           gridEl.className = showGrid ? `grid-${AppState.gridType}` : "hidden";
-
-          // Photo quick deck EV / FX highlight
-          document.getElementById("photoEvVal").textContent =
-            Math.abs(AppState.ev) < 0.05 ? "±0.0" : evTxt;
-          document
-            .getElementById("btnPhotoEv")
-            .classList.toggle(
-              "active",
-              Math.abs(AppState.ev) > 0.05 || AppState.lutId > 0,
-            );
-          document
-            .getElementById("btnPhotoLut")
-            .classList.toggle(
-              "active",
-              Math.abs(AppState.photoQuick.saturation - 1.0) > 0.02 ||
-                Math.abs(AppState.photoQuick.contrast - 1.0) > 0.02,
-            );
 
           // Portrait overlay
           document.getElementById("vivoApText").textContent =
@@ -8166,9 +8607,9 @@
             wmGpsBtn.textContent = gOn ? "BẬT" : "TẮT";
           }
 
-          // Vivo OriginOS Quick Panel sync (Photo mode)
+          // Vivo OriginOS Quick Panel sync (Photo / Night / Video modes)
           const qBtn = document.getElementById("btnVivoQuickToggle");
-          if (qBtn) qBtn.classList.toggle("hidden", AppState.mode !== "photo");
+          if (qBtn) qBtn.classList.toggle("hidden", !isVivoPhotoMode());
           document.querySelectorAll("#vqAspectSeg .vq-seg-btn").forEach((b) => {
             b.classList.toggle(
               "active",
@@ -8207,10 +8648,7 @@
 
           document
             .getElementById("photoHorizonWrap")
-            .classList.toggle(
-              "hidden",
-              !(AppState.mode === "photo" && pq.levelOn),
-            );
+            .classList.toggle("hidden", !(isVivoPhotoMode() && pq.levelOn));
 
           // Effect Master sliders sync
           const fxEv = document.getElementById("fxEvSlider");
@@ -8273,8 +8711,7 @@
           const aspectKey =
             AppState.mode === "pro"
               ? AppState.sony.aspectRatio
-              : AppState.mode === "photo" &&
-                  AppState.photoQuick.aspectRatio !== "full"
+              : isVivoPhotoMode() && AppState.photoQuick.aspectRatio !== "full"
                 ? AppState.photoQuick.aspectRatio
                 : null;
 
@@ -8372,11 +8809,24 @@
 
         let videoRec = null;
         let videoChunks = [];
+        let videoRecTimer = null;
+        let videoRecSec = 0;
+        function updateRecBadge() {
+          const badge = document.getElementById("videoRecBadge");
+          const timeEl = document.getElementById("videoRecTime");
+          if (!badge || !timeEl) return;
+          const mm = String(Math.floor(videoRecSec / 60)).padStart(2, "0");
+          const ss = String(videoRecSec % 60).padStart(2, "0");
+          timeEl.textContent = `${mm}:${ss}`;
+        }
         async function toggleVideoRecording() {
           const sh = document.getElementById("btnShutter");
+          const badge = document.getElementById("videoRecBadge");
           if (videoRec && videoRec.state === "recording") {
             videoRec.stop();
             sh.classList.remove("recording");
+            clearInterval(videoRecTimer);
+            if (badge) badge.classList.add("hidden");
             return;
           }
           if (!CameraHAL.isRunning() || typeof MediaRecorder === "undefined") {
@@ -8409,9 +8859,16 @@
               videoRec = null;
             };
             videoRec.start();
+            videoRecSec = 0;
+            updateRecBadge();
+            if (badge) badge.classList.remove("hidden");
+            clearInterval(videoRecTimer);
+            videoRecTimer = setInterval(() => {
+              videoRecSec++;
+              updateRecBadge();
+            }, 1000);
             sh.classList.add("recording");
             SoundFX.tick(1060, 0.04, 0.06);
-            toast("Đang quay Video...");
           } catch (_) {
             toast("Không thể bắt đầu quay Video");
           }
@@ -8424,7 +8881,7 @@
             CameraHAL.start();
             return;
           }
-          if (AppState.mode === "photo" && AppState.mediaType === "video") {
+          if (AppState.mode === "video") {
             toggleVideoRecording();
             return;
           }
@@ -8433,7 +8890,7 @@
           const timerSec =
             AppState.mode === "pro" && AppState.sony.driveMode === "Timer"
               ? 3
-              : AppState.mode === "photo"
+              : isVivoPhotoMode()
                 ? AppState.photoQuick.timerSec
                 : 0;
 
@@ -8459,103 +8916,100 @@
             btn.onclick = () => setMode(btn.dataset.mode);
           });
 
-          // BASIC Top Bar & KHÁC / Mode picker popovers
-          document.getElementById("btnBasicMore").onclick = (e) => {
-            e.stopPropagation();
-            const pop = document.getElementById("basicMorePopover");
-            const willOpen = pop.classList.contains("hidden");
-            closeAllTrays();
-            pop.classList.toggle("hidden", !willOpen);
-            document
-              .getElementById("btnBasicMore")
-              .classList.toggle("open", willOpen);
-            SoundFX.tick(960);
-          };
-          document.getElementById("btnBasicModeBadge").onclick = (e) => {
-            e.stopPropagation();
-            const pop = document.getElementById("basicModePopover");
-            const willOpen = pop.classList.contains("hidden");
-            closeAllTrays();
-            pop.classList.toggle("hidden", !willOpen);
-            SoundFX.tick(980);
-          };
-          document.querySelectorAll("[data-pick-mode]").forEach((b) => {
-            b.onclick = (e) => {
-              e.stopPropagation();
-              closeAllTrays();
-              setMode(b.dataset.pickMode);
-            };
-          });
-          document.getElementById("btnMoreLut").onclick = () => {
-            closeAllTrays();
-            toggleTray("lutDrawer");
-          };
-          document.getElementById("btnBasicTimer").onclick = () => {
-            const ord = [0, 3, 5, 10];
-            AppState.photoQuick.timerSec =
-              ord[(ord.indexOf(AppState.photoQuick.timerSec) + 1) % ord.length];
-            SoundFX.tick(940);
-            syncAll();
-            hud(
-              "HẸN GIỜ",
-              AppState.photoQuick.timerSec > 0
-                ? `${AppState.photoQuick.timerSec}s`
-                : "Tắt",
-            );
-          };
-          document.getElementById("btnBasicAspect").onclick = () => {
-            const ord = ["4:3", "16:9", "1:1", "full"];
-            AppState.photoQuick.aspectRatio =
-              ord[
-                (ord.indexOf(AppState.photoQuick.aspectRatio) + 1) % ord.length
-              ];
-            SoundFX.tick(940);
-            updateAspectMasks();
-            syncAll();
-          };
-          document.querySelectorAll("#mediaTypeSwitch button").forEach((b) => {
-            b.onclick = () => {
-              if (AppState.mediaType === b.dataset.media) return;
-              AppState.mediaType = b.dataset.media;
-              SoundFX.tick(980);
-              syncAll();
-            };
-          });
-
-          // Standard Top Bar & Fullscreen modal preview pausing (#4)
-          document.getElementById("btnFlash").onclick = () => {
-            AppState.flashOn = !AppState.flashOn;
-            AppState.sony.flashMode = AppState.flashOn ? "Fill" : "Off";
-            SoundFX.tick(900);
-            CameraHAL.applyHardwareConstraints();
-            syncAll();
-            hud("FLASH", AppState.flashOn ? "Bật" : "Tắt");
-          };
-          document.getElementById("btnLivePhoto").onclick = () => {
-            AppState.livePhotoOn = !AppState.livePhotoOn;
-            SoundFX.tick(960);
-            closeAllTrays();
-            syncAll();
-            hud("LIVE PHOTO", AppState.livePhotoOn ? "Đang bật" : "Đã tắt");
-          };
+          // Vivo ZEISS Flagship Top Bar (4 Left Circles + 1 Right Settings Hex)
           document.getElementById("btnAiMenu").onclick = () =>
             toggleTray("aiPopover");
           document.getElementById("seasonChip").onclick = () =>
             toggleTray("aiPopover");
-          document.getElementById("btnWatermarkMenu").onclick = () => {
-            closeAllTrays();
-            WebGLRenderer.setPaused(true);
-            document
-              .getElementById("watermarkModal")
-              .classList.remove("hidden");
-            WatermarkEngine.renderPreview();
+
+          document.getElementById("btnFlash").onclick = () => {
+            const ord = ["Off", "On", "Auto"];
+            const next =
+              ord[(ord.indexOf(AppState.flashCycle) + 1) % ord.length];
+            AppState.flashCycle = next;
+            AppState.flashOn = next === "On";
+            AppState.sony.flashMode =
+              next === "On" ? "Fill" : next === "Auto" ? "Auto" : "Off";
+            SoundFX.tick(900);
+            CameraHAL.applyHardwareConstraints();
+            syncAll();
+            hud(
+              "FLASH",
+              next === "On" ? "Bật" : next === "Auto" ? "Tự động" : "Tắt",
+            );
           };
+
+          document.getElementById("btnMotionEis").onclick = () => {
+            AppState.eisEnabled = !AppState.eisEnabled;
+            SoundFX.tick(960);
+            syncAll();
+            hud("CHỐNG RUNG EIS", AppState.eisEnabled ? "Đang bật" : "Đã tắt");
+          };
+
+          // Watermark quick circle: tap = toggle ON/OFF, long-press (~420ms) = Watermark Studio
+          const topWmBtn = document.getElementById("btnWatermarkMenu");
+          let topWmTimer = null;
+          let topWmHeld = false;
+          topWmBtn.addEventListener("pointerdown", () => {
+            topWmHeld = false;
+            clearTimeout(topWmTimer);
+            topWmTimer = setTimeout(() => {
+              topWmHeld = true;
+              closeAllTrays();
+              WebGLRenderer.setPaused(true);
+              document
+                .getElementById("watermarkModal")
+                .classList.remove("hidden");
+              WatermarkEngine.renderPreview();
+              SoundFX.tick(1080);
+            }, 420);
+          });
+          const cancelTopWm = () => clearTimeout(topWmTimer);
+          topWmBtn.addEventListener("pointerup", cancelTopWm);
+          topWmBtn.addEventListener("pointercancel", cancelTopWm);
+          topWmBtn.addEventListener("pointerleave", cancelTopWm);
+          topWmBtn.onclick = () => {
+            if (topWmHeld) {
+              topWmHeld = false;
+              return;
+            }
+            if (
+              window.ZeissWatermark &&
+              typeof window.ZeissWatermark.toggle === "function"
+            ) {
+              AppState.watermark.enabled = window.ZeissWatermark.toggle();
+            } else {
+              AppState.watermark.enabled = !AppState.watermark.enabled;
+            }
+            saveWatermarkPrefs();
+            SoundFX.tick(960);
+            syncAll();
+            toast(
+              isWatermarkEnabled() ? "Đã bật Watermark" : "Đã tắt Watermark",
+            );
+          };
+
           document.getElementById("btnSettings").onclick = () => {
             closeAllTrays();
             WebGLRenderer.setPaused(true);
             CameraHAL.enumerateLenses();
             SystemProfiler.checkSystem();
             document.getElementById("settingsModal").classList.remove("hidden");
+          };
+
+          // 3 Right-edge floating glass circles
+          document.getElementById("btnVivoEvFloat").onclick = () => {
+            toggleTray("quickEvDrawer");
+            SoundFX.tick(920);
+          };
+          document.getElementById("quickEvSlider").oninput = (e) => {
+            AppState.ev = Number(e.target.value) / 10;
+            CameraHAL.applyHardwareConstraints();
+            syncAll();
+          };
+          document.getElementById("btnVivoLutFloat").onclick = () => {
+            toggleTray("lutDrawer");
+            SoundFX.tick(960);
           };
 
           document
@@ -8722,38 +9176,7 @@
             };
           });
 
-          // Photo FX & EV/LUT buttons in BASIC Row 2
-          document.getElementById("btnPhotoLut").onclick = () =>
-            toggleTray("effectMasterDrawer");
-          let evDrag = false,
-            evStartY = 0,
-            evStartVal = 0;
-          const evBtn = document.getElementById("btnPhotoEv");
-          evBtn.addEventListener("pointerdown", (e) => {
-            evDrag = true;
-            evStartY = e.clientY;
-            evStartVal = AppState.ev;
-            evBtn.setPointerCapture(e.pointerId);
-          });
-          evBtn.addEventListener("pointermove", (e) => {
-            if (!evDrag) return;
-            const dy = evStartY - e.clientY;
-            if (Math.abs(dy) > 4) {
-              AppState.ev = Math.max(
-                -3,
-                Math.min(3, Math.round((evStartVal + dy / 50) * 10) / 10),
-              );
-              CameraHAL.applyHardwareConstraints();
-              syncAll();
-            }
-          });
-          evBtn.addEventListener("pointerup", (e) => {
-            const moved = Math.abs(e.clientY - evStartY) > 6;
-            evDrag = false;
-            if (!moved) toggleTray("lutDrawer");
-          });
-
-          // Tele Lock
+          // Tele Lock (EV/LUT now bound to floating right-edge circles)
           document.getElementById("btnTeleLock").onclick = () => {
             AppState.teleLocked = !AppState.teleLocked;
             SoundFX.tick(1080);
@@ -9059,9 +9482,9 @@
             }
           };
 
-          // Standard Top Bar + Vivo Quick Panel Toggle
+          // Vivo Quick Panel Toggle (9-dot icon)
           document.getElementById("btnVivoQuickToggle").onclick = () => {
-            if (AppState.mode !== "photo") return;
+            if (!isVivoPhotoMode()) return;
             const willOpen = !AppState.photoQuick.panelOpen;
             closeAllTrays();
             IosZoomDial.close();
@@ -9208,7 +9631,7 @@
                 horizonBar.style.transform = `rotate(${(-angle).toFixed(1)}deg)`;
                 horizonBar.classList.toggle("level", isLevel);
               }
-              if (AppState.mode === "photo" && AppState.photoQuick.levelOn) {
+              if (isVivoPhotoMode() && AppState.photoQuick.levelOn) {
                 photoHorizonBar.style.transform = `rotate(${(-angle).toFixed(1)}deg)`;
                 photoHorizonBar.classList.toggle("level", isLevel);
               }
@@ -9313,7 +9736,7 @@
               const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
               if (pinchDist0 > 10) {
                 const ratio = dist / pinchDist0;
-                if (AppState.mode === "photo") {
+                if (isVivoPhotoMode()) {
                   IosZoomDial.open(false);
                   setPhotoZoom(pinchZoom0 * Math.pow(ratio, 1.35), true);
                 } else {
@@ -9328,7 +9751,7 @@
               const dx = e.clientX - tapStartX;
               const vfRect = vf.getBoundingClientRect();
               const isPullingDownQuick =
-                AppState.mode === "photo" &&
+                isVivoPhotoMode() &&
                 tapStartY - vfRect.top < vfRect.height * 0.36 &&
                 dy < 0;
               if (
@@ -9362,7 +9785,7 @@
               const relStartY = tapStartY - rect.top;
               // Swipe gently down from upper viewfinder in Photo mode to pull down Quick Panel
               if (
-                AppState.mode === "photo" &&
+                isVivoPhotoMode() &&
                 relStartY < rect.height * 0.36 &&
                 dy > 44 &&
                 Math.abs(dy) > Math.abs(dx) * 1.4
@@ -9374,17 +9797,19 @@
                 Math.abs(dx) > 75 &&
                 Math.abs(dx) > Math.abs(dy) * 1.6
               ) {
-                const order = ["portrait", "photo", "pro"];
+                const order = ["night", "portrait", "photo", "video", "pro"];
                 const cur = order.indexOf(AppState.mode);
                 const next =
-                  dx < 0 ? Math.min(2, cur + 1) : Math.max(0, cur - 1);
+                  dx < 0
+                    ? Math.min(order.length - 1, cur + 1)
+                    : Math.max(0, cur - 1);
                 if (next !== cur) setMode(order[next]);
               }
             }
             pointers.delete(e.pointerId);
             if (
               pointers.size === 0 &&
-              AppState.mode === "photo" &&
+              isVivoPhotoMode() &&
               IosZoomDial.isOpen()
             ) {
               IosZoomDial.scheduleHide(1800);
@@ -9399,7 +9824,7 @@
               e.preventDefault();
               const cur = ZoomEngine.getOpticalState(AppState.mode).totalZoom;
               const next = cur * (e.deltaY < 0 ? 1.14 : 0.88);
-              if (AppState.mode === "photo") {
+              if (isVivoPhotoMode()) {
                 IosZoomDial.open(true);
                 setPhotoZoom(next, true);
               } else {
@@ -9419,7 +9844,7 @@
             zbX = 0,
             zbLog = 0;
           zBar.addEventListener("pointerdown", (e) => {
-            if (AppState.mode !== "photo") return;
+            if (!isVivoPhotoMode()) return;
             zbDown = true;
             zbSlide = false;
             photoZoomLongPressed = false;

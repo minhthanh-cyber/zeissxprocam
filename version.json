@@ -1,39 +1,31 @@
 {
-  "version": "1.1.0",
-  "versionCode": 9,
+  "version": "1.1.1",
+  "versionCode": 10,
   "forceUpdate": false,
-  "requiresApk": true,
+  "requiresApk": false,
   "minNativeVersionCode": 9,
   "otaUrl": "https://minhthanh-cyber.github.io/zeissxprocam/zeiss-pro-ota.zip",
   "apkUrl": "https://minhthanh-cyber.github.io/zeissxprocam/Zeiss-Pro.apk",
   "changelog": [
-    "Giao diện chế độ Ảnh chuẩn Sony Photography Pro (BASIC) bản dọc, khóa khung hình & xoay mượt icon",
-    "Tách bạch cảm biến Ultrawide (0.6x) riêng với Wide (1x - camera chính) và Tele qua Camera2 API",
-    "Chế độ Chân dung chỉ xóa phông khi đã focus vào chủ thể/vật thể",
-    "Tối ưu ngầm 60Hz/60FPS & kiểm soát nhiệt độ cho Android 12+ và iOS 15+",
-    "Tự nhận diện mã model + IP thiết bị đã cấp quyền & cập nhật để dùng liền mạch không hỏi lại"
+    "Thiết kế lại giao diện chế độ Ảnh phong cách Vivo ZEISS Flagship nền đen tối giản",
+    "Nút chụp 2 vòng trắng–vàng đặc trưng, thanh zoom chấm bi 0.6x–4.4x hiển thị tiêu cự mm vàng",
+    "Cụm 3 phím nổi nhanh bên phải kính ngắm (EV, Bảng màu LUT, Cài đặt nhanh 9 chấm) và xoay mượt icon khi quay ngang"
   ],
   "changelogI18n": {
     "vi": [
-      "Giao diện chế độ Ảnh chuẩn Sony Photography Pro (BASIC) bản dọc, khóa khung hình & xoay mượt icon",
-      "Tách bạch cảm biến Ultrawide (0.6x) riêng với Wide (1x - camera chính) và Tele qua Camera2 API",
-      "Chế độ Chân dung chỉ xóa phông khi đã focus vào chủ thể/vật thể",
-      "Tối ưu ngầm 60Hz/60FPS & kiểm soát nhiệt độ cho Android 12+ và iOS 15+",
-      "Tự nhận diện mã model + IP thiết bị đã cấp quyền & cập nhật để dùng liền mạch không hỏi lại"
+      "Thiết kế lại giao diện chế độ Ảnh phong cách Vivo ZEISS Flagship nền đen tối giản",
+      "Nút chụp 2 vòng trắng–vàng đặc trưng, thanh zoom chấm bi 0.6x–4.4x hiển thị tiêu cự mm vàng",
+      "Cụm 3 phím nổi nhanh bên phải kính ngắm (EV, Bảng màu LUT, Cài đặt nhanh 9 chấm) và xoay mượt icon khi quay ngang"
     ],
     "en": [
-      "Sony Photography Pro (BASIC) vertical Photo UI with locked frame & smooth icon rotation",
-      "Dedicated Ultrawide (0.6x) separated from Wide (1x main sensor) & Tele via Camera2 API",
-      "Focus-triggered Portrait bokeh (blurs background only when subject is focused)",
-      "Silent 60Hz/60FPS & Thermal Guard optimization for Android 12+ and iOS 15+",
-      "Auto-recognized device model & IP trust state to skip repeated permission and update prompts"
+      "Redesigned Photo mode UI inspired by Vivo ZEISS Flagship minimalist dark layout",
+      "Signature dual-ring white/gold shutter button & dotted 0.6x–4.4x zoom bar with focal mm badge",
+      "3 floating right-edge quick controls (EV, Film LUT, 9-dot Quick Menu) with smooth landscape icon rotation"
     ],
     "zh": [
-      "索尼 Photography Pro (BASIC) 竖屏拍照界面，锁定取景框并平滑旋转图标",
-      "通过 Camera2 API 分离超广角 Ultrawide (0.6x) 与主摄 Wide (1x) 及长焦镜头",
-      "人像模式仅在对焦主体/物体时触发背景虚化",
-      "静默 60Hz/60FPS 与温控优化（适配 Android 12+ 与 iOS 15+）",
-      "自动识别设备型号与 IP 授权/更新状态，避免重复弹窗"
+      "全新 Vivo ZEISS 旗舰极简深色拍照模式界面设计",
+      "标志性白金双环快门键，0.6x–4.4x 圆点变焦条支持金色焦段毫米显示",
+      "取景框右侧 3 枚悬浮快捷按钮（曝光、胶片 LUT、九点快捷菜单），横屏图标平滑旋转"
     ]
   }
 }
