@@ -1869,3 +1869,35 @@
     init();
   }
 })();
+/* === ZEISS_ASPECT_OPTIMIZER_START === */
+(function () {
+  function syncAspectTier() {
+    var vv = window.visualViewport;
+    var w = Math.round(vv ? vv.width : window.innerWidth);
+    var h = Math.round(vv ? vv.height : window.innerHeight);
+    var longEdge = Math.max(w, h);
+    var shortEdge = Math.max(1, Math.min(w, h));
+    var ratio = longEdge / shortEdge;
+
+    var tier = "19-5-9";
+    if (ratio >= 2.26) tier = "21-5-9";
+    else if (ratio < 2.02) tier = "compact";
+
+    var root = document.documentElement;
+    root.setAttribute("data-aspect-tier", tier);
+    root.setAttribute("data-screen-ratio", ratio.toFixed(2));
+    root.style.setProperty("--app-long", longEdge + "px");
+    root.style.setProperty("--app-short", shortEdge + "px");
+  }
+
+  syncAspectTier();
+  window.addEventListener("resize", syncAspectTier, { passive: true });
+  window.addEventListener("orientationchange", function () {
+    setTimeout(syncAspectTier, 120);
+    setTimeout(syncAspectTier, 380);
+  }, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncAspectTier, { passive: true });
+  }
+})();
+/* === ZEISS_ASPECT_OPTIMIZER_END === */
