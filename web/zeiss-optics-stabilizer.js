@@ -326,3 +326,57 @@
     });
   });
 })();
+/* === ZEISS_V131_INAPP_INTERCEPT_START === */
+(function () {
+  function canInstallInApp() {
+    return !!(window.ZeissNative && typeof window.ZeissNative.downloadAndInstallApk === "function");
+  }
+
+  function isApkUrl(u) {
+    if (typeof u !== "string") return false;
+    const clean = u.split("?")[0].split("#")[0].trim().toLowerCase();
+    return clean.endsWith(".apk");
+  }
+
+  function fetchLatestShaAndInstall(fallbackUrl) {
+    const ts = Date.now();
+    fetch("https://minhthanh-cyber.github.io/zeissxprocam/version.json?t=" + ts, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((v) => {
+        const targetUrl = (v && (v.apkUrl || v.releaseApkUrl)) || fallbackUrl;
+        const sha = (v && v.apkSha256) || "";
+        window.ZeissInAppUpdater.startApkDownload(targetUrl, sha);
+      })
+      .catch(() => {
+        window.ZeissInAppUpdater.startApkDownload(fallbackUrl, "");
+      });
+  }
+
+  const origOpen = window.open;
+  window.open = function (url) {
+    if (canInstallInApp() && isApkUrl(url)) {
+      fetchLatestShaAndInstall(url);
+      return null;
+    }
+    return origOpen.apply(window, arguments);
+  };
+
+  document.addEventListener("click", function (ev) {
+    if (!canInstallInApp()) return;
+    const a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+    if (!a) return;
+    const href = a.getAttribute("href") || "";
+    if (isApkUrl(href)) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      fetchLatestShaAndInstall(a.href || href);
+    }
+  }, true);
+
+  if (window.ZeissNative && typeof window.ZeissNative.getPhysicalLensesV2 === "function") {
+    try {
+      window.__zeissPhysicalLensesV2 = JSON.parse(window.ZeissNative.getPhysicalLensesV2() || "[]");
+    } catch (e) {}
+  }
+})();
+/* === ZEISS_V131_INAPP_INTERCEPT_END === */

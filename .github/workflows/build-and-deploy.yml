@@ -1,11 +1,14 @@
 name: Build & Deploy Zeiss Pro
+
 on:
   push:
     branches: [ "main" ]
   workflow_dispatch:
+
 concurrency:
   group: "zeiss-pro-deploy"
   cancel-in-progress: false
+
 jobs:
   build-android:
     runs-on: ubuntu-latest
@@ -13,19 +16,40 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+
       - uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "17"
+
+      - name: Export version metadata
+        run: |
+          node -e '
+            const fs = require("fs");
+            const v = JSON.parse(fs.readFileSync("version.json", "utf8"));
+            const lines = [
+              "APP_VERSION=" + (v.version || "1.0.0"),
+              "APP_VERSION_CODE=" + (v.versionCode || 1),
+              "APP_NOTES<<EOF",
+              (Array.isArray(v.changelog) ? v.changelog.map(x => "- " + x).join("\n") : "Zeiss Pro Update"),
+              "EOF"
+            ];
+            fs.appendFileSync(process.env.GITHUB_ENV, lines.join("\n") + "\n");
+          '
+
       - name: Install dependencies
         run: npm install
+
       - name: Add Android platform
         run: npx cap add android
-      - name: Sync version, GPS permissions and OTA engine
+
+      - name: Sync version, permissions, native bridge and OTA engine
         run: node scripts/prepare-build.mjs
+
       - name: Restore fixed signing keystore
         env:
           DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
@@ -34,17 +58,24 @@ jobs:
             mkdir -p ~/.android
             echo "$DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
           fi
+
       - name: Generate Zeiss Pro App Icons
         run: npx capacitor-assets generate --android --iconBackgroundColor "#050608" --splashBackgroundColor "#050608" || true
+
       - name: Sync Web to Android
         run: npx cap sync android
-      - name: Build Zeiss Pro APK
+
+      - name: Build Zeiss Pro APK & Compute SHA-256
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../Zeiss-Pro.apk
-      - name: Publish Backup Release
+          cd ..
+          sha256sum Zeiss-Pro.apk | awk '{print $1}' > apk.sha256
+          wc -c Zeiss-Pro.apk | awk '{print $1}' > apk.size
+
+      - name: Publish Release APK (Supports up to 2GB)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -55,11 +86,16 @@ jobs:
           else
             gh release create "$TAG" Zeiss-Pro.apk --title "Zeiss Pro ${TAG}" --notes "$APP_NOTES" --latest
           fi
-      - name: Upload APK for Direct Hosting
+
+      - name: Upload APK Artifact for Pages Sync
         uses: actions/upload-artifact@v4
         with:
           name: Zeiss-Pro-APK
-          path: Zeiss-Pro.apk
+          path: |
+            Zeiss-Pro.apk
+            apk.sha256
+            apk.size
+
   deploy-direct-links:
     needs: build-android
     runs-on: ubuntu-latest
@@ -72,28 +108,62 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+
       - name: Sync version into web updater
         run: node scripts/prepare-build.mjs
-      - name: Package lightweight OTA web bundle
+
+      - name: Package OTA web bundle
         run: |
           python3 -c "import os,zipfile; skip={'dist','web','app','.git','node_modules'}; z=zipfile.ZipFile('zeiss-pro-ota.zip','w',zipfile.ZIP_DEFLATED); [z.write(os.path.join(r,f), os.path.relpath(os.path.join(r,f),'web')) for r,ds,fs in os.walk('web') if (ds.__setitem__(slice(None), [d for d in ds if d not in skip]) or True) for f in fs if not f.endswith('.apk') and f!='zeiss-pro-ota.zip']; z.close()"
           mv zeiss-pro-ota.zip web/zeiss-pro-ota.zip
-      - name: Place Zeiss-Pro.apk into direct web root
+
+      - name: Download APK Artifact
         uses: actions/download-artifact@v4
         with:
           name: Zeiss-Pro-APK
           path: web
+
+      - name: Inject SHA-256 & Large-APK Release Routing into web/version.json
+        run: |
+          node -e '
+            const fs = require("fs");
+            const crypto = require("crypto");
+            const v = JSON.parse(fs.readFileSync("web/version.json", "utf8"));
+            const apkSha = fs.existsSync("web/apk.sha256") ? fs.readFileSync("web/apk.sha256", "utf8").trim() : "";
+            const apkSize = fs.existsSync("web/apk.size") ? Number(fs.readFileSync("web/apk.size", "utf8").trim()) : 0;
+            const otaSha = fs.existsSync("web/zeiss-pro-ota.zip")
+              ? crypto.createHash("sha256").update(fs.readFileSync("web/zeiss-pro-ota.zip")).digest("hex")
+              : "";
+            const relUrl = "https://github.com/minhthanh-cyber/zeissxprocam/releases/latest/download/Zeiss-Pro.apk";
+            v.apkSha256 = apkSha;
+            v.otaSha256 = otaSha;
+            v.apkSizeBytes = apkSize;
+            v.releaseApkUrl = relUrl;
+            if (apkSize > 95 * 1024 * 1024) {
+              v.apkUrl = relUrl;
+              if (fs.existsSync("web/Zeiss-Pro.apk")) fs.unlinkSync("web/Zeiss-Pro.apk");
+            }
+            fs.writeFileSync("web/version.json", JSON.stringify(v, null, 2), "utf8");
+            if (fs.existsSync("web/apk.sha256")) fs.unlinkSync("web/apk.sha256");
+            if (fs.existsSync("web/apk.size")) fs.unlinkSync("web/apk.size");
+            console.log("Synced web/version.json | apkSize:", apkSize, "| apkSha256:", apkSha.slice(0, 12));
+          '
+
       - name: Create .nojekyll
         run: touch web/.nojekyll
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
+
       - name: Upload direct hosting bundle
         uses: actions/upload-pages-artifact@v3
         with:
           path: "web"
+
       - name: Deploy Direct Links
         id: deployment
         uses: actions/deploy-pages@v4

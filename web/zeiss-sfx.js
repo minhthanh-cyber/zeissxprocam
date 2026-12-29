@@ -79,7 +79,7 @@
   function playShutter(isBurst) {
     if (mode === "off") return;
     try {
-      if (navigator.vibrate) navigator.vibrate(mode === "alpha" ? 16 : 9);
+      if (window.ZeissNative && typeof window.ZeissNative.triggerShutterHaptic === "function") { window.ZeissNative.triggerShutterHaptic(mode === "alpha" ? 18 : 10); } else if (navigator.vibrate) { navigator.vibrate(mode === "alpha" ? 16 : 9); }
     } catch (e) {}
     if (triggerNativeSfx(isBurst ? "shutter_burst" : "shutter_single")) return;
 

@@ -494,6 +494,285 @@ public class MainActivity extends BridgeActivity {
         }
       }).start();
     }
+    // === ZEISS_V131_JAVA_START ===
+    private volatile boolean zeissApkDownloading = false;
+
+    private void postJs(final String js) {
+      activity.runOnUiThread(new Runnable() {
+        @Override
+        public void run() {
+          try {
+            if (activity.getBridge() != null && activity.getBridge().getWebView() != null) {
+              activity.getBridge().getWebView().evaluateJavascript(js, null);
+            }
+          } catch (Throwable ignored) {}
+        }
+      });
+    }
+
+    private void emitApkProgress(final int pct, final String msg) {
+      String quoted = org.json.JSONObject.quote(msg == null ? "" : msg);
+      postJs("window.__zeissApkProgress && window.__zeissApkProgress(" + pct + ", " + quoted + ");");
+    }
+
+    @JavascriptInterface
+    public void triggerShutterHaptic(int ms) {
+      try {
+        int dur = Math.max(6, Math.min(60, ms));
+        android.os.Vibrator vib = (android.os.Vibrator) activity.getSystemService(android.content.Context.VIBRATOR_SERVICE);
+        if (vib == null || !vib.hasVibrator()) return;
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+          vib.vibrate(android.os.VibrationEffect.createOneShot(dur, android.os.VibrationEffect.DEFAULT_AMPLITUDE));
+        } else {
+          vib.vibrate(dur);
+        }
+      } catch (Throwable ignored) {}
+    }
+
+    @JavascriptInterface
+    public void setStabilizationMode(String mode) {
+      try {
+        android.content.SharedPreferences sp = activity.getSharedPreferences("zeiss_prefs", android.content.Context.MODE_PRIVATE);
+        sp.edit().putString("stab_mode", mode == null ? "hybrid" : mode).apply();
+      } catch (Throwable ignored) {}
+    }
+
+    @JavascriptInterface
+    public String getPhysicalLensesV2() {
+      org.json.JSONArray arr = new org.json.JSONArray();
+      try {
+        android.hardware.camera2.CameraManager cm = (android.hardware.camera2.CameraManager) activity.getSystemService(android.content.Context.CAMERA_SERVICE);
+        if (cm == null) return "[]";
+        java.util.LinkedHashSet<String> allIds = new java.util.LinkedHashSet<String>();
+        for (String id : cm.getCameraIdList()) {
+          allIds.add(id);
+          try {
+            android.hardware.camera2.CameraCharacteristics cc = cm.getCameraCharacteristics(id);
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+              java.util.Set<String> phys = cc.getPhysicalCameraIds();
+              if (phys != null) allIds.addAll(phys);
+            }
+          } catch (Throwable ignored) {}
+        }
+        for (String id : allIds) {
+          try {
+            android.hardware.camera2.CameraCharacteristics cc = cm.getCameraCharacteristics(id);
+            Integer facing = cc.get(android.hardware.camera2.CameraCharacteristics.LENS_FACING);
+            if (facing == null || facing != android.hardware.camera2.CameraCharacteristics.LENS_FACING_BACK) continue;
+
+            float[] focals = cc.get(android.hardware.camera2.CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS);
+            float[] apertures = cc.get(android.hardware.camera2.CameraCharacteristics.LENS_INFO_AVAILABLE_APERTURES);
+            android.util.SizeF sensor = cc.get(android.hardware.camera2.CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE);
+            android.util.Size px = cc.get(android.hardware.camera2.CameraCharacteristics.SENSOR_INFO_PIXEL_ARRAY_SIZE);
+            int[] oisModes = cc.get(android.hardware.camera2.CameraCharacteristics.LENS_INFO_AVAILABLE_OPTICAL_STABILIZATION);
+            int[] eisModes = cc.get(android.hardware.camera2.CameraCharacteristics.CONTROL_AVAILABLE_VIDEO_STABILIZATION_MODES);
+
+            double focal = (focals != null && focals.length > 0) ? focals[0] : 0.0;
+            double eq35 = 0.0;
+            if (focal > 0.0 && sensor != null && sensor.getWidth() > 0 && sensor.getHeight() > 0) {
+              double diag = Math.hypot(sensor.getWidth(), sensor.getHeight());
+              if (diag > 0.0) eq35 = Math.round((43.2666 * focal / diag) * 10.0) / 10.0;
+            }
+            double mp = (px != null) ? Math.round(((px.getWidth() * (double) px.getHeight()) / 1000000.0) * 10.0) / 10.0 : 0.0;
+            boolean ois = false;
+            if (oisModes != null) { for (int m : oisModes) { if (m == 1) ois = true; } }
+            boolean eis = false;
+            boolean previewStab = false;
+            if (eisModes != null) {
+              for (int m : eisModes) {
+                if (m == 1) eis = true;
+                if (m == 2) { eis = true; previewStab = true; }
+              }
+            }
+
+            org.json.JSONObject item = new org.json.JSONObject();
+            item.put("id", id);
+            item.put("focalMm", focal);
+            item.put("eq35Mm", eq35);
+            item.put("aperture", (apertures != null && apertures.length > 0) ? apertures[0] : 0.0);
+            item.put("mp", mp);
+            item.put("ois", ois);
+            item.put("eis", eis);
+            item.put("previewStab", previewStab);
+            arr.put(item);
+          } catch (Throwable ignored) {}
+        }
+      } catch (Throwable ignored) {}
+      return arr.toString();
+    }
+
+    @JavascriptInterface
+    public void openInSystemGallery(final String uriStr, final String mimeType) {
+      activity.runOnUiThread(new Runnable() {
+        @Override
+        public void run() {
+          try {
+            String safeMime = (mimeType != null && mimeType.length() > 0) ? mimeType : "image/jpeg";
+            android.net.Uri targetUri = null;
+            if (uriStr != null && uriStr.startsWith("content://")) {
+              targetUri = android.net.Uri.parse(uriStr);
+            } else {
+              boolean isVideo = safeMime.startsWith("video/");
+              android.net.Uri collection = isVideo
+                  ? android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+                  : android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
+              String[] proj = new String[] { android.provider.BaseColumns._ID };
+              android.database.Cursor cur = null;
+              try {
+                cur = activity.getContentResolver().query(collection, proj, null, null, android.provider.BaseColumns._ID + " DESC");
+                if (cur != null && cur.moveToFirst()) {
+                  long id = cur.getLong(0);
+                  targetUri = android.content.ContentUris.withAppendedId(collection, id);
+                }
+              } catch (Throwable ignored) {
+              } finally {
+                if (cur != null) cur.close();
+              }
+            }
+
+            android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_VIEW);
+            if (targetUri != null) {
+              intent.setDataAndType(targetUri, safeMime);
+              intent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION | android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            } else {
+              intent.setDataAndType(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "image/*");
+              intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            }
+            activity.startActivity(intent);
+          } catch (Throwable e) {
+            try {
+              android.content.Intent fallback = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+              fallback.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+              activity.startActivity(fallback);
+            } catch (Throwable ignored) {}
+          }
+        }
+      });
+    }
+
+    @JavascriptInterface
+    public void downloadAndInstallApk(final String apkUrl, final String expectedSha256) {
+      if (zeissApkDownloading || apkUrl == null || apkUrl.trim().isEmpty()) return;
+      zeissApkDownloading = true;
+      new Thread(new Runnable() {
+        @Override
+        public void run() {
+          java.io.File outFile = null;
+          try {
+            emitApkProgress(2, "Dang ket noi may chu cap nhat...");
+            String currentUrl = apkUrl.trim();
+            java.net.HttpURLConnection conn = null;
+            for (int hop = 0; hop < 7; hop++) {
+              java.net.URL u = new java.net.URL(currentUrl);
+              conn = (java.net.HttpURLConnection) u.openConnection();
+              conn.setConnectTimeout(20000);
+              conn.setReadTimeout(30000);
+              conn.setInstanceFollowRedirects(false);
+              conn.setRequestProperty("User-Agent", "ZeissProUpdater/1.3");
+              int code = conn.getResponseCode();
+              if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                String loc = conn.getHeaderField("Location");
+                conn.disconnect();
+                if (loc == null || loc.isEmpty()) throw new Exception("Redirect rong");
+                currentUrl = new java.net.URL(u, loc).toString();
+                continue;
+              }
+              if (code < 200 || code >= 300) {
+                throw new Exception("HTTP " + code);
+              }
+              break;
+            }
+            if (conn == null) throw new Exception("Khong mo duoc ket noi");
+
+            long total = conn.getContentLengthLong();
+            java.io.File dir = new java.io.File(activity.getCacheDir(), "zeiss_updates");
+            if (!dir.exists()) dir.mkdirs();
+            outFile = new java.io.File(dir, "Zeiss-Pro-update.apk");
+            if (outFile.exists()) outFile.delete();
+
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            java.io.InputStream in = conn.getInputStream();
+            java.io.FileOutputStream fos = new java.io.FileOutputStream(outFile);
+            byte[] buf = new byte[16384];
+            long downloaded = 0L;
+            int lastPct = 2;
+            int n;
+            try {
+              while ((n = in.read(buf)) != -1) {
+                fos.write(buf, 0, n);
+                md.update(buf, 0, n);
+                downloaded += n;
+                if (total > 0) {
+                  int pct = (int) Math.min(97, Math.max(3, (downloaded * 95L) / total));
+                  if (pct >= lastPct + 2) {
+                    lastPct = pct;
+                    double mb = downloaded / (1024.0 * 1024.0);
+                    double tmb = total / (1024.0 * 1024.0);
+                    emitApkProgress(pct, String.format(java.util.Locale.US, "Dang tai APK: %d%% (%.1f/%.1f MB)", pct, mb, tmb));
+                  }
+                }
+              }
+              fos.flush();
+            } finally {
+              try { fos.close(); } catch (Throwable ignored) {}
+              try { in.close(); } catch (Throwable ignored) {}
+              conn.disconnect();
+            }
+
+            if (expectedSha256 != null && expectedSha256.trim().length() == 64) {
+              emitApkProgress(98, "Dang xac thuc SHA-256...");
+              byte[] digest = md.digest();
+              StringBuilder sb = new StringBuilder();
+              for (byte b : digest) sb.append(String.format("%02x", b));
+              if (!sb.toString().equalsIgnoreCase(expectedSha256.trim())) {
+                outFile.delete();
+                emitApkProgress(0, "Tep cap nhat khong khop SHA-256, vui long thu lai.");
+                return;
+              }
+            }
+
+            emitApkProgress(100, "Dang mo trinh cai dat trong ung dung...");
+            final java.io.File installFile = outFile;
+            activity.runOnUiThread(new Runnable() {
+              @Override
+              public void run() {
+                try {
+                  if (android.os.Build.VERSION.SDK_INT >= 26 && !activity.getPackageManager().canRequestPackageInstalls()) {
+                    emitApkProgress(100, "Bat quyen cai dat cho Zeiss Pro roi quay lai bam cap nhat.");
+                    android.content.Intent permIntent = new android.content.Intent(
+                        android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        android.net.Uri.parse("package:" + activity.getPackageName())
+                    );
+                    permIntent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                    activity.startActivity(permIntent);
+                    return;
+                  }
+                  android.net.Uri apkUri = androidx.core.content.FileProvider.getUriForFile(
+                      activity,
+                      activity.getPackageName() + ".fileprovider",
+                      installFile
+                  );
+                  android.content.Intent installIntent = new android.content.Intent(android.content.Intent.ACTION_VIEW);
+                  installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                  installIntent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                  activity.startActivity(installIntent);
+                } catch (Throwable err) {
+                  emitApkProgress(0, "Khong mo duoc trinh cai dat: " + err.getMessage());
+                }
+              }
+            });
+          } catch (Throwable err) {
+            if (outFile != null && outFile.exists()) outFile.delete();
+            emitApkProgress(0, "Loi tai cap nhat: " + err.getMessage());
+          } finally {
+            zeissApkDownloading = false;
+          }
+        }
+      }).start();
+    }
+    // === ZEISS_V131_JAVA_END ===
+
+
 
     @JavascriptInterface
     public String saveToGallery(String base64Image, String fileName) {
@@ -548,3 +827,31 @@ if (process.env.GITHUB_ENV) {
   const notes = (v.changelog || []).map((x) => "- " + x).join("\n");
   fs.appendFileSync(process.env.GITHUB_ENV, `APP_VERSION=${v.version}\nAPP_NOTES<<EOF\n${notes}\nEOF\n`);
 }
+// === ZEISS_V131_NATIVE_PREP_START ===
+try {
+  const mXmlPath = "android/app/src/main/AndroidManifest.xml";
+  if (fs.existsSync(mXmlPath)) {
+    let mXml = fs.readFileSync(mXmlPath, "utf8");
+    for (const perm of ["android.permission.REQUEST_INSTALL_PACKAGES", "android.permission.VIBRATE"]) {
+      if (!mXml.includes(perm)) {
+        mXml = mXml.replace("<application", "    <uses-permission android:name=\"" + perm + "\" />\n    <application");
+      }
+    }
+    fs.writeFileSync(mXmlPath, mXml, "utf8");
+  }
+  if (fs.existsSync("android/app/src/main")) {
+    const fpDir = "android/app/src/main/res/xml";
+    fs.mkdirSync(fpDir, { recursive: true });
+    const fpXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
+      "<paths xmlns:android=\"http://schemas.android.com/apk/res/android\">\n" +
+      "    <external-path name=\"my_images\" path=\".\" />\n" +
+      "    <cache-path name=\"my_cache_images\" path=\".\" />\n" +
+      "    <cache-path name=\"zeiss_updates\" path=\"zeiss_updates/\" />\n" +
+      "    <files-path name=\"zeiss_files\" path=\".\" />\n" +
+      "</paths>\n";
+    fs.writeFileSync(fpDir + "/file_paths.xml", fpXml, "utf8");
+  }
+} catch (e) {
+  console.warn("Warn v131 native prep:", e.message);
+}
+// === ZEISS_V131_NATIVE_PREP_END ===
