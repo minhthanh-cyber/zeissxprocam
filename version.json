@@ -1,30 +1,30 @@
 {
-  "version": "1.3.1",
-  "versionCode": 18,
+  "version": "1.3.2",
+  "versionCode": 19,
   "forceUpdate": false,
-  "requiresApk": true,
-  "minNativeVersionCode": 18,
+  "requiresApk": false,
+  "minNativeVersionCode": 16,
   "otaUrl": "https://minhthanh-cyber.github.io/zeissxprocam/zeiss-pro-ota.zip",
   "apkUrl": "https://minhthanh-cyber.github.io/zeissxprocam/Zeiss-Pro.apk",
   "releaseApkUrl": "https://github.com/minhthanh-cyber/zeissxprocam/releases/latest/download/Zeiss-Pro.apk",
   "changelog": [
-    "Nâng cấp lõi Android Native: tải và cài đặt APK trực tiếp trong app kèm xác thực SHA-256 (không đẩy ra Chrome)",
-    "Chạm Popup sau khi chụp/quay mở thẳng ảnh & video trong Thư viện gốc trên máy",
-    "Quét sâu Camera2 getPhysicalCameraIds() kèm quy đổi tiêu cự 35mm theo đường chéo & dò OIS/EIS từng ống kính",
-    "Hỗ trợ phát hành APK cỡ lớn (trên 600MB tới 2GB) qua GitHub Releases & rung haptic màn trập Sony Alpha"
+    "Khắc phục triệt để lỗi vỡ giao diện và giật khung hình camera do vòng lặp chống rung gọi phần cứng liên tục",
+    "Khôi phục bố cục kính ngắm Sony Pro ổn định, giữ bo cong mềm 4 cạnh và thanh trạng thái gọn sạch",
+    "Chuyển chống rung mặc định sang OIS ổn định và tách biệt xử lý Cinema Gyro trên GPU",
+    "Tối ưu Intro & Hướng dẫn nhanh trong MENU để không lệch khung hoặc cản thao tác chụp"
   ],
   "changelogI18n": {
     "vi": [
-      "Nâng cấp lõi Android Native: tải và cài đặt APK trực tiếp trong app kèm xác thực SHA-256 (không đẩy ra Chrome)",
-      "Chạm Popup sau khi chụp/quay mở thẳng ảnh & video trong Thư viện gốc trên máy",
-      "Quét sâu Camera2 getPhysicalCameraIds() kèm quy đổi tiêu cự 35mm theo đường chéo & dò OIS/EIS từng ống kính",
-      "Hỗ trợ phát hành APK cỡ lớn (trên 600MB tới 2GB) qua GitHub Releases & rung haptic màn trập Sony Alpha"
+      "Khắc phục triệt để lỗi vỡ giao diện và giật khung hình camera do vòng lặp chống rung gọi phần cứng liên tục",
+      "Khôi phục bố cục kính ngắm Sony Pro ổn định, giữ bo cong mềm 4 cạnh và thanh trạng thái gọn sạch",
+      "Chuyển chống rung mặc định sang OIS ổn định và tách biệt xử lý Cinema Gyro trên GPU",
+      "Tối ưu Intro & Hướng dẫn nhanh trong MENU để không lệch khung hoặc cản thao tác chụp"
     ],
     "en": [
-      "Native in-app APK downloader & FileProvider installer with SHA-256 verification (no Chrome redirect)",
-      "Direct system Gallery opening from post-capture popup via MediaStore URI",
-      "Enhanced Camera2 getPhysicalCameraIds() scanner with diagonal 35mm equivalent and per-lens OIS/EIS detection",
-      "GitHub Releases CDN routing for large APKs (>600MB up to 2GB) and native Sony Alpha shutter haptics"
+      "Fixed camera UI distortion and preview jitter caused by hardware zoom calls inside the gyro animation loop",
+      "Restored stable Sony Pro viewfinder layout with clean status bar and safe soft-corner keys",
+      "Defaulted stabilization to stable OIS with GPU-only Cinema Gyro transform isolation",
+      "Replaced misaligned spotlight overlay with a clean quick-guide modal in MENU"
     ]
   }
 }

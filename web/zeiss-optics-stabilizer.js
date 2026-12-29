@@ -1,6 +1,5 @@
-/* ZEISS PRO v1.3.0 ? Optics Profile (#1), OIS+EIS+Cinema Stabilizer (#5), Gallery Popup (#3), In-App Updater (#4) */
+/* ZEISS PRO v1.3.2 ? Stable Optics (#1), Zero-Reflow Stabilizer (#5), Gallery Popup (#3), In-App Updater (#4) */
 (function () {
-  // === #1: HO SO QUANG HOC CHUAN HANG THEO MODEL MAY (KHONG DUNG IP) ===
   const DEVICE_OPTICS_DB = {
     "XQ-BC72": { brand: "Sony Xperia 1 III", uw: { mm: 16, f: 2.2 }, wide: { mm: 24, f: 1.7, mp: 12 }, tele: { mm: 70, f: 2.3, mp: 12 } },
     "XQ-CT72": { brand: "Sony Xperia 1 IV", uw: { mm: 16, f: 2.2 }, wide: { mm: 24, f: 1.7, mp: 12 }, tele: { mm: 85, f: 2.3, mp: 12 } },
@@ -49,8 +48,8 @@
     computeLensDigitalCrop
   };
 
-  // === #5: DONG CO CHONG RUNG 3 TANG (OIS + EIS + CINEMA GYRO 60FPS) ===
-  const STAB_KEY = "zeiss_stab_mode_v1";
+  // === #5: CHONG RUNG AN TOAN (KHONG SPAM applySmartZoom / KHONG REFLOW DOM) ===
+  const STAB_KEY = "zeiss_stab_mode_v2";
   const STAB_MODES = ["off", "ois", "hybrid", "cinema"];
   const STAB_LABELS = {
     off: "Ch\u1ED1ng rung: T\u1EAFt",
@@ -58,15 +57,9 @@
     hybrid: "OIS + EIS",
     cinema: "Cinema Active"
   };
-  const STAB_SHORT = {
-    off: "STAB OFF",
-    ois: "OIS",
-    hybrid: "OIS+EIS",
-    cinema: "CINEMA STAB"
-  };
 
-  let stabMode = localStorage.getItem(STAB_KEY) || "hybrid";
-  if (!STAB_MODES.includes(stabMode)) stabMode = "hybrid";
+  let stabMode = localStorage.getItem(STAB_KEY) || "ois";
+  if (!STAB_MODES.includes(stabMode)) stabMode = "ois";
 
   let tx = 0, ty = 0, rot = 0;
   let targetTx = 0, targetTy = 0, targetRot = 0;
@@ -82,89 +75,64 @@
   }
 
   function onDeviceMotion(e) {
-    if (document.hidden || (stabMode !== "hybrid" && stabMode !== "cinema")) return;
+    if (document.hidden || stabMode !== "cinema") return;
     const rr = e.rotationRate || {};
     const gx = Number(rr.beta || 0);
     const gy = Number(rr.alpha || 0);
     const gz = Number(rr.gamma || 0);
-    const strength = stabMode === "cinema" ? 0.14 : 0.065;
-    const maxShift = stabMode === "cinema" ? 18 : 8;
-    const maxRot = stabMode === "cinema" ? 1.9 : 0.8;
-
-    targetTx = Math.max(-maxShift, Math.min(maxShift, -gy * strength));
-    targetTy = Math.max(-maxShift, Math.min(maxShift, -gx * strength));
-    targetRot = Math.max(-maxRot, Math.min(maxRot, -gz * (strength * 0.45)));
+    targetTx = Math.max(-14, Math.min(14, -gy * 0.11));
+    targetTy = Math.max(-14, Math.min(14, -gx * 0.11));
+    targetRot = Math.max(-1.4, Math.min(1.4, -gz * 0.04));
   }
 
   function tickGyro() {
-    if (document.hidden || (stabMode !== "hybrid" && stabMode !== "cinema")) {
+    if (document.hidden || stabMode !== "cinema") {
       tx = ty = rot = targetTx = targetTy = targetRot = 0;
       rafId = 0;
+      if (typeof window.__zeissApplyGyroOnly === "function") {
+        window.__zeissApplyGyroOnly(0, 0, 0, stabMode === "hybrid" ? 1.04 : 1.0);
+      }
       return;
     }
-    const smooth = stabMode === "cinema" ? 0.18 : 0.24;
-    tx += (targetTx - tx) * smooth;
-    ty += (targetTy - ty) * smooth;
-    rot += (targetRot - rot) * smooth;
-    targetTx *= 0.88;
-    targetTy *= 0.88;
-    targetRot *= 0.88;
+    tx += (targetTx - tx) * 0.16;
+    ty += (targetTy - ty) * 0.16;
+    rot += (targetRot - rot) * 0.16;
+    targetTx *= 0.86;
+    targetTy *= 0.86;
+    targetRot *= 0.86;
 
-    if (typeof window.__zeissReapplyZoom === "function") {
-      try { window.__zeissReapplyZoom(); } catch (e) {}
+    // Chi cap nhat GPU transform nhe, TUYET DOI KHONG goi applySmartZoom hay reflow DOM
+    if (typeof window.__zeissApplyGyroOnly === "function") {
+      window.__zeissApplyGyroOnly(tx, ty, rot, 1.08);
     }
     rafId = requestAnimationFrame(tickGyro);
   }
 
-  function ensureGyroLoop() {
+  function syncStabState() {
     applyNativeStabilization();
-    if ((stabMode === "hybrid" || stabMode === "cinema") && !gyroBound) {
+    if (stabMode === "cinema" && !gyroBound) {
       gyroBound = true;
       window.addEventListener("devicemotion", onDeviceMotion, { passive: true });
     }
-    if ((stabMode === "hybrid" || stabMode === "cinema") && !rafId) {
+    if (stabMode === "cinema" && !rafId) {
       rafId = requestAnimationFrame(tickGyro);
-    } else if (stabMode === "off" || stabMode === "ois") {
-      tx = ty = rot = 0;
-      if (typeof window.__zeissReapplyZoom === "function") {
-        try { window.__zeissReapplyZoom(); } catch (e) {}
+    } else if (stabMode !== "cinema") {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      tx = ty = rot = targetTx = targetTy = targetRot = 0;
+      if (typeof window.__zeissApplyGyroOnly === "function") {
+        window.__zeissApplyGyroOnly(0, 0, 0, stabMode === "hybrid" ? 1.04 : 1.0);
       }
     }
-    updateStabUi();
-  }
-
-  function updateStabUi() {
-    document.querySelectorAll(".zeiss-stab-pill").forEach((btn) => {
-      btn.setAttribute("data-level", stabMode);
-      btn.textContent = STAB_SHORT[stabMode];
-      btn.title = STAB_LABELS[stabMode];
-    });
-  }
-
-  function mountStabPill() {
-    if (document.getElementById("zeissStabPillTop")) return;
-    const host = document.getElementById("ppTopStatus") || document.getElementById("cpTopBar");
-    if (!host) return;
-    const btn = document.createElement("button");
-    btn.id = "zeissStabPillTop";
-    btn.type = "button";
-    btn.className = "zeiss-stab-pill";
-    btn.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
-        DeviceMotionEvent.requestPermission().catch(() => {});
-      }
-      cycleStabMode();
-    });
-    host.appendChild(btn);
-    updateStabUi();
   }
 
   function cycleStabMode() {
     const idx = (STAB_MODES.indexOf(stabMode) + 1) % STAB_MODES.length;
     stabMode = STAB_MODES[idx];
     localStorage.setItem(STAB_KEY, stabMode);
-    ensureGyroLoop();
+    if (stabMode === "cinema" && typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+      DeviceMotionEvent.requestPermission().catch(() => {});
+    }
+    syncStabState();
     const toast = document.getElementById("toastBar");
     if (toast) {
       toast.textContent = STAB_LABELS[stabMode];
@@ -180,8 +148,8 @@
     getLabel: () => STAB_LABELS[stabMode],
     cycleMode: cycleStabMode,
     getMotionTransform: () => {
-      if (stabMode === "cinema") return { overscan: 1.11, tx, ty, rot };
-      if (stabMode === "hybrid") return { overscan: 1.05, tx, ty, rot };
+      if (stabMode === "cinema") return { overscan: 1.08, tx, ty, rot };
+      if (stabMode === "hybrid") return { overscan: 1.04, tx: 0, ty: 0, rot: 0 };
       return { overscan: 1.0, tx: 0, ty: 0, rot: 0 };
     }
   };
@@ -206,7 +174,6 @@
     popupEl.addEventListener("click", () => {
       if (!lastPayload) return;
       popupEl.classList.remove("show");
-      // 1. Uu tien mo thang vao Thu vien goc Android qua Native Bridge
       try {
         if (window.ZeissNative && typeof window.ZeissNative.openInSystemGallery === "function") {
           window.ZeissNative.openInSystemGallery(
@@ -216,7 +183,6 @@
           return;
         }
       } catch (e) {}
-      // 2. Fallback mo Gallery trong app hoac Chia se/Luu tren iOS/Web
       const thumbBtn = document.getElementById("ppGalleryBtn") || document.querySelector(".pp-gallery-thumb");
       if (thumbBtn) thumbBtn.click();
     });
@@ -239,11 +205,11 @@
       if (meta) meta.textContent = payload.meta || "";
       el.classList.add("show");
       clearTimeout(popupTimer);
-      popupTimer = setTimeout(() => el.classList.remove("show"), 3800);
+      popupTimer = setTimeout(() => el.classList.remove("show"), 3600);
     }
   };
 
-  // === #4: DIEU PHOI CAP NHAT TRUC TIEP TRONG APP (KHONG DAY SANG CHROME/SAFARI) ===
+  // === #4: CAP NHAT TRUC TIEP TRONG APP (KHONG MO CHROME/SAFARI) ===
   function showInAppUpdateBar(text, pct, actionLabel, onAction) {
     let bar = document.getElementById("zeissInAppUpdBar");
     if (!bar) {
@@ -287,47 +253,16 @@
     }
   };
 
-  // Callback tu Native Java bao % tai APK trong app
   window.__zeissApkProgress = function (pct, statusText) {
     showInAppUpdateBar(
-      statusText || ("\u0110ang t\u1EA3i b\u1EA3n c\u1EADt nh\u1EADt: " + Math.round(pct) + "%"),
+      statusText || ("\u0110ang t\u1EA3i b\u1EA3n c\u1EADp nh\u1EADt: " + Math.round(pct) + "%"),
       pct
     );
     if (pct >= 100) {
-      setTimeout(() => window.ZeissInAppUpdater.hide(), 2200);
+      setTimeout(() => window.ZeissInAppUpdater.hide(), 2400);
     }
   };
 
-  // Tu dong phat hien ban cap nhat PWA/iOS qua Service Worker va ap dung tai cho khong mo Safari
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.ready.then((reg) => {
-      reg.addEventListener("updatefound", () => {
-        const nw = reg.installing;
-        if (!nw) return;
-        nw.addEventListener("statechange", () => {
-          if (nw.state === "installed" && navigator.serviceWorker.controller) {
-            showInAppUpdateBar(
-              "\u0110\u00E3 t\u1EA3i xong b\u1EA3n c\u1EADp nh\u1EADt m\u1EDBi",
-              100,
-              "\u00C1p d\u1EE5ng ngay",
-              () => window.location.reload()
-            );
-          }
-        });
-      });
-    }).catch(() => {});
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    mountStabPill();
-    ensureGyroLoop();
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) ensureGyroLoop();
-    });
-  });
-})();
-/* === ZEISS_V131_INAPP_INTERCEPT_START === */
-(function () {
   function canInstallInApp() {
     return !!(window.ZeissNative && typeof window.ZeissNative.downloadAndInstallApk === "function");
   }
@@ -378,5 +313,30 @@
       window.__zeissPhysicalLensesV2 = JSON.parse(window.ZeissNative.getPhysicalLensesV2() || "[]");
     } catch (e) {}
   }
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.ready.then((reg) => {
+      reg.addEventListener("updatefound", () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener("statechange", () => {
+          if (nw.state === "installed" && navigator.serviceWorker.controller) {
+            showInAppUpdateBar(
+              "\u0110\u00E3 t\u1EA3i xong b\u1EA3n c\u1EADp nh\u1EADt m\u1EDBi",
+              100,
+              "\u00C1p d\u1EE5ng ngay",
+              () => window.location.reload()
+            );
+          }
+        });
+      });
+    }).catch(() => {});
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    syncStabState();
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) syncStabState();
+    });
+  });
 })();
-/* === ZEISS_V131_INAPP_INTERCEPT_END === */

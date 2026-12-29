@@ -451,6 +451,8 @@
     let hwThrottleTimer = null;
     let pendingLensMm = null;
     let lastCaptureTs = 0;
+    let cachedBaseZoom = 1.0;
+    let cachedIsPortStream = false;
 
     function composeVideoFilter() {
       const parts = [];
@@ -461,6 +463,18 @@
       }
       return parts.join(" ");
     }
+
+    function applyVideoTransformOnly(tx, ty, rot, overscan) {
+      const totalScale = Math.max(1.0, cachedBaseZoom * (overscan || 1.0));
+      if (cachedIsPortStream) {
+        video.style.transform = `translate3d(calc(-50% + ${tx.toFixed(1)}px),calc(-50% + ${ty.toFixed(1)}px),0) rotate(${(-90 + rot).toFixed(2)}deg) scale(${totalScale.toFixed(3)})`;
+      } else if (totalScale > 1.001 || Math.abs(tx) > 0.1 || Math.abs(ty) > 0.1 || Math.abs(rot) > 0.05) {
+        video.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) rotate(${rot.toFixed(2)}deg) scale(${totalScale.toFixed(3)})`;
+      } else {
+        video.style.transform = "";
+      }
+    }
+    window.__zeissApplyGyroOnly = applyVideoTransformOnly;
 
     function applyZoomTransform() {
       window.__zeissReapplyZoom = applyZoomTransform;
@@ -488,27 +502,26 @@
           ? window.ZeissStabilizer.getMotionTransform()
           : { overscan: 1.0, tx: 0, ty: 0, rot: 0 };
 
-      const totalScale = Math.max(1.0, dz * (stab.overscan || 1.0));
-      const lockHoriz = State.view === "cinema" || State.pp.mode !== "AUTO";
-      const isPortRot = lockHoriz && window.innerHeight > window.innerWidth;
+      cachedBaseZoom = dz;
+      const isPortRot = window.innerHeight > window.innerWidth;
       const isPortStream = isPortRot && video.videoHeight > video.videoWidth;
       const vSlot = video.parentElement;
+      cachedIsPortStream = Boolean(isPortStream && vSlot && vSlot.clientWidth > 0 && vSlot.clientHeight > 0);
 
-      if (isPortStream && vSlot && vSlot.clientWidth > 0 && vSlot.clientHeight > 0) {
+      if (cachedIsPortStream) {
         video.style.position = "absolute";
         video.style.top = "50%";
         video.style.left = "50%";
         video.style.width = vSlot.clientHeight + "px";
         video.style.height = vSlot.clientWidth + "px";
-        video.style.transform = `translate3d(calc(-50% + ${stab.tx.toFixed(1)}px),calc(-50% + ${stab.ty.toFixed(1)}px),0) rotate(${(-90 + stab.rot).toFixed(2)}deg) scale(${totalScale.toFixed(3)})`;
       } else {
         video.style.position = "";
         video.style.top = "";
         video.style.left = "";
         video.style.width = "100%";
         video.style.height = "100%";
-        video.style.transform = `translate3d(${stab.tx.toFixed(1)}px,${stab.ty.toFixed(1)}px,0) rotate(${stab.rot.toFixed(2)}deg) scale(${totalScale.toFixed(3)})`;
       }
+      applyVideoTransformOnly(stab.tx || 0, stab.ty || 0, stab.rot || 0, stab.overscan || 1.0);
       video.style.filter = composeVideoFilter();
     }
 
