@@ -265,7 +265,8 @@
 
   // ==================== APP STATE ====================
   const State = {
-    view: "photo", // "photo" | "cinema"
+    view: "basic",
+    facing: "environment", // "photo" | "cinema"
     locked: false,
     modalOpen: false,
     touchShutter:
@@ -344,7 +345,7 @@
   }
 
   function isPortraitRotated() {
-    return window.innerHeight > window.innerWidth;
+    return State.view !== "basic" && window.innerHeight > window.innerWidth;
   }
 
   function toAppDelta(dxClient, dyClient) {
@@ -466,12 +467,13 @@
 
     function applyVideoTransformOnly(tx, ty, rot, overscan) {
       const totalScale = Math.max(1.0, cachedBaseZoom * (overscan || 1.0));
+      const flipX = State.facing === "user" ? " scaleX(-1)" : "";
       if (cachedIsPortStream) {
-        video.style.transform = `translate3d(calc(-50% + ${tx.toFixed(1)}px),calc(-50% + ${ty.toFixed(1)}px),0) rotate(${(-90 + rot).toFixed(2)}deg) scale(${totalScale.toFixed(3)})`;
+        video.style.transform = `translate3d(calc(-50% + ${tx.toFixed(1)}px),calc(-50% + ${ty.toFixed(1)}px),0) rotate(${(-90 + rot).toFixed(2)}deg) scale(${totalScale.toFixed(3)})${flipX}`;
       } else if (totalScale > 1.001 || Math.abs(tx) > 0.1 || Math.abs(ty) > 0.1 || Math.abs(rot) > 0.05) {
         video.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) rotate(${rot.toFixed(2)}deg) scale(${totalScale.toFixed(3)})`;
       } else {
-        video.style.transform = "";
+        video.style.transform = flipX ? "scaleX(-1)" : "";
       }
     }
     window.__zeissApplyGyroOnly = applyVideoTransformOnly;
@@ -503,7 +505,7 @@
           : { overscan: 1.0, tx: 0, ty: 0, rot: 0 };
 
       cachedBaseZoom = dz;
-      const isPortRot = window.innerHeight > window.innerWidth;
+      const isPortRot = isPortraitRotated();
       const isPortStream = isPortRot && video.videoHeight > video.videoWidth;
       const vSlot = video.parentElement;
       cachedIsPortStream = Boolean(isPortStream && vSlot && vSlot.clientWidth > 0 && vSlot.clientHeight > 0);
@@ -605,10 +607,10 @@
         {
           video: targetId
             ? { deviceId: { exact: targetId }, frameRate: { ideal: 60, max: 60 } }
-            : { facingMode: { ideal: "environment" }, frameRate: { ideal: 60, max: 60 } },
+            : { facingMode: { ideal: State.facing || "environment" }, frameRate: { ideal: 60, max: 60 } },
           audio: false,
         },
-        { video: { facingMode: "environment" }, audio: false },
+        { video: { facingMode: State.facing || "environment" }, audio: false },
         { video: true, audio: false }
       );
 
@@ -809,7 +811,7 @@
   }
 
   function mountVideoSlot() {
-    const slot = State.view === "cinema" ? $("cpVideoSlot") : $("ppVideoSlot");
+    const slot = State.view === "cinema" ? $("cpVideoSlot") : (State.view === "basic" && $("basicVideoSlot") ? $("basicVideoSlot") : $("ppVideoSlot"));
     const vid = $("camVideo");
     if (slot && vid && vid.parentElement !== slot) {
       slot.appendChild(vid);
@@ -1177,6 +1179,7 @@
   }
 
   function renderGalleryThumb() {
+    queueMicrotask(() => { if (window.__zeissBasicSync) window.__zeissBasicSync(); });
     const img = $("ppGalleryImg");
     const ph = $("ppGalleryPlaceholder");
     const latest = State.files.find((f) => f.kind === "photo");
@@ -1191,6 +1194,9 @@
   }
 
   function renderAll() {
+    document.documentElement.dataset.zeissView = State.view;
+    document.documentElement.dataset.zeissMode = State.pp.mode;
+    queueMicrotask(() => { if (window.__zeissBasicSync) window.__zeissBasicSync(); });
     syncParamsAndSession();
     const isCinema = State.view === "cinema";
     $("photoProView").classList.toggle("hidden", isCinema);
@@ -2217,6 +2223,7 @@
 
   // ==================== BOOTSTRAP ====================
   function init() {
+    window.__ZeissCore = { State, Camera, LENS_STOPS, ASPECT_RATIOS, triggerPhotoCapture, openGallery, setModalOpen, renderAll, syncParamsAndSession, showToast, closePopovers, mountVideoSlot, saveLastSession };
     loadLastSession();
     if (window.ZeissUpdater && typeof window.ZeissUpdater.getVersion === "function") {
       $("setVersionText").textContent = `v${window.ZeissUpdater.getVersion()}`;

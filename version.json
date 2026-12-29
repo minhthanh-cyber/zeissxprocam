@@ -1,6 +1,6 @@
 {
-  "version": "1.3.2",
-  "versionCode": 19,
+  "version": "1.3.3",
+  "versionCode": 20,
   "forceUpdate": false,
   "requiresApk": false,
   "minNativeVersionCode": 16,
@@ -8,23 +8,20 @@
   "apkUrl": "https://minhthanh-cyber.github.io/zeissxprocam/Zeiss-Pro.apk",
   "releaseApkUrl": "https://github.com/minhthanh-cyber/zeissxprocam/releases/latest/download/Zeiss-Pro.apk",
   "changelog": [
-    "Khắc phục triệt để lỗi vỡ giao diện và giật khung hình camera do vòng lặp chống rung gọi phần cứng liên tục",
-    "Khôi phục bố cục kính ngắm Sony Pro ổn định, giữ bo cong mềm 4 cạnh và thanh trạng thái gọn sạch",
-    "Chuyển chống rung mặc định sang OIS ổn định và tách biệt xử lý Cinema Gyro trên GPU",
-    "Tối ưu Intro & Hướng dẫn nhanh trong MENU để không lệch khung hoặc cản thao tác chụp"
+    "Thêm giao diện máy ảnh thường BASIC chuẩn máy ảnh Sony: thanh trên KHÁC/MENU/BASIC, lưới 3×3, HDR, 4 ống kính 0.6x/1x(24-28-35mm)/2.9x/3.7x",
+    "Tích hợp 5 phím nhanh (EV, Bokeh, Hẹn giờ/Drive, Flash, Tỉ lệ 4:3-16:9-1:1-3:2), gạt Ảnh/Video và đổi camera trước/sau",
+    "Chế độ BASIC tự xoay dọc/ngang tự nhiên; chuyển sang P/S/M hoặc Cinema Pro vẫn giữ cụm phím ngang ổn định"
   ],
   "changelogI18n": {
     "vi": [
-      "Khắc phục triệt để lỗi vỡ giao diện và giật khung hình camera do vòng lặp chống rung gọi phần cứng liên tục",
-      "Khôi phục bố cục kính ngắm Sony Pro ổn định, giữ bo cong mềm 4 cạnh và thanh trạng thái gọn sạch",
-      "Chuyển chống rung mặc định sang OIS ổn định và tách biệt xử lý Cinema Gyro trên GPU",
-      "Tối ưu Intro & Hướng dẫn nhanh trong MENU để không lệch khung hoặc cản thao tác chụp"
+      "Thêm giao diện máy ảnh thường BASIC chuẩn máy ảnh Sony: thanh trên KHÁC/MENU/BASIC, lưới 3×3, HDR, 4 ống kính 0.6x/1x(24-28-35mm)/2.9x/3.7x",
+      "Tích hợp 5 phím nhanh (EV, Bokeh, Hẹn giờ/Drive, Flash, Tỉ lệ 4:3-16:9-1:1-3:2), gạt Ảnh/Video và đổi camera trước/sau",
+      "Chế độ BASIC tự xoay dọc/ngang tự nhiên; chuyển sang P/S/M hoặc Cinema Pro vẫn giữ cụm phím ngang ổn định"
     ],
     "en": [
-      "Fixed camera UI distortion and preview jitter caused by hardware zoom calls inside the gyro animation loop",
-      "Restored stable Sony Pro viewfinder layout with clean status bar and safe soft-corner keys",
-      "Defaulted stabilization to stable OIS with GPU-only Cinema Gyro transform isolation",
-      "Replaced misaligned spotlight overlay with a clean quick-guide modal in MENU"
+      "Added dedicated BASIC camera mode with portrait/landscape layout, top KHAC/MENU/BASIC bar, 3x3 grid, HDR, and 0.6x/1x(24-28-35mm)/2.9x/3.7x lenses",
+      "Added 5 quick controls (EV slider, Bokeh, Drive/Timer, Flash, Aspect Ratio), Photo/Video toggle, and Front/Rear camera flip",
+      "Keeps P/S/M and Cinema Pro horizontal layouts cleanly isolated from BASIC mode"
     ]
   }
 }
