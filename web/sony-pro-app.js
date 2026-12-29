@@ -9,10 +9,12 @@
 
   // ==================== CONSTANTS ====================
   const LENS_STOPS = [
-    { mm: 16, zoom: 0.6, role: "ultrawide", label: "Ultrawide (0.6×)" },
-    { mm: 24, zoom: 1.0, role: "wide", label: "Wide (1×)" },
-    { mm: 70, zoom: 2.9, role: "tele", label: "Tele (2.9×)" },
-    { mm: 105, zoom: 4.4, role: "tele", label: "Tele (4.4×)" },
+    { mm: 14, label: "0.6x", zoom: 0.6, role: "ultrawide", cluster: "0.6x" },
+    { mm: 24, label: "1x", zoom: 1.0, role: "wide", cluster: "1x" },
+    { mm: 28, label: "28mm", zoom: 1.167, role: "wide", cluster: "1x" },
+    { mm: 35, label: "35mm", zoom: 1.458, role: "wide", cluster: "1x" },
+    { mm: 70, label: "2.9x", zoom: 2.9, role: "tele", cluster: "2.9x" },
+    { mm: 85, label: "3.7x", zoom: 3.7, role: "tele", cluster: "3.7x" }
   ];
 
   const PP_MODES = ["AUTO", "P", "S", "M"];
@@ -247,6 +249,8 @@
   }
 
   function syncParamsAndSession() {
+    document.documentElement.dataset.zeissView = State.view;
+    document.documentElement.dataset.zeissMode = State.pp.mode;
     saveLastSession();
     if (typeof Camera !== "undefined" && Camera.isRunning()) {
       const mp = buildManualParams();
@@ -444,6 +448,9 @@
     }
 
     let enforcingInitialLens = false;
+    let hwThrottleTimer = null;
+    let pendingLensMm = null;
+    let lastCaptureTs = 0;
 
     function composeVideoFilter() {
       const parts = [];
@@ -456,8 +463,13 @@
     }
 
     function applyZoomTransform() {
+      window.__zeissReapplyZoom = applyZoomTransform;
       const stop = LENS_STOPS[State.lensIdx] || LENS_STOPS[1];
-      let dz = 1.0;
+      let dz =
+        window.ZeissOptics && typeof window.ZeissOptics.computeLensDigitalCrop === "function"
+          ? window.ZeissOptics.computeLensDigitalCrop(stop, State.physicalLenses)
+          : 1.0;
+
       if (
         State.videoTrack &&
         window.ZeissSensorProfile &&
@@ -468,37 +480,39 @@
           stop.zoom,
           State.activeLensRole
         );
-        if (res) {
-          dz = Math.max(1.0, res.digitalCropFactor || 1.0);
-          if (res.sensorInfo) State.sensorInfo = res.sensorInfo;
-        }
-      } else if (stop.role === "tele") {
-        const pl = State.physicalLenses;
-        if (!pl || !pl.tele) dz = stop.zoom;
+        if (res && res.sensorInfo) State.sensorInfo = res.sensorInfo;
       }
-      window.__zeissReapplyZoom = applyZoomTransform;
-      const isPortRot = window.innerHeight > window.innerWidth;
+
+      const stab =
+        window.ZeissStabilizer && typeof window.ZeissStabilizer.getMotionTransform === "function"
+          ? window.ZeissStabilizer.getMotionTransform()
+          : { overscan: 1.0, tx: 0, ty: 0, rot: 0 };
+
+      const totalScale = Math.max(1.0, dz * (stab.overscan || 1.0));
+      const lockHoriz = State.view === "cinema" || State.pp.mode !== "AUTO";
+      const isPortRot = lockHoriz && window.innerHeight > window.innerWidth;
       const isPortStream = isPortRot && video.videoHeight > video.videoWidth;
       const vSlot = video.parentElement;
+
       if (isPortStream && vSlot && vSlot.clientWidth > 0 && vSlot.clientHeight > 0) {
         video.style.position = "absolute";
         video.style.top = "50%";
         video.style.left = "50%";
         video.style.width = vSlot.clientHeight + "px";
         video.style.height = vSlot.clientWidth + "px";
-        video.style.transform = `translate3d(-50%,-50%,0) rotate(-90deg) scale(${dz.toFixed(3)})`;
+        video.style.transform = `translate3d(calc(-50% + ${stab.tx.toFixed(1)}px),calc(-50% + ${stab.ty.toFixed(1)}px),0) rotate(${(-90 + stab.rot).toFixed(2)}deg) scale(${totalScale.toFixed(3)})`;
       } else {
         video.style.position = "";
         video.style.top = "";
         video.style.left = "";
         video.style.width = "100%";
         video.style.height = "100%";
-        video.style.transform = `translate3d(0,0,0) scale(${dz.toFixed(3)})`;
+        video.style.transform = `translate3d(${stab.tx.toFixed(1)}px,${stab.ty.toFixed(1)}px,0) rotate(${stab.rot.toFixed(2)}deg) scale(${totalScale.toFixed(3)})`;
       }
       video.style.filter = composeVideoFilter();
     }
 
-    function applyHardwareParams() {
+    function applyHardwareParamsNow() {
       const mp = buildManualParams();
       if (
         window.ZeissManualControl &&
@@ -512,7 +526,16 @@
       video.style.filter = composeVideoFilter();
     }
 
+    function applyHardwareParams() {
+      if (hwThrottleTimer) clearTimeout(hwThrottleTimer);
+      hwThrottleTimer = setTimeout(() => {
+        hwThrottleTimer = null;
+        applyHardwareParamsNow();
+      }, 85);
+    }
+
         function applyFocusPoint(nx, ny, lockFocus) {
+      if (window.ZeissSfx && typeof window.ZeissSfx.playAfBeep === 'function') window.ZeissSfx.playAfBeep();
       const t = State.videoTrack;
       if (!t || !t.applyConstraints || t.readyState !== "live") return;
       const adv = {};
@@ -682,16 +705,36 @@
     }
 
     async function selectLensByMm(mm, silent) {
-      const idx = LENS_STOPS.findIndex((l) => l.mm === Number(mm));
-      if (idx < 0 || switching) return;
+      let targetMm = Number(mm);
+      if (targetMm === 16) targetMm = 14;
+      if (targetMm === 105) targetMm = 85;
+
+      // Bam lap vao nut 1x (24mm) khi dang o cum 1x -> xoay vong 24mm -> 28mm -> 35mm -> 24mm
+      const curStop = LENS_STOPS[State.lensIdx] || LENS_STOPS[1];
+      if (!silent && targetMm === 24 && curStop.role === "wide") {
+        if (curStop.mm === 24) targetMm = 28;
+        else if (curStop.mm === 28) targetMm = 35;
+        else targetMm = 24;
+      }
+
+      const idx = LENS_STOPS.findIndex((l) => l.mm === targetMm);
+      if (idx < 0) return;
+
+      // #2: Hang doi chong spam (last-write-wins) thay vi bo qua gay ket ong kinh
+      if (switching) {
+        pendingLensMm = targetMm;
+        return;
+      }
+
       State.lensIdx = idx;
       const stop = LENS_STOPS[idx];
       const pl = State.physicalLenses || (await resolveLenses());
+      // #1: Khoa tuyet doi camera goc rong cho 0.6x va camera chinh cho 1x (24/28/35mm)
       const desiredRole =
-        stop.role === "ultrawide" && pl && pl.ultrawide
-          ? "ultrawide"
-          : stop.role === "tele" && pl && pl.tele
-            ? "tele"
+        stop.role === "ultrawide"
+          ? (pl && pl.ultrawide ? "ultrawide" : "wide")
+          : stop.role === "tele"
+            ? (pl && pl.tele ? "tele" : "wide")
             : "wide";
       const desiredId = pickDeviceId(desiredRole);
       const curId =
@@ -714,7 +757,17 @@
       saveLastSession();
       renderAll();
       updateLiveMpBadge();
-      if (!silent) showToast(`\u1ED0ng k\u00EDnh ${stop.mm} mm`);
+      if (!silent) {
+        const tag = stop.role === "wide" ? ("1x \u00B7 " + stop.mm + " mm") : (stop.label + " \u00B7 " + stop.mm + " mm");
+        showToast("\u1ED0ng k\u00EDnh " + tag);
+      }
+      if (pendingLensMm !== null && pendingLensMm !== stop.mm) {
+        const nextMm = pendingLensMm;
+        pendingLensMm = null;
+        selectLensByMm(nextMm, silent);
+      } else {
+        pendingLensMm = null;
+      }
     }
 
         function isRunning() {
@@ -1230,11 +1283,18 @@
   }
 
   async function executeStillCapture(fromCinema) {
-    if (State.busyCapture || !Camera.isRunning()) {
+    const nowTs = Date.now();
+    if (State.busyCapture || (nowTs - lastCaptureTs < 280) || !Camera.isRunning()) {
       if (!Camera.isRunning()) Camera.start();
       return;
     }
+    lastCaptureTs = nowTs;
     State.busyCapture = true;
+
+    if (window.ZeissSfx && typeof window.ZeissSfx.playShutter === "function") {
+      window.ZeissSfx.playShutter(false);
+    }
+
     const flash = $("shutterFlash");
     if (flash) {
       flash.classList.add("flash");
@@ -1244,12 +1304,14 @@
     const stop = LENS_STOPS[State.lensIdx] || LENS_STOPS[1];
     const aspectKey = fromCinema ? "16:9" : (ASPECT_RATIOS[State.pp.aspectIdx] || "4:3");
     const pl = State.physicalLenses;
-    const dz = stop.role === "tele" && (!pl || !pl.tele) ? stop.zoom : 1.0;
+    const dz =
+      window.ZeissOptics && typeof window.ZeissOptics.computeLensDigitalCrop === "function"
+        ? window.ZeissOptics.computeLensDigitalCrop(stop, pl)
+        : (stop.role === "tele" && (!pl || !pl.tele) ? stop.zoom : 1.0);
     const manualParams = buildManualParams();
 
     let rawCv = null;
     let mpVal = 12;
-    let specInfo = null;
 
     try {
       if (
@@ -1269,7 +1331,6 @@
         });
         rawCv = res.canvas;
         mpVal = res.mp || 12;
-        specInfo = res.spec || null;
       } else {
         rawCv = grabVideoCanvas(aspectKey);
         mpVal = Math.max(1, Math.round((rawCv.width * rawCv.height) / 1000000));
@@ -1297,16 +1358,19 @@
             })
           : rawCv;
 
+      let nativeUri = "";
       if (
         window.ZeissGallery &&
         typeof window.ZeissGallery.saveImage === "function"
       ) {
-        window.ZeissGallery.saveImage(finalCv);
+        const savedRet = window.ZeissGallery.saveImage(finalCv);
+        if (typeof savedRet === "string" && savedRet.startsWith("content://")) {
+          nativeUri = savedRet;
+        }
       }
 
-      // Tao thumbnail nhe cho bo nho trong app (tranh chiem RAM lon voi anh 50MP/200MP)
       const thumbCv = document.createElement("canvas");
-      const maxThumb = 1440;
+      const maxThumb = 1080;
       const scaleThumb = Math.min(1, maxThumb / Math.max(finalCv.width, finalCv.height));
       thumbCv.width = Math.max(1, Math.round(finalCv.width * scaleThumb));
       thumbCv.height = Math.max(1, Math.round(finalCv.height * scaleThumb));
@@ -1315,21 +1379,34 @@
       const dataUrl = thumbCv.toDataURL("image/jpeg", 0.88);
       releaseCanvas(thumbCv);
 
+      const metaText = `${stop.mm}mm \u00B7 ${finalCv.width}\u00D7${finalCv.height} \u00B7 ${mpVal}MP`;
       State.files.unshift({
         id: `img_${Date.now()}`,
         kind: "photo",
         url: dataUrl,
         isObjectUrl: false,
-        meta: `${stop.mm}mm \u00B7 ${finalCv.width}\u00D7${finalCv.height} \u00B7 ${mpVal}MP`
+        meta: metaText
       });
       if (State.files.length > 40) {
         const removed = State.files.pop();
         if (removed && removed.isObjectUrl) URL.revokeObjectURL(removed.url);
       }
 
+      // #8: Giai phong bo dem anh lon (50MP/200MP) ngay sau khi luu de chong tran RAM
       if (finalCv !== rawCv) releaseCanvas(finalCv);
       releaseCanvas(rawCv);
       renderGalleryThumb();
+
+      // #3: Hien popup xem truoc cham mo thang Thu vien anh
+      if (window.ZeissCapturePopup && typeof window.ZeissCapturePopup.show === "function") {
+        window.ZeissCapturePopup.show({
+          kind: "photo",
+          url: dataUrl,
+          meta: metaText,
+          mimeType: "image/jpeg",
+          nativeUri: nativeUri
+        });
+      }
 
       const msg =
         mpVal >= 180

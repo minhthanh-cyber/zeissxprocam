@@ -19,9 +19,20 @@
     <link rel="stylesheet" href="./sony-pro.css" />
     <script src="./system-adapt.js" defer></script>
     <script src="./pro-camera-engine.js" defer></script>
-    <script src="./sony-pro-app.js" defer></script>
+    <!-- ZEISS_V130_JS_START -->
+<script src="./zeiss-sfx.js"></script>
+<script src="./zeiss-optics-stabilizer.js"></script>
+<!-- ZEISS_V130_JS_END -->
+<script src="./sony-pro-app.js" defer></script>
+<!-- ZEISS_V130_TOUR_START -->
+<script src="./zeiss-intro-tour.js"></script>
+<!-- ZEISS_V130_TOUR_END -->
     <script src="./updater.js" defer></script>
-  </head>
+  
+<!-- ZEISS_V130_CSS_START -->
+<link rel="stylesheet" href="./zeiss-v130-polish.css" />
+<!-- ZEISS_V130_CSS_END -->
+</head>
   <body>
     <div id="appRoot" class="view-photo mode-auto">
       <!-- ==================== SHARED HARDWARE VIDEO ELEMENT ==================== -->
@@ -265,10 +276,10 @@
         <div id="ppLensPopover" class="sony-popover hidden">
           <div class="pop-title">Ố.kính</div>
           <div class="pop-col">
-            <button class="pop-lens-btn" data-lens-mm="16" type="button"><strong>16 mm</strong><span>Ultrawide (0.6×)</span></button>
+            <button class="pop-lens-btn" data-lens-mm="16" type="button"><strong>14 mm</strong><span>Ultrawide (0.6×)</span></button>
             <button class="pop-lens-btn active" data-lens-mm="24" type="button"><strong>24 mm</strong><span>Wide (1×)</span></button>
             <button class="pop-lens-btn" data-lens-mm="70" type="button"><strong>70 mm</strong><span>Tele (2.9×)</span></button>
-            <button class="pop-lens-btn" data-lens-mm="105" type="button"><strong>105 mm</strong><span>Tele (4.4×)</span></button>
+            <button class="pop-lens-btn" data-lens-mm="105" type="button"><strong>85 mm</strong><span>Tele (4.4×)</span></button>
           </div>
         </div>
 

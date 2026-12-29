@@ -1,0 +1,440 @@
+/* ZEISS PRO v1.3.0 ? UI Polish (#7), Conditional Orientation (#3), Popup (#3), Stabilizer (#5), Intro & Tour (#6) */
+:root {
+  --r-key-sm: clamp(7px, 2vmin, 9px);
+  --r-key-md: clamp(8px, 2.3vmin, 11px);
+  --r-key-rect: clamp(8px, 2.2vmin, 10px);
+  --r-panel: clamp(12px, 3vmin, 16px);
+  --zeiss-accent: #0a84ff;
+  --sony-orange: #e86a17;
+}
+
+/* === #7: BO CONG MEM 4 CANH (SQUIRCLE FEEL) CHO PHIM VUONG & CHU NHAT === */
+.pp-rect-btn,
+#ppAfAelRow button,
+.pp-fn-btn,
+#ppFnGrid button,
+.cp-grid-2 button,
+.cp-param-btn {
+  border-radius: var(--r-key-rect) !important;
+  corner-shape: squircle;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: transform 130ms ease, border-color 150ms ease, background-color 150ms ease;
+}
+
+.pp-mode-btn,
+.pp-rail-text-btn,
+.pp-lens-btn,
+.pp-gallery-thumb,
+#ppHistogramBox,
+#ppEvTrack,
+#ppWheelTrack,
+.cp-clip-strip,
+.cp-btn {
+  border-radius: var(--r-key-md) !important;
+  corner-shape: squircle;
+  overflow: hidden;
+  transition: transform 130ms ease, border-color 150ms ease;
+}
+
+.pp-mode-btn.is-auto {
+  border-radius: var(--r-key-sm) !important;
+}
+
+.sony-popover,
+#ppModePopover,
+#ppLensPopover,
+#ppOptionPopover,
+.modal-card,
+.settings-card,
+.zeiss-tour-card,
+.zeiss-capture-popup {
+  border-radius: var(--r-panel) !important;
+  corner-shape: squircle;
+  overflow: hidden;
+}
+
+.pp-rect-btn:active,
+#ppFnGrid button:active,
+.cp-grid-2 button:active,
+.pp-mode-btn:active,
+.pp-lens-btn:active,
+.pp-rail-text-btn:active {
+  transform: scale(0.96);
+}
+
+.pp-rect-btn.active,
+#ppFnGrid button.active,
+.pp-lens-btn.active,
+.cp-grid-2 button.active {
+  border-color: var(--sony-orange) !important;
+}
+
+@media (max-height: 375px) {
+  :root {
+    --r-key-sm: 6px;
+    --r-key-md: 7px;
+    --r-key-rect: 7px;
+    --r-panel: 11px;
+  }
+}
+
+[data-thermal-guard="1"] * {
+  transition: none !important;
+  backdrop-filter: none !important;
+}
+
+/* === #3: DIEU KHIEN XOAY DOC/NGANG THEO CHE DO ===
+   AUTO: Xoay tu do theo thiet bi (doc/ngang).
+   P / S / M / Cinema Pro: Giu nguyen phim chuc nang nam ngang. */
+@media (orientation: portrait) {
+  html[data-zeiss-view="photo"][data-zeiss-mode="AUTO"] #appRoot {
+    position: fixed !important;
+    inset: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100dvw !important;
+    height: 100dvh !important;
+    transform: none !important;
+  }
+
+  html[data-zeiss-view="photo"][data-zeiss-mode="AUTO"] #photoProView {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: calc(var(--safe-t, env(safe-area-inset-top, 0px)) + 6px) 10px calc(var(--safe-b, env(safe-area-inset-bottom, 0px)) + 10px) 10px !important;
+    box-sizing: border-box !important;
+    gap: 8px !important;
+  }
+
+  html[data-zeiss-view="photo"][data-zeiss-mode="AUTO"] #photoProView > .pp-left-rail,
+  html[data-zeiss-view="photo"][data-zeiss-mode="AUTO"] #photoProView > .left-rail {
+    width: 100% !important;
+    height: auto !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    order: 1 !important;
+    gap: 6px !important;
+  }
+
+  html[data-zeiss-view="photo"][data-zeiss-mode="AUTO"] #photoProView > .pp-center,
+  html[data-zeiss-view="photo"][data-zeiss-mode="AUTO"] #photoProView > .center-stage {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    order: 2 !important;
+  }
+
+  html[data-zeiss-view="photo"][data-zeiss-mode="AUTO"] #photoProView > .pp-right-panel,
+  html[data-zeiss-view="photo"][data-zeiss-mode="AUTO"] #photoProView > .right-panel {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 30dvh !important;
+    order: 3 !important;
+    overflow-y: auto !important;
+  }
+}
+
+/* === #5: NUT CHONG RUNG OIS + EIS + CINEMA === */
+.zeiss-stab-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: #f4f7fb;
+  background: rgba(16, 20, 28, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--r-key-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+}
+.zeiss-stab-pill[data-level="ois"] {
+  border-color: rgba(10, 132, 255, 0.7);
+  color: #9ed0ff;
+}
+.zeiss-stab-pill[data-level="hybrid"] {
+  border-color: rgba(52, 199, 89, 0.8);
+  color: #a9f5bc;
+}
+.zeiss-stab-pill[data-level="cinema"] {
+  border-color: rgba(232, 106, 23, 0.92);
+  color: #ffd0ad;
+  background: rgba(232, 106, 23, 0.22);
+}
+.zeiss-stab-pill:active {
+  transform: scale(0.95);
+}
+
+/* === #3: POPUP XEM TRUOC & MO THANG THU VIEN ANH === */
+.zeiss-capture-popup {
+  position: fixed;
+  right: calc(env(safe-area-inset-right, 0px) + 14px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  z-index: 99980;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 8px;
+  background: rgba(12, 16, 24, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(14px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  max-width: min(88vw, 310px);
+}
+.zeiss-capture-popup.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.zeiss-capture-popup img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #000;
+  flex-shrink: 0;
+}
+.zeiss-capture-popup-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+.zeiss-capture-popup-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.zeiss-capture-popup-meta {
+  font-size: 10.5px;
+  color: #aeb8c7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.zeiss-capture-popup-cta {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #4da3ff;
+}
+
+/* === #6: INTRO LOGO THUONG HIEU === */
+#zeissIntroOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100050;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: radial-gradient(circle at 50% 42%, #0d1f3c 0%, #05080f 65%, #000 100%);
+  color: #fff;
+  opacity: 1;
+  transition: opacity 380ms ease;
+}
+#zeissIntroOverlay.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+.zeiss-intro-logo {
+  width: clamp(84px, 18vmin, 118px);
+  height: clamp(84px, 18vmin, 118px);
+  border-radius: 26%;
+  object-fit: cover;
+  box-shadow: 0 0 36px rgba(10, 132, 255, 0.35);
+  animation: zeissIntroPop 750ms cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
+}
+.zeiss-intro-brand {
+  font-size: clamp(20px, 4.4vmin, 28px);
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+.zeiss-intro-sub {
+  font-size: 12px;
+  letter-spacing: 1.6px;
+  color: #8fb8f8;
+  text-transform: uppercase;
+}
+.zeiss-intro-skip {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  right: calc(env(safe-area-inset-right, 0px) + 14px);
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+@keyframes zeissIntroPop {
+  0% { opacity: 0; transform: scale(0.84) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* === #6: HUONG DAN TUONG TAC KHOET SANG (SPOTLIGHT TOUR) === */
+#zeissTourOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100040;
+  background: rgba(3, 6, 12, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+}
+#zeissTourHighlight {
+  position: fixed;
+  z-index: 100041;
+  border: 2px solid #4da3ff;
+  border-radius: 12px;
+  box-shadow: 0 0 0 9999px rgba(3, 6, 12, 0.72), 0 0 22px rgba(77, 163, 255, 0.55);
+  pointer-events: none;
+  transition: all 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.zeiss-tour-card {
+  position: fixed;
+  z-index: 100042;
+  width: min(90vw, 360px);
+  background: #101521;
+  border: 1px solid rgba(114, 174, 255, 0.35);
+  color: #f2f5fa;
+  padding: 14px 16px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  transform: translateX(-50%);
+}
+.zeiss-tour-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.zeiss-tour-step {
+  font-size: 11px;
+  font-weight: 700;
+  color: #5ca8ff;
+  letter-spacing: 0.5px;
+}
+.zeiss-tour-title {
+  font-size: 15px;
+  font-weight: 800;
+  margin: 0 0 6px;
+}
+.zeiss-tour-desc {
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: #ccd6e6;
+  margin: 0 0 12px;
+}
+.zeiss-tour-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.zeiss-tour-btn {
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.zeiss-tour-btn.primary {
+  background: #0a84ff;
+  border-color: #0a84ff;
+}
+
+/* === #4: THANH CAP NHAT TRUC TIEP TRONG APP === */
+#zeissInAppUpdBar {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100060;
+  width: min(92vw, 390px);
+  background: rgba(13, 20, 34, 0.96);
+  border: 1px solid rgba(77, 163, 255, 0.45);
+  border-radius: 14px;
+  padding: 10px 14px;
+  color: #fff;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+}
+#zeissInAppUpdBar.show {
+  display: flex;
+}
+.zeiss-upd-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.zeiss-upd-progress {
+  width: 100%;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.zeiss-upd-progress > i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #0a84ff, #54c7ff);
+  transition: width 180ms ease;
+}
+
+/* === KHU VUC CAI DAT PRO BO SUNG TRONG MENU === */
+.zeiss-pro-quick-box {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.zeiss-pro-quick-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.zeiss-pro-quick-btn {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}

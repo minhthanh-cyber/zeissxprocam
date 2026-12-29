@@ -1,26 +1,29 @@
 {
-  "version": "1.2.3",
-  "versionCode": 16,
+  "version": "1.3.0",
+  "versionCode": 17,
   "forceUpdate": false,
-  "requiresApk": true,
+  "requiresApk": false,
   "minNativeVersionCode": 16,
   "otaUrl": "https://minhthanh-cyber.github.io/zeissxprocam/zeiss-pro-ota.zip",
   "apkUrl": "https://minhthanh-cyber.github.io/zeissxprocam/Zeiss-Pro.apk",
   "changelog": [
-    "Điều hướng giao diện theo thiết bị (tự xoay thanh điều hướng, thông báo và bảng cập nhật)",
-    "Giữ nguyên toàn bộ phím chức năng camera ở bố cục ngang chuẩn Sony và tự cân vùng an toàn",
-    "Tự động bù góc kính ngắm khi cầm dọc để hình ảnh xem trước luôn đúng chiều"
+    "Chu\\u1EA9n h\\u00F3a 3 c\\u1EE5m \\u1ED1ng k\\u00EDnh: 0.6x (14mm kh\\u00F3a g\\u00F3c r\\u1ED9ng), 1x (24mm b\\u1EA5m l\\u1EB7p crop 28mm/35mm), 2.9x (70mm) & 3.7x (85mm)",
+    "B\\u1ED5 sung h\\u00E0ng \\u0111\\u1EE3i ch\\u1ED1ng spam \\u1ED1ng k\\u00EDnh, throttle v\\u00F2ng xoay th\\u00F4ng s\\u1ED1 & kh\\u00F3a ch\\u1ED1ng b\\u1EA5m \\u0111\\u00FAp ph\\u00EDm ch\\u1EE5p",
+    "Ch\\u1EBF \\u0111\\u1ED9 AUTO xoay d\\u1ECDc/ngang theo thi\\u1EBFt b\\u1ECB; P/S/M & Cinema Pro gi\\u1EEF ngang; th\\u00EAm Popup m\\u1EDF th\\u1EB3ng Th\\u01B0 vi\\u1EC7n",
+    "T\\u00EDch h\\u1EE3p ch\\u1ED1ng rung 4 m\\u1EE9c (OIS + EIS + Cinema Gyro), Intro logo, H\\u01B0\\u1EDBng d\\u1EABn l\\u1EA7n \\u0111\\u1EA7u, \\u00E2m Sony Alpha & bo cong m\\u1EC1m 4 c\\u1EA1nh ph\\u00EDm"
   ],
   "changelogI18n": {
     "vi": [
-      "Điều hướng giao diện theo thiết bị (tự xoay thanh điều hướng, thông báo và bảng cập nhật)",
-      "Giữ nguyên toàn bộ phím chức năng camera ở bố cục ngang chuẩn Sony và tự cân vùng an toàn",
-      "Tự động bù góc kính ngắm khi cầm dọc để hình ảnh xem trước luôn đúng chiều"
+      "Chu\\u1EA9n h\\u00F3a 3 c\\u1EE5m \\u1ED1ng k\\u00EDnh: 0.6x (14mm kh\\u00F3a g\\u00F3c r\\u1ED9ng), 1x (24mm b\\u1EA5m l\\u1EB7p crop 28mm/35mm), 2.9x (70mm) & 3.7x (85mm)",
+      "B\\u1ED5 sung h\\u00E0ng \\u0111\\u1EE3i ch\\u1ED1ng spam \\u1ED1ng k\\u00EDnh, throttle v\\u00F2ng xoay th\\u00F4ng s\\u1ED1 & kh\\u00F3a ch\\u1ED1ng b\\u1EA5m \\u0111\\u00FAp ph\\u00EDm ch\\u1EE5p",
+      "Ch\\u1EBF \\u0111\\u1ED9 AUTO xoay d\\u1ECDc/ngang theo thi\\u1EBFt b\\u1ECB; P/S/M & Cinema Pro gi\\u1EEF ngang; th\\u00EAm Popup m\\u1EDF th\\u1EB3ng Th\\u01B0 vi\\u1EC7n",
+      "T\\u00EDch h\\u1EE3p ch\\u1ED1ng rung 4 m\\u1EE9c (OIS + EIS + Cinema Gyro), Intro logo, H\\u01B0\\u1EDBng d\\u1EABn l\\u1EA7n \\u0111\\u1EA7u, \\u00E2m Sony Alpha & bo cong m\\u1EC1m 4 c\\u1EA1nh ph\\u00EDm"
     ],
     "en": [
-      "Enabled device-driven orientation for system navigation, notifications, and update dialogs",
-      "Kept all Sony Pro camera function keys locked to the horizontal layout with safe-area padding",
-      "Added automatic viewfinder angle compensation in portrait hold"
+      "Standardized 3 lens groups: 0.6x (14mm ultrawide lock), 1x (24mm cycling 28mm/35mm on main sensor), 2.9x (70mm) & 3.7x (85mm)",
+      "Added last-write-wins lens queue, parameter throttling, and shutter anti-spam guards",
+      "Device orientation for AUTO while locking P/S/M & Cinema Pro horizontal, plus post-capture Gallery popup",
+      "Added 4-tier OIS+EIS+Cinema stabilizer, brand intro, first-launch guided tour, Sony Alpha mechanical shutter SFX, and soft squircle keys"
     ]
   }
 }
