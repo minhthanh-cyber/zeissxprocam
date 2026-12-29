@@ -249,6 +249,7 @@
   }
 
   function syncParamsAndSession() {
+    if (window.ZeissSuiteV138) window.ZeissSuiteV138.enforceModeRules(State);
     document.documentElement.dataset.zeissView = State.view;
     document.documentElement.dataset.zeissMode = State.pp.mode;
     saveLastSession();
@@ -1400,7 +1401,8 @@
           rCtx.translate(rotCv.width / 2, rotCv.height / 2);
           rCtx.rotate((__zeissRotCapture * Math.PI) / 180);
           rCtx.drawImage(rawCv, -rawCv.width / 2, -rawCv.height / 2);
-          releaseCanvas(rawCv);
+          if (window.ZeissSuiteV138 && window.ZeissSuiteV138.getCinemaProfile().zoom >= 10) { rawCv = window.ZeissSuiteV138.enhanceSuperZoomCanvas(rawCv, window.ZeissSuiteV138.getCinemaProfile().zoom); }
+      releaseCanvas(rawCv);
           rawCv = rotCv;
         }
       }
