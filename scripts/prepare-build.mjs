@@ -837,6 +837,11 @@ try {
         mXml = mXml.replace("<application", "    <uses-permission android:name=\"" + perm + "\" />\n    <application");
       }
     }
+    if (!mXml.includes("android:screenOrientation")) {
+      mXml = mXml.replace(/<activity([^>]*MainActivity[^>]*)>/, "<activity$1 android:screenOrientation=\"portrait\">");
+    } else {
+      mXml = mXml.replace(/android:screenOrientation="[^"]*"/, "android:screenOrientation=\"portrait\"");
+    }
     fs.writeFileSync(mXmlPath, mXml, "utf8");
   }
   if (fs.existsSync("android/app/src/main")) {

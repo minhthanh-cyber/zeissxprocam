@@ -109,6 +109,8 @@
   }
 
   function syncStabState() {
+    const __v = document.getElementById("camVideo");
+    if (__v) __v.classList.toggle("zeiss-gyro-active", stabMode === "cinema");
     applyNativeStabilization();
     if (stabMode === "cinema" && !gyroBound) {
       gyroBound = true;

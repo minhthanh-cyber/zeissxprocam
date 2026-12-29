@@ -286,7 +286,7 @@ html:not([data-zeiss-view="basic"]) #basicView {
   display: none !important;
 }
 
-/* Cho phep xoay doc/ngang tu nhien RIENG cho che do BASIC */
+/* Giu khung BASIC on dinh o vi tri doc, chong bien dang 19:6 */
 @media (orientation: portrait) {
   html[data-zeiss-view="basic"] #appRoot {
     position: fixed !important;
@@ -296,6 +296,17 @@ html:not([data-zeiss-view="basic"]) #basicView {
     width: 100dvw !important;
     height: 100dvh !important;
     transform: none !important;
+  }
+}
+@media (orientation: landscape) {
+  html[data-zeiss-view="basic"] #appRoot {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    width: 100dvh !important;
+    height: 100dvw !important;
+    transform: translate(-50%, -50%) rotate(-90deg) !important;
+    transform-origin: center center !important;
   }
 }
 
@@ -315,7 +326,6 @@ html:not([data-zeiss-view="basic"]) #basicView {
   overflow: hidden;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
-
 .basic-top-bar {
   display: flex;
   align-items: center;
@@ -374,24 +384,18 @@ html:not([data-zeiss-view="basic"]) #basicView {
   justify-content: center;
   overflow: hidden;
   position: relative;
+  background: #000;
 }
-
 .basic-viewfinder {
   position: relative;
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
   background: #050505;
   overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: width 180ms ease, height 180ms ease;
 }
-@media (orientation: portrait) {
-  .basic-viewfinder[data-aspect="4:3"] { aspect-ratio: 3 / 4; height: auto; max-height: 100%; }
-  .basic-viewfinder[data-aspect="3:2"] { aspect-ratio: 2 / 3; height: auto; max-height: 100%; }
-  .basic-viewfinder[data-aspect="1:1"] { aspect-ratio: 1 / 1; height: auto; max-height: 100%; }
-  .basic-viewfinder[data-aspect="16:9"] { width: 100%; height: 100%; }
+.basic-viewfinder[data-aspect="film"] {
+  box-shadow: 0 0 0 1px rgba(232, 106, 23, 0.45);
 }
-
 .basic-video-slot {
   width: 100%;
   height: 100%;
@@ -446,13 +450,13 @@ html:not([data-zeiss-view="basic"]) #basicView {
 }
 .basic-vf-left-tag {
   font-size: 11.5px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 }
 .basic-hdr-pill {
   pointer-events: auto;
-  background: rgba(0, 0, 0, 0.42);
+  background: rgba(0, 0, 0, 0.48);
   border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 5px;
   color: #fff;
@@ -464,7 +468,7 @@ html:not([data-zeiss-view="basic"]) #basicView {
 .basic-hdr-pill.dim { opacity: 0.45; }
 .basic-rec-pill {
   display: none;
-  background: rgba(220, 38, 38, 0.9);
+  background: rgba(220, 38, 38, 0.92);
   color: #fff;
   font-size: 11.5px;
   font-weight: 700;
@@ -484,9 +488,7 @@ html:not([data-zeiss-view="basic"]) #basicView {
   pointer-events: none;
   z-index: 6;
 }
-.basic-focus-reticle.show {
-  animation: basicFocusAnim 900ms ease forwards;
-}
+.basic-focus-reticle.show { animation: basicFocusAnim 900ms ease forwards; }
 @keyframes basicFocusAnim {
   0% { opacity: 1; transform: translate(-50%, -50%) scale(1.18); }
   25% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
@@ -503,7 +505,6 @@ html:not([data-zeiss-view="basic"]) #basicView {
   gap: 14px;
   z-index: 10;
 }
-
 .basic-ev-drawer {
   display: none;
   align-items: center;
@@ -517,10 +518,7 @@ html:not([data-zeiss-view="basic"]) #basicView {
   min-width: 58px;
   color: #ffd60a;
 }
-.basic-ev-drawer input[type="range"] {
-  flex: 1;
-  accent-color: #ffffff;
-}
+.basic-ev-drawer input[type="range"] { flex: 1; accent-color: #ffffff; }
 
 .basic-lens-row {
   display: flex;
@@ -541,14 +539,8 @@ html:not([data-zeiss-view="basic"]) #basicView {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 120ms ease, background-color 140ms ease;
 }
-.basic-lens-dot.active {
-  background: #fff;
-  color: #000;
-  border-color: #fff;
-}
-.basic-lens-dot:active { transform: scale(0.93); }
+.basic-lens-dot.active { background: #fff; color: #000; border-color: #fff; }
 
 .basic-quick-row {
   display: flex;
@@ -586,10 +578,7 @@ html:not([data-zeiss-view="basic"]) #basicView {
   justify-content: center;
   font-size: 12px;
 }
-.basic-flash-ring.on {
-  border-color: #ffd60a;
-  color: #ffd60a;
-}
+.basic-flash-ring.on { border-color: #ffd60a; color: #ffd60a; }
 .basic-aspect-box {
   background: #fff;
   color: #000;
@@ -597,6 +586,10 @@ html:not([data-zeiss-view="basic"]) #basicView {
   padding: 2px 6px;
   font-size: 11.5px;
   font-weight: 800;
+}
+.basic-aspect-box.is-film {
+  background: #e86a17;
+  color: #fff;
 }
 
 .basic-shutter-bar {
@@ -616,18 +609,8 @@ html:not([data-zeiss-view="basic"]) #basicView {
   padding: 0;
   cursor: pointer;
 }
-.basic-thumb-btn img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: none;
-}
-.basic-thumb-empty {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(circle at 50% 50%, #2a2f3a, #12141a);
-}
+.basic-thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: none; }
+.basic-thumb-empty { display: block; width: 100%; height: 100%; background: radial-gradient(circle at 50% 50%, #2a2f3a, #12141a); }
 .basic-pv-pill {
   justify-self: center;
   display: inline-flex;
@@ -671,7 +654,6 @@ html:not([data-zeiss-view="basic"]) #basicView {
   border-radius: 10px;
   transform: scale(0.56);
 }
-
 .basic-flip-btn {
   justify-self: end;
   width: 44px;
@@ -686,55 +668,6 @@ html:not([data-zeiss-view="basic"]) #basicView {
   cursor: pointer;
 }
 
-/* Bo cuc ngang tu nhien cho che do BASIC khi xoay ngang may */
-@media (orientation: landscape) {
-  .basic-view {
-    flex-direction: row;
-    padding-left: env(safe-area-inset-left, 0px);
-    padding-right: env(safe-area-inset-right, 0px);
-  }
-  .basic-top-bar {
-    flex-direction: column;
-    width: 82px;
-    padding: 12px 6px;
-  }
-  .basic-top-left,
-  .basic-top-right {
-    flex-direction: column;
-    gap: 10px;
-  }
-  .basic-controls {
-    width: 168px;
-    justify-content: space-between;
-    padding: 10px 8px;
-    gap: 8px;
-  }
-  .basic-lens-row {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .basic-lens-dot {
-    width: 36px;
-    height: 36px;
-    font-size: 11px;
-  }
-  .basic-quick-row {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 4px;
-  }
-  .basic-shutter-bar {
-    grid-template-columns: 1fr 1fr;
-    justify-items: center;
-  }
-  .basic-shutter-btn {
-    grid-column: span 2;
-    width: 60px;
-    height: 60px;
-  }
-}
-
-/* Mode & More Sheets */
 .basic-sheet {
   position: fixed;
   inset: 0;
@@ -754,17 +687,8 @@ html:not([data-zeiss-view="basic"]) #basicView {
   padding: 14px;
   color: #fff;
 }
-.basic-sheet-title {
-  font-size: 14px;
-  font-weight: 800;
-  margin-bottom: 10px;
-  color: #dbe8ff;
-}
-.basic-mode-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
+.basic-sheet-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; color: #dbe8ff; }
+.basic-mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .basic-mode-opt {
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -779,19 +703,9 @@ html:not([data-zeiss-view="basic"]) #basicView {
 }
 .basic-mode-opt b { font-size: 14px; }
 .basic-mode-opt span { font-size: 11px; color: #aeb8c7; }
-.basic-mode-opt.is-basic {
-  border-color: #8b2cf5;
-  background: rgba(139, 44, 245, 0.22);
-}
-.basic-mode-opt.is-cinema {
-  border-color: #e86a17;
-  background: rgba(232, 106, 23, 0.18);
-}
-.basic-more-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
+.basic-mode-opt.is-basic { border-color: #8b2cf5; background: rgba(139, 44, 245, 0.22); }
+.basic-mode-opt.is-cinema { border-color: #e86a17; background: rgba(232, 106, 23, 0.18); }
+.basic-more-list { display: flex; flex-direction: column; gap: 8px; }
 .basic-more-item {
   width: 100%;
   text-align: left;
@@ -811,3 +725,102 @@ html:not([data-zeiss-view="basic"]) #basicView {
   margin-bottom: 6px;
 }
 /* === ZEISS_BASIC_UI_END === */
+
+/* === ZEISS_CAM_TX_START === */
+#camVideo {
+  background: #000 !important;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 190ms ease-out;
+  will-change: transform, opacity;
+}
+#camVideo.zeiss-gyro-active { transition: opacity 190ms ease-out !important; }
+#camVideo.zeiss-cam-switching { opacity: 0 !important; transition: none !important; }
+#camVideo::-webkit-media-controls,
+#camVideo::-webkit-media-controls-enclosure,
+#camVideo::-webkit-media-controls-panel,
+#camVideo::-webkit-media-controls-play-button,
+#camVideo::-webkit-media-controls-start-playback-button,
+#camVideo::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+  opacity: 0 !important;
+  -webkit-appearance: none !important;
+  pointer-events: none !important;
+}
+.zeiss-cam-tx-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #000;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px) brightness(1);
+  transition: filter 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out;
+  will-change: opacity, transform, filter;
+}
+.zeiss-cam-tx-wrap.blurring { filter: blur(12px) brightness(0.9); transform: scale(1.04); }
+.zeiss-cam-tx-wrap.fade-out { opacity: 0; transform: scale(1.01); }
+.zeiss-cam-tx-canvas { display: block; object-fit: cover; }
+/* === ZEISS_CAM_TX_END === */
+
+/* === ZEISS_HORIZON_LOCK_START === */
+.basic-lens-dot,
+.basic-q-btn,
+.basic-icon-circle,
+.basic-flip-btn,
+.basic-thumb-btn,
+.basic-mode-pill {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease;
+  transform: rotate(var(--zeiss-ui-rot, 0deg));
+}
+.basic-lens-dot:active { transform: rotate(var(--zeiss-ui-rot, 0deg)) scale(0.93); }
+
+.basic-horizon-wrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 132px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 4;
+  transform: translate(-50%, -50%);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+.basic-horizon-wrap.hidden { opacity: 0; }
+.basic-horizon-wing {
+  width: 16px;
+  height: 1.5px;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.85);
+}
+.basic-horizon-wing.left { margin-right: 6px; }
+.basic-horizon-wing.right { margin-left: 6px; }
+.basic-horizon-line {
+  width: 64px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.85);
+  transform-origin: center center;
+  will-change: transform;
+}
+.basic-horizon-deg {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+}
+.basic-horizon-wrap.is-level .basic-horizon-line,
+.basic-horizon-wrap.is-level .basic-horizon-wing {
+  background: #34c759;
+  box-shadow: 0 0 8px rgba(52, 199, 89, 0.85);
+}
+.basic-horizon-wrap.is-level .basic-horizon-deg { color: #4ade80; }
+/* === ZEISS_HORIZON_LOCK_END === */

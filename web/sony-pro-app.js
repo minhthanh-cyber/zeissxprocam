@@ -254,7 +254,8 @@
     saveLastSession();
     if (typeof Camera !== "undefined" && Camera.isRunning()) {
       const mp = buildManualParams();
-      const sig = JSON.stringify(mp) + "|" + State.cp.lookIdx + "|" + State.lensIdx;
+      const fId = window.ZeissFilterEngine ? window.ZeissFilterEngine.getActiveId() : "";
+      const sig = JSON.stringify(mp) + "|" + State.view + "|" + State.pp.ev + "|" + State.pp.isoAuto + "|" + State.pp.isoIdx + "|" + State.pp.ssIdx + "|" + State.pp.wbIdx + "|" + State.cp.lookIdx + "|" + State.lensIdx + "|" + fId;
       if (sig !== lastManualSig) {
         lastManualSig = sig;
         Camera.applyHardwareParams();
@@ -458,6 +459,10 @@
     function composeVideoFilter() {
       const parts = [];
       if (State.manualFilter) parts.push(State.manualFilter);
+      if (window.ZeissFilterEngine && typeof window.ZeissFilterEngine.getActiveCssFilter === "function") {
+        const zf = window.ZeissFilterEngine.getActiveCssFilter();
+        if (zf) parts.push(zf);
+      }
       if (State.view === "cinema") {
         const lf = getCinemaCssFilter();
         if (lf) parts.push(lf);
@@ -465,7 +470,7 @@
       return parts.join(" ");
     }
 
-    function applyVideoTransformOnly(tx, ty, rot, overscan) {
+        function applyVideoTransformOnly(tx, ty, rot, overscan) {
       const totalScale = Math.max(1.0, cachedBaseZoom * (overscan || 1.0));
       const flipX = State.facing === "user" ? " scaleX(-1)" : "";
       if (cachedIsPortStream) {
@@ -527,26 +532,42 @@
       video.style.filter = composeVideoFilter();
     }
 
+    function buildSyncedManualParams() {
+      const mp = buildManualParams() || {};
+      mp.view = State.view;
+      mp.isCinema = State.view === "cinema";
+      mp.ev = Number(State.pp.ev || 0);
+      if (State.view !== "cinema") {
+        mp.mode = State.pp.mode;
+        mp.isoAuto = Boolean(State.pp.isoAuto);
+        mp.iso = Number(ISO_LIST[State.pp.isoIdx] || 200);
+        mp.shutter = SHUTTER_LIST[State.pp.ssIdx] || "1/100";
+      }
+      return mp;
+    }
+
     function applyHardwareParamsNow() {
-      const mp = buildManualParams();
-      if (
-        window.ZeissManualControl &&
-        typeof window.ZeissManualControl.applyToTrack === "function"
-      ) {
+      const mp = buildSyncedManualParams();
+      if (window.ZeissManualControl && typeof window.ZeissManualControl.applyToTrack === "function") {
         const res = window.ZeissManualControl.applyToTrack(State.videoTrack, mp);
         State.manualFilter = (res && res.cssFilter) ? res.cssFilter : "";
       } else {
         State.manualFilter = "";
       }
-      video.style.filter = composeVideoFilter();
+      video.style.filter = composeVideoFilter() || "none";
     }
 
     function applyHardwareParams() {
+      const mp = buildSyncedManualParams();
+      if (window.ZeissManualControl && typeof window.ZeissManualControl.buildVisualFilter === "function") {
+        State.manualFilter = window.ZeissManualControl.buildVisualFilter(mp, {});
+        video.style.filter = composeVideoFilter() || "none";
+      }
       if (hwThrottleTimer) clearTimeout(hwThrottleTimer);
       hwThrottleTimer = setTimeout(() => {
         hwThrottleTimer = null;
         applyHardwareParamsNow();
-      }, 85);
+      }, 70);
     }
 
         function applyFocusPoint(nx, ny, lockFocus) {
@@ -576,6 +597,15 @@
     }
 
     async function start(explicitDeviceId) {
+      const __tx = window.ZeissCamTransition ? window.ZeissCamTransition.begin(video) : null;
+      try {
+        return await _startCore(explicitDeviceId);
+      } finally {
+        if (window.ZeissCamTransition) window.ZeissCamTransition.finish(video, __tx);
+      }
+    }
+
+    async function _startCore(explicitDeviceId) {
       const errBox = $("launchErrorBox");
       if (errBox) errBox.classList.add("hidden");
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -1344,7 +1374,7 @@
           zoomCrop: dz,
           lensInfo: getActiveLensInfo(),
           manualParams: manualParams,
-          manualFilter: State.manualFilter,
+          manualFilter: (typeof Camera !== "undefined" && Camera.video && Camera.video.style && Camera.video.style.filter && Camera.video.style.filter !== "none") ? Camera.video.style.filter : State.manualFilter,
           cinemaFilter: fromCinema ? getCinemaCssFilter() : "",
           fastGrabOnly: Boolean(fromCinema)
         });
@@ -1355,7 +1385,27 @@
         mpVal = Math.max(1, Math.round((rawCv.width * rawCv.height) / 1000000));
       }
 
-      const gpsSnap =
+      const __zeissRotCapture =
+        State.view === "basic" &&
+        window.ZeissHorizon &&
+        typeof window.ZeissHorizon.getCaptureRotationDeg === "function"
+          ? window.ZeissHorizon.getCaptureRotationDeg()
+          : 0;
+      if (rawCv && Math.abs(__zeissRotCapture) === 90 && rawCv.height > rawCv.width) {
+        const rotCv = document.createElement("canvas");
+        rotCv.width = rawCv.height;
+        rotCv.height = rawCv.width;
+        const rCtx = rotCv.getContext("2d");
+        if (rCtx) {
+          rCtx.translate(rotCv.width / 2, rotCv.height / 2);
+          rCtx.rotate((__zeissRotCapture * Math.PI) / 180);
+          rCtx.drawImage(rawCv, -rawCv.width / 2, -rawCv.height / 2);
+          releaseCanvas(rawCv);
+          rawCv = rotCv;
+        }
+      }
+
+            const gpsSnap =
         window.ZeissGps && typeof window.ZeissGps.getSnapshot === "function"
           ? window.ZeissGps.getSnapshot()
           : { dms: "" };
