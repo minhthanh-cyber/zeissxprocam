@@ -1,6 +1,6 @@
 {
-  "version": "1.3.3",
-  "versionCode": 20,
+  "version": "1.3.4",
+  "versionCode": 21,
   "forceUpdate": false,
   "requiresApk": false,
   "minNativeVersionCode": 16,
@@ -8,20 +8,20 @@
   "apkUrl": "https://minhthanh-cyber.github.io/zeissxprocam/Zeiss-Pro.apk",
   "releaseApkUrl": "https://github.com/minhthanh-cyber/zeissxprocam/releases/latest/download/Zeiss-Pro.apk",
   "changelog": [
-    "Thêm giao diện máy ảnh thường BASIC chuẩn máy ảnh Sony: thanh trên KHÁC/MENU/BASIC, lưới 3×3, HDR, 4 ống kính 0.6x/1x(24-28-35mm)/2.9x/3.7x",
-    "Tích hợp 5 phím nhanh (EV, Bokeh, Hẹn giờ/Drive, Flash, Tỉ lệ 4:3-16:9-1:1-3:2), gạt Ảnh/Video và đổi camera trước/sau",
-    "Chế độ BASIC tự xoay dọc/ngang tự nhiên; chuyển sang P/S/M hoặc Cinema Pro vẫn giữ cụm phím ngang ổn định"
+    "Nâng cấp lõi chỉnh tay ISO, tốc độ màn trập (SS) và EV tách lớp phần cứng chống lỗi từ chối cảm biến",
+    "Tự động bù phơi sáng quang học chuẩn theo stop EV cho cả kính ngắm và ảnh JPEG chụp ra",
+    "Mở khóa thanh trượt sáng EV chạy thật trong chế độ BASIC và chạm nhanh SS/ISO trên thanh thông số Photo Pro"
   ],
   "changelogI18n": {
     "vi": [
-      "Thêm giao diện máy ảnh thường BASIC chuẩn máy ảnh Sony: thanh trên KHÁC/MENU/BASIC, lưới 3×3, HDR, 4 ống kính 0.6x/1x(24-28-35mm)/2.9x/3.7x",
-      "Tích hợp 5 phím nhanh (EV, Bokeh, Hẹn giờ/Drive, Flash, Tỉ lệ 4:3-16:9-1:1-3:2), gạt Ảnh/Video và đổi camera trước/sau",
-      "Chế độ BASIC tự xoay dọc/ngang tự nhiên; chuyển sang P/S/M hoặc Cinema Pro vẫn giữ cụm phím ngang ổn định"
+      "Nâng cấp lõi chỉnh tay ISO, tốc độ màn trập (SS) và EV tách lớp phần cứng chống lỗi từ chối cảm biến",
+      "Tự động bù phơi sáng quang học chuẩn theo stop EV cho cả kính ngắm và ảnh JPEG chụp ra",
+      "Mở khóa thanh trượt sáng EV chạy thật trong chế độ BASIC và chạm nhanh SS/ISO trên thanh thông số Photo Pro"
     ],
     "en": [
-      "Added dedicated BASIC camera mode with portrait/landscape layout, top KHAC/MENU/BASIC bar, 3x3 grid, HDR, and 0.6x/1x(24-28-35mm)/2.9x/3.7x lenses",
-      "Added 5 quick controls (EV slider, Bokeh, Drive/Timer, Flash, Aspect Ratio), Photo/Video toggle, and Front/Rear camera flip",
-      "Keeps P/S/M and Cinema Pro horizontal layouts cleanly isolated from BASIC mode"
+      "Upgraded ISO, Shutter Speed (SS) and EV engine with resilient per-property hardware constraints",
+      "Added calibrated photometric EV compensation fallback applied to both live preview and captured JPEGs",
+      "Unlocked live EV compensation in BASIC mode and tap-to-focus SS/ISO readouts in Photo Pro"
     ]
   }
 }
